@@ -1,5 +1,5 @@
 """The data pipeline as a Prefect flow: download, ingest, check, then optionally profile and
-splits.
+splits, and the rules engine with its evaluation.
 
 It runs in-process like any Python function. Without ``PREFECT_API_URL`` set, Prefect records
 the run in a temporary local API that it starts and stops itself, so no server is needed.
@@ -11,7 +11,8 @@ from pathlib import Path
 from prefect import flow, get_run_logger, task
 from prefect.cache_policies import NO_CACHE
 
-from fincrime import checks, download, ingest, profiling, splits
+from fincrime import checks, download, ingest, profiling, rules_eval, scenarios, splits
+from fincrime import rules as rules_engine
 from fincrime.datasets import DatasetPaths
 from fincrime.spark import get_spark
 
@@ -51,6 +52,19 @@ def splits_task(paths: DatasetPaths, tail_policy: str, boundary: str) -> dict:
     return document["cutoffs"]
 
 
+@task(name="rules", cache_policy=NO_CACHE)
+def rules_task(paths: DatasetPaths, rules_config: str) -> dict[str, float]:
+    ruleset = scenarios.load_rules(Path(rules_config))
+    return rules_engine.run_rules(get_spark(), paths, ruleset)["timings_s"]
+
+
+@task(name="rules-eval", cache_policy=NO_CACHE)
+def rules_eval_task(paths: DatasetPaths, rules_config: str) -> dict:
+    ruleset = scenarios.load_rules(Path(rules_config))
+    document = rules_eval.evaluate_rules(get_spark(), paths, ruleset)
+    return {"chosen": document["chosen"], "timings": document["timings_s"]}
+
+
 @flow(name="fincrime-ingestion")
 def ingestion_flow(
     dataset: str,
@@ -59,9 +73,12 @@ def ingestion_flow(
     profile: bool = False,
     tail_policy: str = splits.DEFAULT_TAIL_POLICY,
     boundary: str = splits.DEFAULT_BOUNDARY,
+    rules: bool = False,
+    rules_config: str = str(scenarios.DEFAULT_RULES_FILE),
 ) -> dict:
     """Bring one dataset from Kaggle to checked silver tables; with ``profile``, also write the
-    gold profile and the evaluation splits."""
+    gold profile and the evaluation splits; with ``rules``, run the scenarios of
+    ``rules_config`` and evaluate them (the splits must exist, from this run or an earlier one)."""
     paths = DatasetPaths(Path(data_dir), dataset)
     logger = get_run_logger()
     if not skip_download:
@@ -75,5 +92,11 @@ def ingestion_flow(
         result["cutoffs"] = splits_task(paths, tail_policy, boundary)
         logger.info(
             "%s: profile at %s, splits at %s", dataset, paths.profile_dir, paths.splits_file
+        )
+    if rules:
+        result["rules_timings"] = rules_task(paths, rules_config)
+        result["rules_eval"] = rules_eval_task(paths, rules_config)
+        logger.info(
+            "%s: alerts at %s, evaluation at %s", dataset, paths.alerts_dir, paths.rules_dir
         )
     return result

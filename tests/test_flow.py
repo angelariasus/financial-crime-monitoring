@@ -87,3 +87,35 @@ def test_flow_fails_when_a_hard_check_fails(monkeypatch, tmp_path):
     monkeypatch.setattr(flow.checks, "run_checks", lambda spark, paths: Failing())
     with pytest.raises(flow.QualityCheckFailed, match=r"unique_key\.transactions"):
         flow.ingestion_flow("HI-Small", str(tmp_path), skip_download=True)
+
+
+def test_flow_runs_the_rules_and_their_evaluation_when_asked(monkeypatch, tmp_path):
+    calls: list[str] = []
+    monkeypatch.setattr(flow.ingest, "ingest", lambda spark, paths: {})
+
+    class Passing:
+        passed = True
+
+        def write(self, path):
+            calls.append("check")
+
+        def to_dict(self):
+            return {"passed": True}
+
+    def run_rules(spark, paths, ruleset):
+        calls.append(f"rules:{len(ruleset.scenarios)}")
+        return {"timings_s": {"total": 1.0}}
+
+    def evaluate_rules(spark, paths, ruleset):
+        calls.append("rules-eval")
+        return {"chosen": [], "timings_s": {"total": 2.0}}
+
+    monkeypatch.setattr(flow.checks, "run_checks", lambda spark, paths: Passing())
+    monkeypatch.setattr(flow.rules_engine, "run_rules", run_rules)
+    monkeypatch.setattr(flow.rules_eval, "evaluate_rules", evaluate_rules)
+    monkeypatch.setattr(flow, "get_spark", lambda: None)
+
+    result = flow.ingestion_flow("HI-Small", str(tmp_path), skip_download=True, rules=True)
+    assert calls == ["check", "rules:11", "rules-eval"]
+    assert result["rules_timings"] == {"total": 1.0}
+    assert result["rules_eval"] == {"chosen": [], "timings": {"total": 2.0}}
