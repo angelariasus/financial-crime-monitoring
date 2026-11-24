@@ -52,7 +52,7 @@ class DatasetPaths:
     ``data/raw/<dataset>/`` holds the files as published, ``data/lake/<dataset>/bronze/`` the
     same records as Parquet with every field kept as text, ``data/lake/<dataset>/silver/`` the
     typed tables and ``data/lake/<dataset>/gold/`` what is derived from them: the profile
-    aggregates and the evaluation splits.
+    aggregates, the evaluation splits, the rules' alerts and their evaluation.
     """
 
     data_dir: Path
@@ -117,3 +117,28 @@ class DatasetPaths:
     @property
     def splits_file(self) -> Path:
         return self.gold_dir / "splits.json"
+
+    @property
+    def alerts_dir(self) -> Path:
+        """Alerts at the operating thresholds, partitioned by split and scenario."""
+        return self.gold_dir / "alerts"
+
+    @property
+    def rules_dir(self) -> Path:
+        return self.gold_dir / "rules"
+
+    @property
+    def rule_candidates_dir(self) -> Path:
+        """Every candidate alert down to the most permissive tuning value, with its score."""
+        return self.rules_dir / "candidates"
+
+    @property
+    def rules_run_file(self) -> Path:
+        return self.rules_dir / "run.json"
+
+    def rules_eval_table(self, table: str) -> Path:
+        return self.rules_dir / "eval" / table
+
+    @property
+    def rules_evaluation_file(self) -> Path:
+        return self.rules_dir / "evaluation.json"
