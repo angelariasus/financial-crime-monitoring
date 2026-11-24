@@ -1,0 +1,52 @@
+"""The ingestion pipeline as a Prefect flow: download, ingest, check.
+
+It runs in-process like any Python function. Without ``PREFECT_API_URL`` set, Prefect records
+the run in a temporary local API that it starts and stops itself, so no server is needed.
+The steps write files, so their results are never cached: each run does the work again.
+"""
+
+from pathlib import Path
+
+from prefect import flow, get_run_logger, task
+from prefect.cache_policies import NO_CACHE
+
+from fincrime import checks, download, ingest
+from fincrime.datasets import DatasetPaths
+from fincrime.spark import get_spark
+
+
+class QualityCheckFailed(RuntimeError):
+    """At least one hard data quality check failed."""
+
+
+@task(name="download", cache_policy=NO_CACHE)
+def download_task(paths: DatasetPaths) -> dict:
+    return download.download_dataset(paths)
+
+
+@task(name="ingest", cache_policy=NO_CACHE)
+def ingest_task(paths: DatasetPaths) -> dict[str, float]:
+    return ingest.ingest(get_spark(), paths)
+
+
+@task(name="check", cache_policy=NO_CACHE)
+def check_task(paths: DatasetPaths) -> dict:
+    report = checks.run_checks(get_spark(), paths)
+    report.write(paths.quality_report)
+    if not report.passed:
+        names = ", ".join(c.name for c in report.hard_failures)
+        raise QualityCheckFailed(f"hard checks failed: {names} (see {paths.quality_report})")
+    return report.to_dict()
+
+
+@flow(name="fincrime-ingestion")
+def ingestion_flow(dataset: str, data_dir: str = "data", skip_download: bool = False) -> dict:
+    """Bring one dataset from Kaggle to checked silver tables."""
+    paths = DatasetPaths(Path(data_dir), dataset)
+    logger = get_run_logger()
+    if not skip_download:
+        download_task(paths)
+    timings = ingest_task(paths)
+    report = check_task(paths)
+    logger.info("%s: ingested in %s; quality report at %s", dataset, timings, paths.quality_report)
+    return {"timings": timings, "passed": report["passed"]}
