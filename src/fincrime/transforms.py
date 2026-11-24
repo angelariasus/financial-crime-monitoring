@@ -9,8 +9,13 @@ Keys used everywhere downstream:
 * ``(bank_id, account)``. An account number alone is not unique: the same number exists at
   different banks, in the accounts file and in the transactions. An account is identified by
   its bank and its number together.
+* ``account_key``: the same pair as one string, ``<bank_id>:<account>`` (``70:10000A010``), for
+  where a single column is needed, above all as the node of the transaction graph. It is built
+  only by ``account_key`` and ``party_key``.
 * ``transaction_id`` (see ``with_transaction_id``).
 """
+
+from typing import Literal
 
 from pyspark.sql import Column, DataFrame, Window
 from pyspark.sql import functions as F
@@ -29,6 +34,20 @@ def bank_id(raw: Column) -> Column:
     """Read a zero-padded or unpadded bank identifier as an integer; anything else is null."""
     trimmed = F.trim(raw)
     return F.when(trimmed.rlike(r"^[0-9]{1,9}$"), trimmed.try_cast("int"))
+
+
+def account_key(bank: Column, account: Column) -> Column:
+    """The single-column key of an account: ``<bank_id>:<account>``, the bank id unpadded.
+
+    Account numbers contain only letters and digits, so the colon cannot be ambiguous; the bank
+    id is the integer, so every padding of a bank gives the same key.
+    """
+    return F.concat_ws(":", bank.cast("int").cast("string"), account)
+
+
+def party_key(side: Literal["sender", "receiver"]) -> Column:
+    """``account_key`` of a silver transaction's sender or receiver."""
+    return account_key(F.col(f"{side}_bank_id"), F.col(f"{side}_account"))
 
 
 def amount(raw: Column) -> Column:
