@@ -1,0 +1,236 @@
+# Transaction monitoring scenarios run by `fincrime rules` (schema: src/fincrime/scenarios.py).
+#
+# Each scenario is an instance of a scenario type. Thresholds, windows and grids are data:
+# change them here, no code change needed. Amounts are in US dollars at the rates implied by
+# the data (fincrime/fx.py). Self-transfers are never part of a scenario.
+#
+# `tuning` names the one parameter swept on the validation split by `fincrime rules-eval`, and
+# the values tried. The value under `parameters` is the configured operating point; the engine
+# also keeps every candidate down to the most permissive grid value (below the line).
+
+version: 1
+
+segments:
+  # Accounts with at least this many distinct counterparties (either direction, self-transfers
+  # excluded) in the train split. The gap is wide: in train, no other account of HI-Small or
+  # HI-Medium has more than 95, and these have from 567 (HI-Small) and 2,901 (HI-Medium) up to
+  # tens of thousands. Scenarios that count counterparties or follow paths would fire on them
+  # every day.
+  high_degree:
+    min_counterparties: 500
+
+tuning:
+  # The scenarios share one budget: alerts per 10,000 transactions of the validation split, about
+  # the share of transactions that are laundering. `fincrime rules-eval` chooses every
+  # scenario's threshold together, greedily, to detect the most validation attempts within it
+  # (see fincrime/rules_eval.py); a scenario may stay off.
+  budget_alerts_per_10k: 10
+
+scenarios:
+  - id: structuring
+    name: Structuring below the reporting threshold
+    description: >-
+      An account sends several transfers just below a reporting threshold within a few days,
+      as if splitting an amount that would otherwise be reported. AMLworld has no structuring
+      typology; splitting typologies (fan-out, scatter-gather) are the closest.
+    type: structuring
+    typologies: [FAN-OUT, SCATTER-GATHER, GATHER-SCATTER]
+    unit: account
+    lookback_days: 3
+    severity: medium
+    parameters:
+      reporting_threshold_usd: 10000
+      margin: 0.1 # transfers in [9,000, 10,000) USD
+      min_transfers: 3
+    tuning:
+      parameter: min_transfers
+      grid: [2, 3, 4, 5, 6, 8]
+
+  - id: rapid_pass_through
+    name: Rapid pass-through
+    description: >-
+      Funds arrive in an account and most of them leave again soon: the out-flow after the
+      first in-flow is between min_pass_ratio and max_pass_ratio of the in-flow, and the last
+      of it leaves within max_hours of the first in-flow. Intermediaries of stacks and
+      scatter-gather chains behave this way.
+    type: pass_through
+    typologies: [STACK, SCATTER-GATHER, GATHER-SCATTER, CYCLE]
+    unit: account
+    lookback_days: 2
+    severity: high
+    parameters:
+      min_inflow_usd: 5000
+      min_pass_ratio: 0.8
+      max_pass_ratio: 1.1
+      max_hours: 24
+    tuning:
+      parameter: max_hours
+      grid: [0.5, 1, 2, 4, 8, 12, 24, 48]
+
+  - id: fan_out
+    name: Fan-out to many counterparties
+    description: >-
+      An account pays many distinct accounts within a few days. Accounts that already had
+      hundreds of counterparties in the train split are left out (see segments).
+    type: fan
+    typologies: [FAN-OUT, SCATTER-GATHER, GATHER-SCATTER, BIPARTITE]
+    unit: account
+    lookback_days: 4
+    severity: medium
+    parameters:
+      direction: out
+      min_counterparties: 6
+    tuning:
+      parameter: min_counterparties
+      grid: [3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40]
+
+  - id: fan_in
+    name: Fan-in from many counterparties
+    description: >-
+      An account is paid by many distinct accounts within a few days. Accounts that already had
+      hundreds of counterparties in the train split are left out (see segments).
+    type: fan
+    typologies: [FAN-IN, GATHER-SCATTER, SCATTER-GATHER, BIPARTITE]
+    unit: account
+    lookback_days: 4
+    severity: medium
+    parameters:
+      direction: in
+      min_counterparties: 6
+    tuning:
+      parameter: min_counterparties
+      grid: [3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40]
+
+  - id: cycle
+    name: Funds return to the origin
+    description: >-
+      Money leaves an account and comes back to it through other accounts, in time order,
+      within min_hops to max_hops transfers and lookback_days. A hop is the sum of one day's
+      transfers between two accounts. High-degree accounts are never part of a path, which
+      keeps the search bounded.
+    type: cycle
+    typologies: [CYCLE]
+    unit: account
+    lookback_days: 5
+    severity: high
+    parameters:
+      min_hops: 2
+      max_hops: 6
+      min_hop_usd: 1000
+    tuning:
+      parameter: min_hop_usd
+      grid: [0, 500, 1000, 2000, 3000, 5000, 7500, 10000, 20000]
+
+  - id: round_amount
+    name: Round amounts
+    description: >-
+      A transfer of a whole multiple of round_unit in its own currency. A classic indicator;
+      in AMLworld such amounts are very rare in every label, so little is expected from it.
+    type: round_amount
+    typologies: [untyped]
+    unit: transaction
+    lookback_days: 0
+    severity: low
+    parameters:
+      round_unit: 100
+      min_amount_usd: 1000
+    tuning:
+      parameter: min_amount_usd
+      grid: [0, 1000, 5000, 10000, 50000]
+
+  - id: ach_cross_bank_large
+    name: Large cross-bank ACH transfer
+    description: >-
+      A high-risk payment format and corridor: an ACH transfer between two banks above an
+      amount. ACH carries most AMLworld laundering, and every transfer of a listed attempt, so
+      on its own this would flag millions of transfers; the amount threshold is what ranks them.
+    type: transaction_risk
+    typologies: [BIPARTITE, CYCLE, FAN-IN, FAN-OUT, GATHER-SCATTER, RANDOM, SCATTER-GATHER, STACK]
+    unit: transaction
+    lookback_days: 0
+    severity: low
+    parameters:
+      payment_formats: [ACH]
+      route: cross_bank
+      min_amount_usd: 20000
+    tuning:
+      parameter: min_amount_usd
+      grid: [2000, 5000, 10000, 20000, 50000, 100000, 1000000, 10000000, 100000000]
+
+  - id: ach_new_payee
+    name: First ACH payment to a payee at another bank
+    description: >-
+      A high-risk payment format and corridor, restricted to payees the sender has never paid
+      before: the first ACH transfer of a pair of accounts at different banks, above an amount.
+      Established payment relationships (bills, payroll) never fire it.
+    type: transaction_risk
+    typologies: [BIPARTITE, CYCLE, FAN-IN, FAN-OUT, GATHER-SCATTER, RANDOM, SCATTER-GATHER, STACK]
+    unit: transaction
+    lookback_days: 0
+    severity: medium
+    parameters:
+      payment_formats: [ACH]
+      route: cross_bank
+      new_counterparty_only: true
+      min_amount_usd: 5000
+    tuning:
+      parameter: min_amount_usd
+      grid: [0, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 1000000]
+
+  - id: activity_spike
+    name: Sudden rise in outgoing value
+    description: >-
+      An account sends far more in a day than its own daily average over the previous
+      lookback_days (or than baseline_floor_usd, if that is larger). A new account counts as
+      having no history.
+    type: activity_change
+    typologies: [FAN-OUT, STACK, SCATTER-GATHER, RANDOM, BIPARTITE]
+    unit: account
+    lookback_days: 7
+    severity: medium
+    parameters:
+      side: out
+      min_current_usd: 10000
+      baseline_floor_usd: 1000
+      min_ratio: 10
+    tuning:
+      parameter: min_ratio
+      grid: [2, 3, 5, 10, 20, 50, 100, 300, 1000, 3000, 10000]
+
+  - id: currency_conversion
+    name: Received in one currency, paid out in another
+    description: >-
+      Within the window an account is paid in some currencies and then pays out in a currency
+      it was not paid in. No AMLworld transfer of laundering changes currency itself, but most
+      attempts use several currencies across their transfers, so the change happens inside
+      accounts.
+    type: currency_change
+    typologies: [FAN-OUT, SCATTER-GATHER, GATHER-SCATTER, STACK, CYCLE, BIPARTITE, RANDOM]
+    unit: account
+    lookback_days: 3
+    severity: medium
+    parameters:
+      min_converted_usd: 5000
+    tuning:
+      parameter: min_converted_usd
+      grid: [1000, 2000, 5000, 10000, 20000, 50000, 100000, 1000000, 10000000]
+
+  - id: high_degree_large_transfer
+    name: Large transfer from a high-degree sender
+    description: >-
+      A transfer from a high-degree account (see segments) above an amount. Alerting on these
+      accounts themselves would put the same few accounts in the queue every day; this ranks
+      their transfers instead. Restricting it to counterparties the sender never paid before
+      (new_counterparty_only) finds nothing in AMLworld: every pair these accounts use in the
+      validation, test and tail splits already transacted in train.
+    type: transaction_risk
+    typologies: [untyped]
+    unit: transaction
+    lookback_days: 0
+    severity: low
+    parameters:
+      sender_segment: high_degree
+      min_amount_usd: 20000
+    tuning:
+      parameter: min_amount_usd
+      grid: [1000, 2000, 5000, 10000, 20000, 50000, 100000, 1000000, 10000000, 100000000]
