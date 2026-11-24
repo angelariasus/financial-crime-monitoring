@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # PySpark from PyPI brings Spark's jars; it needs a JVM next to it.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --locked
+      # The tests build their own tiny made-up inputs; no AMLworld data is needed or stored.
+      - run: uv run pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the Spark image
+        run: docker compose build spark
+      - name: Run a Spark job in it
+        # The runner's checkout belongs to uid 1001; the container runs as that user so that it
+        # can write to the mounted repository.
+        env:
+          FINCRIME_UID: "1001"
+        run: |
+          mkdir -p data
+          docker compose run --rm spark fincrime --version
+          docker compose run --rm spark python -c \
+            "from fincrime.spark import get_spark; assert get_spark().range(1000).count() == 1000"
