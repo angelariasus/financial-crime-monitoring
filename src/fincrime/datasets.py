@@ -1,6 +1,7 @@
 """The AMLworld datasets and where their files live on disk."""
 
 from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 
 # The six simulations published by IBM: higher (HI) or lower (LI) illicit ratio, three sizes.
@@ -13,6 +14,10 @@ class Documented:
 
     days: int
     laundering_one_in: int
+
+    def window_end(self, first_day: date) -> date:
+        """The first day after the documented period, counted from the data's first day."""
+        return first_day + timedelta(days=self.days)
 
 
 DOCUMENTED = {
@@ -45,8 +50,9 @@ class DatasetPaths:
     """Raw files and lake tables of one dataset under a data directory.
 
     ``data/raw/<dataset>/`` holds the files as published, ``data/lake/<dataset>/bronze/`` the
-    same records as Parquet with every field kept as text, and ``data/lake/<dataset>/silver/``
-    the typed tables.
+    same records as Parquet with every field kept as text, ``data/lake/<dataset>/silver/`` the
+    typed tables and ``data/lake/<dataset>/gold/`` what is derived from them: the profile
+    aggregates and the evaluation splits.
     """
 
     data_dir: Path
@@ -92,3 +98,22 @@ class DatasetPaths:
     @property
     def quality_report(self) -> Path:
         return self.lake_dir / "quality" / "report.json"
+
+    @property
+    def gold_dir(self) -> Path:
+        return self.lake_dir / "gold"
+
+    @property
+    def profile_dir(self) -> Path:
+        return self.gold_dir / "profile"
+
+    def profile_table(self, table: str) -> Path:
+        return self.profile_dir / table
+
+    @property
+    def profile_summary(self) -> Path:
+        return self.profile_dir / "summary.json"
+
+    @property
+    def splits_file(self) -> Path:
+        return self.gold_dir / "splits.json"
