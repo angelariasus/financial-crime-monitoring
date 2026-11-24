@@ -9,7 +9,19 @@ def test_without_a_command_prints_help(capsys):
 
 
 @pytest.mark.parametrize(
-    "command", ["download", "ingest", "check", "profile", "splits", "pipeline", "report"]
+    "command",
+    [
+        "download",
+        "ingest",
+        "check",
+        "profile",
+        "splits",
+        "pipeline",
+        "report",
+        "rules",
+        "rules-eval",
+        "rules-report",
+    ],
 )
 def test_every_command_requires_a_known_dataset(command, capsys):
     with pytest.raises(SystemExit):
@@ -24,6 +36,8 @@ def test_split_options_default_to_a_separate_tail_and_exact_timestamps():
         ["pipeline", "--dataset", "HI-Small", "--profile", "--tail", "test"]
     )
     assert (args.profile, args.tail) == (True, "test")
+    args = cli.build_parser().parse_args(["pipeline", "--dataset", "HI-Small", "--rules"])
+    assert (args.rules, str(args.rules_config)) == (True, "config/scenarios.yaml")
 
 
 def test_profile_and_splits_commands_write_gold(spark, make_dataset):
@@ -49,3 +63,11 @@ def test_check_exits_non_zero_when_a_hard_check_fails(spark, make_dataset):
 
     assert cli.main(["--data-dir", str(paths.data_dir), "check", "--dataset", "HI-Small"]) == 1
     assert '"passed": false' in paths.quality_report.read_text(encoding="utf-8")
+
+
+def test_an_invalid_scenarios_file_is_reported_without_a_traceback(tmp_path, caplog):
+    broken = tmp_path / "scenarios.yaml"
+    broken.write_text("version: 2\n", encoding="utf-8")
+    args = ["--data-dir", str(tmp_path), "rules", "--dataset", "HI-Small", "--config", str(broken)]
+    assert cli.main(args) == 2
+    assert "not a valid rule set" in caplog.text
