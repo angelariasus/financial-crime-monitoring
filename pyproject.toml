@@ -12,8 +12,11 @@ dependencies = [
     "pandas>=2.2,<3",
     "prefect>=3.9.4,<4",
     "pyarrow>=18",
+    # The rule scenarios file: parsed with PyYAML, validated with pydantic.
+    "pydantic>=2.14",
     # Kept on the minor version of the Spark distribution in docker/spark/Dockerfile.
     "pyspark>=4.3.0,<4.4",
+    "pyyaml>=6.0.4",
 ]
 
 [project.scripts]
