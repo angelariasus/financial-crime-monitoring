@@ -5,9 +5,11 @@ transactions: out of millions of transfers, which ones should a compliance analy
 system is designed to combine typology rules, a supervised model with graph features, sanctions
 screening and alert prioritisation, in batch with Spark and in streaming with Kafka.
 
-The repository currently contains its data layer: a reproducible download of the AMLworld files,
-an ingestion with PySpark into typed Parquet tables, data quality checks, and a Prefect flow that
-runs the three.
+The repository currently contains its data layer and its analysis: a reproducible download of
+the AMLworld files, an ingestion with PySpark into typed Parquet tables, data quality checks, a
+profile of volumes, typologies and graph structure, the evaluation design every detector is
+scored with, and a Prefect flow that runs them. The findings are in
+**[docs/eda.md](docs/eda.md)**.
 
 ## Data and licence
 
@@ -44,13 +46,19 @@ docker compose build spark
 docker compose run --rm spark fincrime download --dataset HI-Small   # 0.5 GB from Kaggle
 docker compose run --rm spark fincrime ingest --dataset HI-Small
 docker compose run --rm spark fincrime check --dataset HI-Small
-# or all three as one Prefect flow
-docker compose run --rm spark fincrime pipeline --dataset HI-Small
+docker compose run --rm spark fincrime profile --dataset HI-Small
+docker compose run --rm spark fincrime splits --dataset HI-Small
+# or all of them as one Prefect flow (--profile adds profile and splits)
+docker compose run --rm spark fincrime pipeline --dataset HI-Small --profile
+# charts and docs/eda.md from the gold aggregates (no Spark needed)
+docker compose run --rm spark fincrime report --dataset HI-Small HI-Medium
 ```
 
 Datasets: `HI-Small`, `LI-Small`, `HI-Medium`, `LI-Medium`, `HI-Large`, `LI-Large` (HI and LI
-for a higher and a lower share of laundering). On one workstation, HI-Small (5.1 M transactions)
-is ingested in about 35 s and checked in about 30 s.
+for a higher and a lower share of laundering). On one workstation (24 cores, 8 GB heap),
+HI-Small (5.1 M transactions) is ingested in about 35 s, checked in about 30 s, profiled in
+about 75 s and split in about 15 s; HI-Medium (31.9 M) takes 2.5 to 4.5 min, 1.5 to 2.7 min,
+3.3 min and 25 s, and the whole `pipeline --profile` about 8 min. The report takes seconds.
 
 - **Memory.** `FINCRIME_DRIVER_MEMORY` (default `8g`) sets Spark's heap; in local mode the driver
   also runs the executors.
@@ -105,21 +113,57 @@ labelled as laundering. **Informational** checks report without failing: launder
 against the published rate, transactions beyond the documented period, exact duplicate rows,
 laundering outside any listed attempt, account numbers shared across banks, and idle accounts.
 
+## Profile and evaluation design
+
+`fincrime profile` writes aggregate tables to `data/lake/<dataset>/gold/profile/` (Parquet) and
+a `summary.json`: volume and prevalence by day, payment format, currency, currency pair, amount
+band and bank country; self-transfers; one row per laundering attempt and per typology;
+laundering in no listed attempt against the rest; and the account graph (degrees, weakly
+connected components, entities that hold many accounts). Amounts are compared in US dollars, at
+daily rates implied by the cross-currency transfers themselves (see `fincrime/fx.py`). Accounts
+are graph nodes under one key, `bank_id:account` (`transforms.account_key`).
+
+`fincrime splits` writes `data/lake/<dataset>/gold/splits.json`, the evaluation design that every
+detector imports from `fincrime.splits`:
+
+- a temporal 60/20/20 split by transaction count, as in the AMLworld paper, at cut-offs
+  computed from the data (`--boundary day` cuts at midnights instead, as IBM's reference code
+  does);
+- the rows after the documented period, a few thousand rows that are mostly laundering, are a
+  separate `tail` set by default (`--tail test` keeps them in test, `--tail drop` drops them);
+  normal activity has stopped there, and in test they would raise HI-Medium's prevalence from
+  10.3 to 16.7 laundering transactions per 10,000. The file quantifies all three choices;
+- labels for three units: transaction, account (any laundering sent or received in the split)
+  and attempt (detected if one of its transactions is flagged), with each split's prevalence and
+  typology mix.
+
+`fincrime report --dataset ...` renders the charts in `docs/figures/` and writes
+[docs/eda.md](docs/eda.md) from those aggregates. The figures are aggregate statistics derived
+from AMLworld (CDLA-Sharing-1.0); no record of the data is in the repository.
+
 ## Repository layout
 
 ```text
 src/fincrime/
-  cli.py          command-line entry point (fincrime download | ingest | check | pipeline)
+  cli.py          command-line entry point (download | ingest | check | profile | splits |
+                  report | pipeline)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
   patterns.py     parser for *_Patterns.txt
-  transforms.py   bronze to silver: typing, keys, transaction ids
+  transforms.py   bronze to silver: typing, keys (account_key), transaction ids
   ingest.py       the Spark ingestion job
   checks.py       data quality checks and report
-  flow.py         Prefect flow: download, ingest, check
+  fx.py           US-dollar rates implied by cross-currency transfers
+  graph.py        account graph: degrees, weakly connected components
+  profiling.py    the Spark profile job: aggregate tables and summary
+  splits.py       temporal split, tail policy, evaluation units
+  report.py       charts from the gold aggregates
+  writeup.py      docs/eda.md from the gold aggregates
+  flow.py         Prefect flow: download, ingest, check, then optionally profile and splits
   spark.py        SparkSession settings
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
+docs/             eda.md and its figures
 docker/spark/     the Spark image
 docker-compose.yml
 ```
