@@ -8,8 +8,9 @@ screening and alert prioritisation, in batch with Spark and in streaming with Ka
 The repository currently contains its data layer and its analysis: a reproducible download of
 the AMLworld files, an ingestion with PySpark into typed Parquet tables, data quality checks, a
 profile of volumes, typologies and graph structure, the evaluation design every detector is
-scored with, and a Prefect flow that runs them. The findings are in
-**[docs/eda.md](docs/eda.md)**.
+scored with, a declarative rules engine that is the baseline for later models, and a Prefect
+flow that runs them. The findings are in **[docs/eda.md](docs/eda.md)** and the rules and their
+results in **[docs/rules.md](docs/rules.md)**.
 
 ## Data and licence
 
@@ -48,8 +49,11 @@ docker compose run --rm spark fincrime ingest --dataset HI-Small
 docker compose run --rm spark fincrime check --dataset HI-Small
 docker compose run --rm spark fincrime profile --dataset HI-Small
 docker compose run --rm spark fincrime splits --dataset HI-Small
-# or all of them as one Prefect flow (--profile adds profile and splits)
-docker compose run --rm spark fincrime pipeline --dataset HI-Small --profile
+# the rules: alerts, then tuning on validation and scoring on test
+docker compose run --rm spark fincrime rules --dataset HI-Small
+docker compose run --rm spark fincrime rules-eval --dataset HI-Small
+# or all of them as one Prefect flow (--profile adds profile and splits, --rules the rules)
+docker compose run --rm spark fincrime pipeline --dataset HI-Small --profile --rules
 # charts and docs/eda.md from the gold aggregates (no Spark needed)
 docker compose run --rm spark fincrime report --dataset HI-Small HI-Medium
 ```
@@ -141,12 +145,34 @@ detector imports from `fincrime.splits`:
 [docs/eda.md](docs/eda.md) from those aggregates. The figures are aggregate statistics derived
 from AMLworld (CDLA-Sharing-1.0); no record of the data is in the repository.
 
+## Rules baseline
+
+The scenarios are data, in [config/scenarios.yaml](config/scenarios.yaml): structuring,
+rapid pass-through, fan-in, fan-out, cycles, round amounts, high-risk payment format and
+corridor, a sudden rise in activity, currency change inside an account, and large transfers of
+high-degree accounts. Each names its typologies, unit (account or transaction), lookback,
+thresholds, severity and the parameter to tune; changing a threshold needs no code change.
+
+- `fincrime rules --dataset <name> [--split validation test tail] [--thresholds config|tuned]`
+  runs them in Spark without reading any label and writes `gold/alerts/` (one row per alert,
+  with its window, metrics and the transactions that caused it) and `gold/rules/candidates/`
+  (every candidate down to the most permissive tuning value: the below-the-line population).
+- `fincrime rules-eval --dataset <name>` chooses every scenario's threshold on the validation
+  split under one shared alert budget, scores validation, test and the tail at the transaction,
+  account and attempt units, by typology, and writes `gold/rules/eval/` and
+  `gold/rules/evaluation.json`.
+- `fincrime rules-report --dataset HI-Small HI-Medium` renders `docs/figures/rules_*.png` and
+  [docs/rules.md](docs/rules.md) from those aggregates.
+
+On the same workstation, `rules` takes about 2.5 min on HI-Small and 8 min on HI-Medium,
+`rules-eval` 40 s and 2 min.
+
 ## Repository layout
 
 ```text
 src/fincrime/
   cli.py          command-line entry point (download | ingest | check | profile | splits |
-                  report | pipeline)
+                  report | rules | rules-eval | rules-report | pipeline)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -160,10 +186,16 @@ src/fincrime/
   splits.py       temporal split, tail policy, evaluation units
   report.py       charts from the gold aggregates
   writeup.py      docs/eda.md from the gold aggregates
-  flow.py         Prefect flow: download, ingest, check, then optionally profile and splits
+  scenarios.py    schema and validation of the scenarios file
+  rules.py        the Spark rules engine: scenario types, alerts, candidates
+  rules_eval.py   rule metrics by unit and typology, threshold allocation on validation
+  rules_report.py rules charts and docs/rules.md from the gold aggregates
+  flow.py         Prefect flow: download, ingest, check, then optionally profile and splits,
+                  and the rules with their evaluation
   spark.py        SparkSession settings
+config/           scenarios.yaml, the rule scenarios and their thresholds
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
-docs/             eda.md and its figures
+docs/             eda.md, rules.md and their figures
 docker/spark/     the Spark image
 docker-compose.yml
 ```
