@@ -1,14 +1,25 @@
-"""Shared fixtures: a local SparkSession and a tiny made-up dataset in the published format.
+"""Shared fixtures: a local SparkSession, a tiny made-up dataset in the published format, and a
+builder of made-up silver transactions.
 
 Every value below is invented (banks, accounts, entities, amounts, dates); only the layout of
 the files follows the AMLworld release.
 """
 
+from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
 from fincrime.datasets import DatasetPaths
+
+SILVER_TRANSACTIONS_SCHEMA = (
+    "transaction_id string, timestamp timestamp, sender_bank_id int, sender_account string, "
+    "receiver_bank_id int, receiver_account string, amount_paid decimal(22,6), "
+    "payment_currency string, amount_received decimal(22,6), receiving_currency string, "
+    "payment_format string, is_laundering boolean, transaction_date date"
+)
+PATTERN_TRANSACTIONS_SCHEMA = "transaction_id string, attempt_id int, typology string"
 
 TRANSACTIONS_HEADER = (
     "Timestamp,From Bank,Account,To Bank,Account,Amount Received,Receiving Currency,"
@@ -72,6 +83,9 @@ def write_dataset(
 def spark():
     from pyspark.sql import SparkSession
 
+    from fincrime.spark import use_utc_clock
+
+    use_utc_clock()
     session = (
         SparkSession.builder.master("local[2]")
         .appName("fincrime-tests")
@@ -99,9 +113,74 @@ def sample():
     return Sample
 
 
+@pytest.fixture(scope="session")
+def profiled_dataset(spark, tmp_path_factory):
+    """The made-up dataset ingested, profiled and split once, for the tests that read gold."""
+    from fincrime.ingest import ingest
+    from fincrime.profiling import run_profile
+    from fincrime.splits import build_splits
+
+    paths = write_dataset(tmp_path_factory.mktemp("profiled") / "data")
+    ingest(spark, paths)
+    run_profile(spark, paths)
+    build_splits(spark, paths)
+    return paths
+
+
 @pytest.fixture
 def make_dataset(tmp_path):
     def make(**overrides) -> DatasetPaths:
         return write_dataset(tmp_path / "data", **overrides)
 
     return make
+
+
+def silver_row(
+    transaction_id: str,
+    when: str = "2030-01-01 12:00",
+    sender: tuple[int, str] = (70, "A1"),
+    receiver: tuple[int, str] = (70, "B1"),
+    paid: tuple[str, str] = ("100.00", "US Dollar"),
+    received: tuple[str, str] | None = None,
+    payment_format: str = "ACH",
+    laundering: bool = False,
+) -> tuple:
+    """One made-up silver transaction; ``received`` defaults to the amount paid."""
+    stamp = datetime.strptime(when, "%Y-%m-%d %H:%M")
+    got = received or paid
+    return (
+        transaction_id,
+        stamp,
+        sender[0],
+        sender[1],
+        receiver[0],
+        receiver[1],
+        Decimal(paid[0]),
+        paid[1],
+        Decimal(got[0]),
+        got[1],
+        payment_format,
+        laundering,
+        stamp.date(),
+    )
+
+
+@pytest.fixture
+def silver_transactions(spark):
+    """Build a silver transactions DataFrame from ``silver_row`` keyword arguments or tuples."""
+
+    def build(*rows):
+        values = [r if isinstance(r, tuple) else silver_row(**r) for r in rows]
+        return spark.createDataFrame(values, SILVER_TRANSACTIONS_SCHEMA)
+
+    return build
+
+
+@pytest.fixture
+def pattern_transactions(spark):
+    """Build a pattern_transactions DataFrame from (transaction_id, attempt_id, typology)."""
+
+    def build(*rows):
+        return spark.createDataFrame(list(rows), PATTERN_TRANSACTIONS_SCHEMA)
+
+    return build
