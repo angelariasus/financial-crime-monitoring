@@ -1,0 +1,94 @@
+"""The AMLworld datasets and where their files live on disk."""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+# The six simulations published by IBM: higher (HI) or lower (LI) illicit ratio, three sizes.
+DATASETS = ("HI-Small", "LI-Small", "HI-Medium", "LI-Medium", "HI-Large", "LI-Large")
+
+
+@dataclass(frozen=True)
+class Documented:
+    """What Altman et al. (2023), table 4, report for a dataset; the checks compare against it."""
+
+    days: int
+    laundering_one_in: int
+
+
+DOCUMENTED = {
+    "HI-Small": Documented(days=10, laundering_one_in=981),
+    "LI-Small": Documented(days=10, laundering_one_in=1942),
+    "HI-Medium": Documented(days=16, laundering_one_in=905),
+    "LI-Medium": Documented(days=16, laundering_one_in=1948),
+    "HI-Large": Documented(days=97, laundering_one_in=807),
+    "LI-Large": Documented(days=97, laundering_one_in=1750),
+}
+
+SILVER_TABLES = (
+    "transactions",
+    "accounts",
+    "banks",
+    "entities",
+    "laundering_patterns",
+    "pattern_transactions",
+)
+
+
+def validate_dataset(name: str) -> str:
+    if name not in DATASETS:
+        raise ValueError(f"unknown dataset {name!r}; expected one of {', '.join(DATASETS)}")
+    return name
+
+
+@dataclass(frozen=True)
+class DatasetPaths:
+    """Raw files and lake tables of one dataset under a data directory.
+
+    ``data/raw/<dataset>/`` holds the files as published, ``data/lake/<dataset>/bronze/`` the
+    same records as Parquet with every field kept as text, and ``data/lake/<dataset>/silver/``
+    the typed tables.
+    """
+
+    data_dir: Path
+    dataset: str
+
+    def __post_init__(self) -> None:
+        validate_dataset(self.dataset)
+
+    @property
+    def raw_dir(self) -> Path:
+        return self.data_dir / "raw" / self.dataset
+
+    @property
+    def transactions_csv(self) -> Path:
+        return self.raw_dir / f"{self.dataset}_Trans.csv"
+
+    @property
+    def accounts_csv(self) -> Path:
+        return self.raw_dir / f"{self.dataset}_accounts.csv"
+
+    @property
+    def patterns_txt(self) -> Path:
+        return self.raw_dir / f"{self.dataset}_Patterns.txt"
+
+    @property
+    def raw_files(self) -> tuple[Path, Path, Path]:
+        return (self.transactions_csv, self.accounts_csv, self.patterns_txt)
+
+    @property
+    def manifest(self) -> Path:
+        return self.raw_dir / "manifest.json"
+
+    @property
+    def lake_dir(self) -> Path:
+        return self.data_dir / "lake" / self.dataset
+
+    def bronze(self, table: str) -> Path:
+        return self.lake_dir / "bronze" / table
+
+    def silver(self, table: str) -> Path:
+        return self.lake_dir / "silver" / table
+
+    @property
+    def quality_report(self) -> Path:
+        return self.lake_dir / "quality" / "report.json"
