@@ -39,6 +39,40 @@ def test_flow_runs_download_ingest_and_check_in_order(monkeypatch, tmp_path):
     assert calls == ["ingest", "write"]
 
 
+def test_flow_profiles_and_splits_after_check_when_asked(monkeypatch, tmp_path):
+    calls: list[str] = []
+    monkeypatch.setattr(flow.ingest, "ingest", lambda spark, paths: calls.append("ingest") or {})
+
+    class Passing:
+        passed = True
+
+        def write(self, path):
+            calls.append("check")
+
+        def to_dict(self):
+            return {"passed": True}
+
+    def profile(spark, paths):
+        calls.append("profile")
+        return {"timings_s": {"enrich": 1.0}}
+
+    def build_splits(spark, paths, *, tail_policy, boundary):
+        calls.append(f"splits:{tail_policy}:{boundary}")
+        return {"cutoffs": {"tail_policy": tail_policy}}
+
+    monkeypatch.setattr(flow.checks, "run_checks", lambda spark, paths: Passing())
+    monkeypatch.setattr(flow.profiling, "run_profile", profile)
+    monkeypatch.setattr(flow.splits, "build_splits", build_splits)
+    monkeypatch.setattr(flow, "get_spark", lambda: None)
+
+    result = flow.ingestion_flow(
+        "HI-Small", str(tmp_path), skip_download=True, profile=True, tail_policy="test"
+    )
+    assert calls == ["ingest", "check", "profile", "splits:test:timestamp"]
+    assert result["profile_timings"] == {"enrich": 1.0}
+    assert result["cutoffs"] == {"tail_policy": "test"}
+
+
 def test_flow_fails_when_a_hard_check_fails(monkeypatch, tmp_path):
     monkeypatch.setattr(flow.ingest, "ingest", lambda spark, paths: {})
     monkeypatch.setattr(flow, "get_spark", lambda: None)

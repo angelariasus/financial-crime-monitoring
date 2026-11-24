@@ -1,4 +1,5 @@
-"""The ingestion pipeline as a Prefect flow: download, ingest, check.
+"""The data pipeline as a Prefect flow: download, ingest, check, then optionally profile and
+splits.
 
 It runs in-process like any Python function. Without ``PREFECT_API_URL`` set, Prefect records
 the run in a temporary local API that it starts and stops itself, so no server is needed.
@@ -10,7 +11,7 @@ from pathlib import Path
 from prefect import flow, get_run_logger, task
 from prefect.cache_policies import NO_CACHE
 
-from fincrime import checks, download, ingest
+from fincrime import checks, download, ingest, profiling, splits
 from fincrime.datasets import DatasetPaths
 from fincrime.spark import get_spark
 
@@ -39,9 +40,28 @@ def check_task(paths: DatasetPaths) -> dict:
     return report.to_dict()
 
 
+@task(name="profile", cache_policy=NO_CACHE)
+def profile_task(paths: DatasetPaths) -> dict[str, float]:
+    return profiling.run_profile(get_spark(), paths)["timings_s"]
+
+
+@task(name="splits", cache_policy=NO_CACHE)
+def splits_task(paths: DatasetPaths, tail_policy: str, boundary: str) -> dict:
+    document = splits.build_splits(get_spark(), paths, tail_policy=tail_policy, boundary=boundary)
+    return document["cutoffs"]
+
+
 @flow(name="fincrime-ingestion")
-def ingestion_flow(dataset: str, data_dir: str = "data", skip_download: bool = False) -> dict:
-    """Bring one dataset from Kaggle to checked silver tables."""
+def ingestion_flow(
+    dataset: str,
+    data_dir: str = "data",
+    skip_download: bool = False,
+    profile: bool = False,
+    tail_policy: str = splits.DEFAULT_TAIL_POLICY,
+    boundary: str = splits.DEFAULT_BOUNDARY,
+) -> dict:
+    """Bring one dataset from Kaggle to checked silver tables; with ``profile``, also write the
+    gold profile and the evaluation splits."""
     paths = DatasetPaths(Path(data_dir), dataset)
     logger = get_run_logger()
     if not skip_download:
@@ -49,4 +69,11 @@ def ingestion_flow(dataset: str, data_dir: str = "data", skip_download: bool = F
     timings = ingest_task(paths)
     report = check_task(paths)
     logger.info("%s: ingested in %s; quality report at %s", dataset, timings, paths.quality_report)
-    return {"timings": timings, "passed": report["passed"]}
+    result: dict = {"timings": timings, "passed": report["passed"]}
+    if profile:
+        result["profile_timings"] = profile_task(paths)
+        result["cutoffs"] = splits_task(paths, tail_policy, boundary)
+        logger.info(
+            "%s: profile at %s, splits at %s", dataset, paths.profile_dir, paths.splits_file
+        )
+    return result
