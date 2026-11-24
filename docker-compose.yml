@@ -1,0 +1,28 @@
+name: fincrime
+
+services:
+  # Spark in local mode with the project installed. The repository is mounted at /workspace, so
+  # code changes need no rebuild; rebuild only when pyproject.toml or uv.lock change.
+  #   docker compose run --rm spark fincrime ingest --dataset HI-Small
+  #   docker compose run --rm --service-ports spark fincrime ingest ...   (Spark UI on :4040)
+  spark:
+    build:
+      context: .
+      dockerfile: docker/spark/Dockerfile
+    image: fincrime-spark:latest
+    working_dir: /workspace
+    # On Linux, set FINCRIME_UID/FINCRIME_GID to `id -u`/`id -g` so the container can write to
+    # data/ and the files it writes belong to you. Docker Desktop maps ownership by itself.
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    environment:
+      FINCRIME_DATA_DIR: /workspace/data
+      # The driver runs the executors too in local mode: this is the job's heap. 8g leaves room
+      # for Python, off-heap buffers and the page cache in a 16 GB Docker VM.
+      FINCRIME_DRIVER_MEMORY: ${FINCRIME_DRIVER_MEMORY:-8g}
+    volumes:
+      - .:/workspace
+      # Raw files and the Parquet lake; point FINCRIME_HOST_DATA_DIR elsewhere to keep them
+      # outside the repository.
+      - ${FINCRIME_HOST_DATA_DIR:-./data}:/workspace/data
+    ports:
+      - "${FINCRIME_SPARK_UI_PORT:-4040}:4040"

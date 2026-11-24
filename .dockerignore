@@ -1,0 +1,13 @@
+# Allow-list: the image needs the lock, the package metadata and the source only. data/ (the
+# raw files and the lake), .venv/ and caches never reach the build context; the full repository
+# is mounted at run time instead (see docker-compose.yml).
+*
+!.python-version
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!docker/spark/entrypoint.sh
+**/__pycache__
+**/*.pyc
