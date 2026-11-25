@@ -37,7 +37,10 @@ RUN uv sync --locked --no-install-package pyspark \
     && /opt/venv/bin/python -c "import pyspark, tomllib; \
 locked = next(p['version'] for p in tomllib.load(open('uv.lock', 'rb'))['package'] \
               if p['name'] == 'pyspark'); \
-assert pyspark.__version__ == locked, (pyspark.__version__, locked)"
+assert pyspark.__version__ == locked, (pyspark.__version__, locked)" \
+    # LightGBM's wheel links OpenMP (libgomp, shipped by the base image) and igraph its own C
+    # core: importing both here fails the build, not the first training run, if one is missing.
+    && /opt/venv/bin/python -c "import lightgbm, igraph"
 
 # The base image's spark user has no home directory; Prefect and Spark keep state under $HOME.
 # It is world-writable because docker-compose.yml can run the container under the host's uid
