@@ -142,3 +142,49 @@ class DatasetPaths:
     @property
     def rules_evaluation_file(self) -> Path:
         return self.rules_dir / "evaluation.json"
+
+    @property
+    def features_dir(self) -> Path:
+        """Features of the transaction model, computed without labels (``fincrime features``)."""
+        return self.gold_dir / "features"
+
+    @property
+    def features_table(self) -> Path:
+        """One row per transaction: its split and every feature, partitioned by split."""
+        return self.features_dir / "transactions"
+
+    @property
+    def feature_rule_candidates_dir(self) -> Path:
+        """Rule candidates on every split, train included, that the rule features read."""
+        return self.features_dir / "rule_candidates"
+
+    @property
+    def graph_snapshots_dir(self) -> Path:
+        """Graph metrics of every account of each day's snapshot graph."""
+        return self.features_dir / "graph_snapshots"
+
+    @property
+    def features_file(self) -> Path:
+        return self.features_dir / "features.json"
+
+    @property
+    def model_dir(self) -> Path:
+        """Aggregates of each training run (``fincrime train``), one directory per run."""
+        return self.gold_dir / "model"
+
+    def model_run_dir(self, run: str) -> Path:
+        return self.model_dir / run
+
+    @property
+    def latest_model_file(self) -> Path:
+        return self.model_dir / "latest.json"
+
+    @property
+    def model_files_dir(self) -> Path:
+        """Trained model files; kept out of the lake and of the repository."""
+        return self.data_dir / "models" / self.dataset
+
+    @property
+    def mlflow_dir(self) -> Path:
+        """The local MLflow tracking store, shared by every dataset."""
+        return self.data_dir / "mlruns"
