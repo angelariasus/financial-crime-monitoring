@@ -112,15 +112,17 @@ class RulesError(RuntimeError):
 # Inputs --------------------------------------------------------------------------------------
 
 
-def prepare(transactions: DataFrame) -> DataFrame:
+def prepare(transactions: DataFrame, rates: DataFrame | None = None) -> DataFrame:
     """The rows every scenario reads: no label, amounts in US dollars, self-transfers removed.
 
     Columns: ``transaction_id``, ``timestamp``, ``transaction_date``, ``sender_key``,
     ``receiver_key``, ``cross_bank``, ``payment_format``, ``payment_currency``,
-    ``receiving_currency``, ``amount_paid`` and ``amount_usd``.
+    ``receiving_currency``, ``amount_paid`` and ``amount_usd``. The dollar rates are
+    ``fx.usd_rates`` of ``transactions`` unless given (``rates``, the same columns).
     """
     rows = transactions.select(*INPUT_COLUMNS)
-    rows = graph.with_party_keys(fx.with_amount_usd(rows, fx.usd_rates(rows)))
+    rates = fx.usd_rates(rows) if rates is None else rates
+    rows = graph.with_party_keys(fx.with_amount_usd(rows, rates))
     return rows.where(F.col("sender_key") != F.col("receiver_key")).select(
         "transaction_id",
         "timestamp",
@@ -885,12 +887,13 @@ def build_context(
     cutoffs: SplitCutoffs,
     rules: RuleSet,
     splits: Sequence[str] = RUN_SPLITS,
+    rates: DataFrame | None = None,
 ) -> Context:
     ordered = tuple(s for s in SPLIT_ORDER if s in splits)
     points = eval_points(cutoffs, ordered)
     if not points:
         raise RulesError(f"no evaluation point in splits {list(splits)}")
-    rows = prepare(transactions).persist(StorageLevel.MEMORY_AND_DISK)
+    rows = prepare(transactions, rates).persist(StorageLevel.MEMORY_AND_DISK)
     minimum = rules.segments.high_degree.min_counterparties
     high_degree = high_degree_accounts(rows, cutoffs, minimum).localCheckpoint()
     return Context(spark, rows, cutoffs, ordered, points, high_degree)
