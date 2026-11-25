@@ -69,7 +69,7 @@ def build_parser() -> argparse.ArgumentParser:
         "pipeline",
         "download, ingest and check as one Prefect flow",
         "Run the fincrime-ingestion flow: download, ingest, check, and optionally profile and"
-        " splits, then the rules and their evaluation.",
+        " splits, then the rules and their evaluation, then the model's features and training.",
     )
     pipeline.add_argument(
         "--skip-download", action="store_true", help="use the raw files already on disk"
@@ -86,6 +86,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pipeline.add_argument(
         "--rules-config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP
+    )
+    pipeline.add_argument(
+        "--train",
+        action="store_true",
+        help="also compute the model's features and train it (needs profile, splits and rules)",
+    )
+    pipeline.add_argument(
+        "--trials", type=int, default=20, help="search trials with --train (default: 20)"
     )
 
     rules = add_command(
@@ -121,6 +129,78 @@ def build_parser() -> argparse.ArgumentParser:
     )
     rules_eval.add_argument(
         "--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP
+    )
+    features = add_command(
+        "features",
+        "compute the transaction model's features with Spark",
+        "Write <data dir>/lake/<dataset>/gold/features: one row per transaction with its own"
+        " fields, its sender's and receiver's history, pair, pattern, graph-snapshot, rule and"
+        " segment features, each from rows strictly before the transaction. Labels are never"
+        " read.",
+    )
+    features.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+    features.add_argument(
+        "--reuse-rule-candidates",
+        action="store_true",
+        help="keep the rule candidates of gold/features from an earlier run instead of running"
+        " the scenarios again",
+    )
+    train = add_command(
+        "train",
+        "train and evaluate the LightGBM transaction model",
+        "Search LightGBM's hyperparameters on the validation split, fix the operating points on"
+        " it, train the ablations and a shuffled-label control, then score test and the tail"
+        " once; write <data dir>/lake/<dataset>/gold/model/<run>, the model file under"
+        " <data dir>/models and the run to the MLflow store in <data dir>/mlruns.",
+    )
+    train.add_argument(
+        "--trials",
+        type=int,
+        default=20,
+        help="search trials (default: 20); a rerun with the same inputs resumes the search",
+    )
+    train.add_argument(
+        "--search-timeout-min",
+        type=float,
+        help="stop starting new trials after this many minutes (a rerun carries on)",
+    )
+    train.add_argument(
+        "--negative-rate",
+        type=float,
+        default=0.25,
+        help="share of licit train transactions kept (default: 0.25); laundering is all kept",
+    )
+    train.add_argument(
+        "--validation-negative-rate",
+        type=float,
+        default=1.0,
+        help="share of licit validation transactions used for early stopping and the search"
+        " (default: 1.0); thresholds and metrics always use all of validation",
+    )
+    train.add_argument("--seed", type=int, default=42)
+    train.add_argument(
+        "--shap",
+        default="top:100",
+        help="test transactions to explain with SHAP: top:<b> (those flagged at a budget of b"
+        " per 10,000; default top:100) or all",
+    )
+    train.add_argument(
+        "--start-from",
+        choices=DATASETS,
+        help="try the hyperparameters of this dataset's latest run as the first trial",
+    )
+    train.add_argument("--run-name", help="name of the run directory (default: lgbm-<time>)")
+    train.add_argument("--no-ablations", action="store_true", help="skip the ablation models")
+    train.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
+    model_report = commands.add_parser(
+        "model-report",
+        help="render the model charts and docs/model.md",
+        description="Read the latest gold/model run of the given datasets and write PNG charts to"
+        " <docs dir>/figures and the write-up to <docs dir>/model.md. Needs no Spark.",
+    )
+    model_report.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+    model_report.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
     )
     rules_report = commands.add_parser(
         "rules-report",
@@ -219,6 +299,13 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
         log.info("wrote %d files to %s", len(written), args.docs_dir)
         log.info("rules-report done in %.1f s", time.perf_counter() - started)
         return 0
+    if args.command == "model-report":
+        from fincrime.model_report import render_model_report
+
+        written = render_model_report(args.data_dir, args.dataset, args.docs_dir)
+        log.info("wrote %d files to %s", len(written), args.docs_dir)
+        log.info("model-report done in %.1f s", time.perf_counter() - started)
+        return 0
     paths = DatasetPaths(args.data_dir, args.dataset)
 
     # Spark and Prefect are imported on demand: downloading needs neither, nor a JVM.
@@ -273,6 +360,51 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
 
         document = evaluate_rules(get_spark(), paths, load_rules(args.config))
         log.info("evaluation written to %s (%s)", paths.rules_dir, document["timings_s"])
+    elif args.command == "features":
+        from fincrime.features import build_features
+        from fincrime.scenarios import load_rules
+        from fincrime.spark import get_spark
+
+        document = build_features(
+            get_spark(),
+            paths,
+            load_rules(args.config),
+            reuse_rule_candidates=args.reuse_rule_candidates,
+        )
+        log.info("features written to %s (%s)", paths.features_dir, document["timings_s"])
+    elif args.command == "train":
+        from fincrime.model import TrainConfig, best_params_of, train_model
+        from fincrime.spark import get_spark
+
+        initial = None
+        if args.start_from:
+            initial = best_params_of(DatasetPaths(args.data_dir, args.start_from))
+        config = TrainConfig(
+            initial_params=initial,
+            initial_params_from=args.start_from,
+            trials=args.trials,
+            negative_rate=args.negative_rate,
+            validation_negative_rate=args.validation_negative_rate,
+            seed=args.seed,
+            search_timeout_min=args.search_timeout_min,
+            shap_rows=args.shap,
+            ablations=not args.no_ablations,
+        )
+        document = train_model(
+            paths,
+            config,
+            spark_factory=get_spark,
+            run_name=args.run_name,
+            log_mlflow=not args.no_mlflow,
+        )
+        main = document["results"]["main"]
+        log.info(
+            "run %s: validation PR-AUC %.4f, threshold %.4f; written to %s",
+            document["run"],
+            main["validation"]["pr_auc"] or 0,
+            document["threshold"]["value"],
+            paths.model_run_dir(document["run"]),
+        )
     elif args.command == "pipeline":
         from fincrime.flow import QualityCheckFailed, ingestion_flow
 
@@ -286,6 +418,8 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
                 boundary=args.boundary,
                 rules=args.rules,
                 rules_config=str(args.rules_config),
+                train=args.train,
+                trials=args.trials,
             )
         except QualityCheckFailed as error:
             log.error("%s", error)

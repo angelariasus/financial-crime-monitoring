@@ -1,5 +1,6 @@
 """The data pipeline as a Prefect flow: download, ingest, check, then optionally profile and
-splits, and the rules engine with its evaluation.
+splits, the rules engine with its evaluation, and the transaction model (features, then
+training).
 
 It runs in-process like any Python function. Without ``PREFECT_API_URL`` set, Prefect records
 the run in a temporary local API that it starts and stops itself, so no server is needed.
@@ -11,7 +12,17 @@ from pathlib import Path
 from prefect import flow, get_run_logger, task
 from prefect.cache_policies import NO_CACHE
 
-from fincrime import checks, download, ingest, profiling, rules_eval, scenarios, splits
+from fincrime import (
+    checks,
+    download,
+    features,
+    ingest,
+    model,
+    profiling,
+    rules_eval,
+    scenarios,
+    splits,
+)
 from fincrime import rules as rules_engine
 from fincrime.datasets import DatasetPaths
 from fincrime.spark import get_spark
@@ -65,6 +76,18 @@ def rules_eval_task(paths: DatasetPaths, rules_config: str) -> dict:
     return {"chosen": document["chosen"], "timings": document["timings_s"]}
 
 
+@task(name="features", cache_policy=NO_CACHE)
+def features_task(paths: DatasetPaths, rules_config: str) -> dict[str, float]:
+    ruleset = scenarios.load_rules(Path(rules_config))
+    return features.build_features(get_spark(), paths, ruleset)["timings_s"]
+
+
+@task(name="train", cache_policy=NO_CACHE)
+def train_task(paths: DatasetPaths, trials: int) -> dict:
+    document = model.train_model(paths, model.TrainConfig(trials=trials), spark_factory=get_spark)
+    return {"run": document["run"], "threshold": document["threshold"]["value"]}
+
+
 @flow(name="fincrime-ingestion")
 def ingestion_flow(
     dataset: str,
@@ -75,10 +98,14 @@ def ingestion_flow(
     boundary: str = splits.DEFAULT_BOUNDARY,
     rules: bool = False,
     rules_config: str = str(scenarios.DEFAULT_RULES_FILE),
+    train: bool = False,
+    trials: int = 20,
 ) -> dict:
     """Bring one dataset from Kaggle to checked silver tables; with ``profile``, also write the
     gold profile and the evaluation splits; with ``rules``, run the scenarios of
-    ``rules_config`` and evaluate them (the splits must exist, from this run or an earlier one)."""
+    ``rules_config`` and evaluate them (the splits must exist, from this run or an earlier one);
+    with ``train``, compute the model's features and train it (the profile, the splits and,
+    for the comparison, the rules evaluation must exist)."""
     paths = DatasetPaths(Path(data_dir), dataset)
     logger = get_run_logger()
     if not skip_download:
@@ -99,4 +126,8 @@ def ingestion_flow(
         logger.info(
             "%s: alerts at %s, evaluation at %s", dataset, paths.alerts_dir, paths.rules_dir
         )
+    if train:
+        result["feature_timings"] = features_task(paths, rules_config)
+        result["model"] = train_task(paths, trials)
+        logger.info("%s: model run %s at %s", dataset, result["model"]["run"], paths.model_dir)
     return result

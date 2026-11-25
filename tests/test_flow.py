@@ -119,3 +119,37 @@ def test_flow_runs_the_rules_and_their_evaluation_when_asked(monkeypatch, tmp_pa
     assert calls == ["check", "rules:11", "rules-eval"]
     assert result["rules_timings"] == {"total": 1.0}
     assert result["rules_eval"] == {"chosen": [], "timings": {"total": 2.0}}
+
+
+def test_flow_builds_features_and_trains_when_asked(monkeypatch, tmp_path):
+    calls: list[str] = []
+    monkeypatch.setattr(flow.ingest, "ingest", lambda spark, paths: {})
+
+    class Passing:
+        passed = True
+
+        def write(self, path):
+            calls.append("check")
+
+        def to_dict(self):
+            return {"passed": True}
+
+    def build_features(spark, paths, ruleset):
+        calls.append(f"features:{len(ruleset.scenarios)}")
+        return {"timings_s": {"total": 3.0}}
+
+    def train_model(paths, config, *, spark_factory):
+        calls.append(f"train:{config.trials}")
+        return {"run": "r1", "threshold": {"value": 0.5}}
+
+    monkeypatch.setattr(flow.checks, "run_checks", lambda spark, paths: Passing())
+    monkeypatch.setattr(flow.features, "build_features", build_features)
+    monkeypatch.setattr(flow.model, "train_model", train_model)
+    monkeypatch.setattr(flow, "get_spark", lambda: None)
+
+    result = flow.ingestion_flow(
+        "HI-Small", str(tmp_path), skip_download=True, train=True, trials=3
+    )
+    assert calls == ["check", "features:11", "train:3"]
+    assert result["feature_timings"] == {"total": 3.0}
+    assert result["model"] == {"run": "r1", "threshold": 0.5}

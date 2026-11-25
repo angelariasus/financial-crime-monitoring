@@ -21,6 +21,9 @@ def test_without_a_command_prints_help(capsys):
         "rules",
         "rules-eval",
         "rules-report",
+        "features",
+        "train",
+        "model-report",
     ],
 )
 def test_every_command_requires_a_known_dataset(command, capsys):
@@ -71,3 +74,13 @@ def test_an_invalid_scenarios_file_is_reported_without_a_traceback(tmp_path, cap
     args = ["--data-dir", str(tmp_path), "rules", "--dataset", "HI-Small", "--config", str(broken)]
     assert cli.main(args) == 2
     assert "not a valid rule set" in caplog.text
+
+
+def test_model_options_default_to_a_bounded_search_and_explained_alerts():
+    args = cli.build_parser().parse_args(["train", "--dataset", "HI-Small"])
+    assert (args.trials, args.negative_rate, args.validation_negative_rate) == (20, 0.25, 1.0)
+    assert args.shap == "top:100"
+    args = cli.build_parser().parse_args(["pipeline", "--dataset", "HI-Small", "--train"])
+    assert (args.train, args.trials) == (True, 20)
+    args = cli.build_parser().parse_args(["features", "--dataset", "HI-Medium"])
+    assert args.config.as_posix() == "config/scenarios.yaml"
