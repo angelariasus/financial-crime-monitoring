@@ -5,12 +5,15 @@ transactions: out of millions of transfers, which ones should a compliance analy
 system is designed to combine typology rules, a supervised model with graph features, sanctions
 screening and alert prioritisation, in batch with Spark and in streaming with Kafka.
 
-The repository currently contains its data layer and its analysis: a reproducible download of
-the AMLworld files, an ingestion with PySpark into typed Parquet tables, data quality checks, a
-profile of volumes, typologies and graph structure, the evaluation design every detector is
-scored with, a declarative rules engine that is the baseline for later models, and a Prefect
-flow that runs them. The findings are in **[docs/eda.md](docs/eda.md)** and the rules and their
-results in **[docs/rules.md](docs/rules.md)**.
+The repository currently contains its data layer, its analysis and its first two detectors: a
+reproducible download of the AMLworld files, an ingestion with PySpark into typed Parquet
+tables, data quality checks, a profile of volumes, typologies and graph structure, the
+evaluation design every detector is scored with, a declarative rules engine that is the
+baseline, a supervised LightGBM model on features that use only the past (tracked in MLflow),
+and a Prefect flow that runs them. The findings are in **[docs/eda.md](docs/eda.md)**, the
+rules and their results in **[docs/rules.md](docs/rules.md)** and the model, its leakage
+checks and its comparison with the rules and the published benchmark in
+**[docs/model.md](docs/model.md)**.
 
 ## Data and licence
 
@@ -52,10 +55,16 @@ docker compose run --rm spark fincrime splits --dataset HI-Small
 # the rules: alerts, then tuning on validation and scoring on test
 docker compose run --rm spark fincrime rules --dataset HI-Small
 docker compose run --rm spark fincrime rules-eval --dataset HI-Small
-# or all of them as one Prefect flow (--profile adds profile and splits, --rules the rules)
-docker compose run --rm spark fincrime pipeline --dataset HI-Small --profile --rules
-# charts and docs/eda.md from the gold aggregates (no Spark needed)
+# the model: features without leakage, then LightGBM (search, test once, MLflow)
+docker compose run --rm spark fincrime features --dataset HI-Small
+docker compose run --rm spark fincrime train --dataset HI-Small
+# or all of them as one Prefect flow (--profile adds profile and splits, --rules the rules,
+# --train the features and the model)
+docker compose run --rm spark fincrime pipeline --dataset HI-Small --profile --rules --train
+# charts and docs/eda.md, docs/rules.md, docs/model.md from the gold aggregates (no Spark)
 docker compose run --rm spark fincrime report --dataset HI-Small HI-Medium
+docker compose run --rm spark fincrime rules-report --dataset HI-Small HI-Medium
+docker compose run --rm spark fincrime model-report --dataset HI-Small HI-Medium
 ```
 
 Datasets: `HI-Small`, `LI-Small`, `HI-Medium`, `LI-Medium`, `HI-Large`, `LI-Large` (HI and LI
@@ -167,12 +176,53 @@ thresholds, severity and the parameter to tune; changing a threshold needs no co
 On the same workstation, `rules` takes about 2.5 min on HI-Small and 8 min on HI-Medium,
 `rules-eval` 40 s and 2 min.
 
+## Supervised model
+
+- `fincrime features --dataset <name>` writes `gold/features/`: one row per transaction with
+  its own fields, its sender's and receiver's history over windows of 1 hour to 7 days, the
+  pair's earlier transfers, short cycles and scatter-gather paths, graph metrics of daily
+  snapshot graphs (igraph), the rules engine's candidates and the high-degree segment. Every
+  feature uses only rows strictly before the transaction (rows of the same minute do not see
+  each other), and no label is read; a test rebuilds the features after changing every row past
+  a cut-off and checks that nothing before it moves.
+- `fincrime train --dataset <name>` trains LightGBM on train (every laundering row, a quarter of
+  the others), searches its hyperparameters with Optuna on validation average precision, fixes
+  every threshold on validation, trains two ablations (without the graph and pattern features,
+  without the rule features) and a shuffled-label control, and only then scores test and the
+  tail, once. It writes `gold/model/<run>/` (metrics, scores, SHAP values of the test alerts),
+  the model files to `data/models/<dataset>/` and the run to MLflow (`data/mlruns`; browse it
+  with `uv run mlflow ui --backend-store-uri sqlite:///data/mlruns/mlflow.db`).
+- **Resuming.** The search is stored in `data/models/<dataset>/search/optuna.db` and every
+  fitted model is saved as soon as it exists: if a run is interrupted, the same command carries
+  on from the last finished trial. `--search-timeout-min` bounds one invocation; `--start-from
+  HI-Small` tries another dataset's chosen hyperparameters first (with `--trials 1`, it reuses
+  them without a search).
+- `fincrime model-report --dataset HI-Small HI-Medium` renders `docs/figures/model_*.png` and
+  [docs/model.md](docs/model.md).
+
+At the threshold chosen on validation, the model's test F1 is 0.602 on HI-Small and 0.658 on
+HI-Medium (the paper's GFP+XGBoost reports 0.632 and 0.657 under a different protocol), and
+flagging about as many test transactions as the rules do it finds 73% and 64% of the laundering
+transactions where the rules find 11.5% and 9.9%. Details, ablations and the leakage checks
+are in [docs/model.md](docs/model.md).
+
+On the same workstation, `features` takes about 6 min on HI-Small and 31 min on HI-Medium. On
+HI-Medium it needs fewer concurrent tasks and a larger heap
+(`docker compose run --rm -e FINCRIME_SPARK_MASTER='local[8]' -e FINCRIME_DRIVER_MEMORY=9g spark
+fincrime features --dataset HI-Medium`): with 24 tasks on an 8 GB heap, the cycle candidates over
+all four splits run out of heap.
+`train` on HI-Small spends about 64 min in its 20 trials and 21 min on the ablations, the
+control, scoring and SHAP. HI-Medium was trained with HI-Small's hyperparameters, without a
+search (`--start-from HI-Small --trials 1 --validation-negative-rate 0.25`), in 66 min with a
+peak of about 14 GB, close to the limit of a 16 GB Docker VM.
+
 ## Repository layout
 
 ```text
 src/fincrime/
   cli.py          command-line entry point (download | ingest | check | profile | splits |
-                  report | rules | rules-eval | rules-report | pipeline)
+                  report | rules | rules-eval | rules-report | features | train |
+                  model-report | pipeline)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -190,12 +240,20 @@ src/fincrime/
   rules.py        the Spark rules engine: scenario types, alerts, candidates
   rules_eval.py   rule metrics by unit and typology, threshold allocation on validation
   rules_report.py rules charts and docs/rules.md from the gold aggregates
+  history.py      account history over sliding windows by binary search (numpy)
+  graph_features.py  snapshot-graph metrics of accounts (igraph)
+  features.py     the Spark feature job: own, history, pair, pattern, graph, rule and segment
+                  features, each from rows strictly before the transaction
+  metrics.py      PR-AUC, ROC-AUC, best-F1 and budget thresholds, precision@k (numpy)
+  model.py        LightGBM: sampling, Optuna search, operating points, ablations, test once,
+                  units, SHAP, MLflow
+  model_report.py, model_writeup.py  model charts and docs/model.md from the aggregates
   flow.py         Prefect flow: download, ingest, check, then optionally profile and splits,
-                  and the rules with their evaluation
+                  the rules with their evaluation, and the features and the model
   spark.py        SparkSession settings
 config/           scenarios.yaml, the rule scenarios and their thresholds
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
-docs/             eda.md, rules.md and their figures
+docs/             eda.md, rules.md, model.md and their figures
 docker/spark/     the Spark image
 docker-compose.yml
 ```
