@@ -5,18 +5,20 @@ transactions: out of millions of transfers, which ones should a compliance analy
 system is designed to combine typology rules, a supervised model with graph features, sanctions
 screening and alert prioritisation, in batch with Spark and in streaming with Kafka.
 
-The repository currently contains its data layer, its analysis, its first two detectors and
-sanctions screening: a reproducible download of the AMLworld files, an ingestion with PySpark
+The repository contains its data layer, its analysis, its detectors, sanctions screening and
+the alert prioritisation that combines them: a reproducible download of the AMLworld files, an ingestion with PySpark
 into typed Parquet tables, data quality checks, a profile of volumes, typologies and graph
 structure, the evaluation design every detector is scored with, a declarative rules engine
 that is the baseline, a supervised LightGBM model on features that use only the past (tracked
 in MLflow), a graph neural network challenger on the GPU, name screening against the US
-Treasury's OFAC sanctions lists, and Prefect flows that run them. The findings are in
+Treasury's OFAC sanctions lists, alert cases ranked into a daily queue under analyst
+capacity, and Prefect flows that run them. The findings are in
 **[docs/eda.md](docs/eda.md)**, the rules and their results in
 **[docs/rules.md](docs/rules.md)**, the model, its leakage checks and its comparison with the
 rules and the published benchmark in **[docs/model.md](docs/model.md)**, the GNN against the
-LightGBM champion in **[docs/gnn.md](docs/gnn.md)**, and the screener and its test bench in
-**[docs/screening.md](docs/screening.md)**.
+LightGBM champion in **[docs/gnn.md](docs/gnn.md)**, the screener and its test bench in
+**[docs/screening.md](docs/screening.md)**, and the case queue, laundering found per analyst
+hour and the reason codes in **[docs/prioritisation.md](docs/prioritisation.md)**.
 
 ## Data and licence
 
@@ -332,6 +334,54 @@ names in 33 s (about 600 per second); `--workers` sets the number of processes (
 cores, up to 16). `screen --dataset HI-Small` takes about 30 s and
 `screen --dataset HI-Medium` (133,627 entities screened) about 50 s.
 
+## Alert prioritisation
+
+The detectors raise far more alerts than analysts can review. The last layer turns them into
+cases, ranks the cases with one combined score and fills each day's queue up to the analysts'
+capacity (**[docs/prioritisation.md](docs/prioritisation.md)**). Its settings, including the
+capacity and the minutes a case takes (assumptions, not data), are in
+[config/prioritisation.yaml](config/prioritisation.yaml).
+
+```sh
+docker compose run --rm spark fincrime cases --dataset HI-Small       # Spark
+docker compose run --rm spark fincrime prioritise --dataset HI-Small  # no Spark
+docker compose run --rm spark fincrime prioritisation-report --dataset HI-Small HI-Medium
+# or both as steps of the Prefect flow, after the rules and the model
+docker compose run --rm spark fincrime pipeline --dataset HI-Small --skip-download --prioritise
+```
+
+- `fincrime cases --dataset <name>` writes `gold/cases/`: one case per account and review day
+  (the rules engine's daily batch), opened by a rule alert, a transaction the LightGBM
+  champion scores at or above a validation threshold, or a screening hit on the holder, with
+  every signal known at the review time (rule strengths, model scores, the GNN's scores, the
+  day's activity, the screening result). High-degree accounts are never case subjects. The
+  labels (does the case hold laundering, which laundering transfers and attempts it holds)
+  are written apart, in `gold/cases/labels/`.
+- `fincrime prioritise --dataset <name>` fits a logistic combination of the case signals on
+  the validation split only, scores test and the tail once, and compares strategies (random
+  order, rules only, model only, combined, combined with screening, and a GNN ablation) at
+  every capacity: precision, laundering transactions, dollars, accounts and attempts reached,
+  analyst hours and laundering found per hour, by typology. It writes
+  `gold/prioritisation/<run>/`: `queue/<split>.parquet` (every case of the queue with its
+  rank, scores, capacity flag and reason codes: the combiner's terms, the rules that fired,
+  SHAP contributions of its top transactions, the screening hit) and `metrics.json`. A rerun
+  reuses the SHAP values already computed.
+- `fincrime prioritisation-report` renders `docs/figures/prioritisation_*.png` and
+  [docs/prioritisation.md](docs/prioritisation.md).
+
+At 100 cases a day (about 6 to 8 analysts at the assumed minutes per case), the combined
+queue reaches 23.1% of HI-Small's test laundering transactions and 45.4% of its attempts
+(5.7% and 11.8% of HI-Medium's, whose test split opens about five times as many cases a
+day), about 3 laundering transactions per analyst hour; the rules alone reach 14.9% (3.7%),
+the model alone 23.7% (5.9%) and a random order 0.5% (0.1%). The champion's score carries the
+ranking; the other signals move it by a few points either way. Details, the workload curves
+and the limits are in [docs/prioritisation.md](docs/prioritisation.md).
+
+On the same workstation, `cases` takes about 3.5 min on HI-Small and 9 min on HI-Medium (run
+with `-e FINCRIME_SPARK_MASTER='local[8]' -e FINCRIME_DRIVER_MEMORY=9g`, as `features` is),
+and `prioritise` about 4 min on HI-Small and 10 min on HI-Medium, most of it computing SHAP
+values for the reason codes (a rerun takes about 1 and 4 min).
+
 ## Repository layout
 
 ```text
@@ -341,7 +391,7 @@ src/fincrime/
                   model-report | pipeline | gnn-check | gnn-train | gnn-stack |
                   gnn-pipeline | gnn-report | ofac-download | ofac-ingest |
                   names-download | screening-bench | screen | screening-report |
-                  screening-pipeline)
+                  screening-pipeline | cases | prioritise | prioritisation-report)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -378,13 +428,21 @@ src/fincrime/
   screening_bench.py  the constructed bench: perturbations, negatives, tuning, held-out metrics
   screening_gold.py   synthetic names for AMLworld entities, screened into gold/screening
   screening_report.py, screening_writeup.py  screening charts and docs/screening.md
+  queue_settings.py   schema of the case queue settings (triggers, capacity, strategies)
+  cases.py        the Spark case job: alerts, model flags and screening hits per account and
+                  review day, and the case labels apart
+  prioritisation.py   the combined score fitted on validation, the daily queue, capacity metrics
+  reasons.py      reason codes: combiner terms, rules, SHAP of the champion, screening hits
+  prioritisation_report.py, prioritisation_writeup.py  charts and docs/prioritisation.md
   flow.py         Prefect flows: download, ingest, check, then optionally profile and splits,
-                  the rules with their evaluation, and the features and the model; the
-                  GNN with its stacking; and sanctions screening
+                  the rules with their evaluation, the features and the model, and the
+                  cases and the queue; the GNN with its stacking; and sanctions screening
   spark.py        SparkSession settings
-config/           scenarios.yaml, the rule scenarios and their thresholds
+config/           scenarios.yaml (the rule scenarios and their thresholds) and
+                  prioritisation.yaml (case triggers, capacity, strategies)
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
-docs/             eda.md, rules.md, model.md, gnn.md, screening.md and their figures
+docs/             eda.md, rules.md, model.md, gnn.md, screening.md, prioritisation.md and
+                  their figures
 docker/spark/     the Spark image
 docker/gnn/       the GPU image of the GNN (PyTorch with CUDA, PyTorch Geometric)
 docker-compose.yml
