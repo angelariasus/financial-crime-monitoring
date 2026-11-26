@@ -6,6 +6,10 @@ readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    # Name screening: transliteration of non-Latin scripts (ISC) and Double Metaphone phonetic
+    # keys (Artistic-2.0); string similarities with rapidfuzz (MIT).
+    "anyascii>=0.3.3",
+    "doublemetaphone>=1.2",
     "httpx>=0.28",
     # Graph features of the transaction model (snapshot graphs of past transactions).
     "igraph>=0.11",
@@ -23,6 +27,7 @@ dependencies = [
     # Kept on the minor version of the Spark distribution in docker/spark/Dockerfile.
     "pyspark>=4.3.0,<4.4",
     "pyyaml>=6.0.4",
+    "rapidfuzz>=3.14.6",
 ]
 
 [project.scripts]
