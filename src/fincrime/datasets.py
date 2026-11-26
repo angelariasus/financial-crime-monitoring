@@ -185,6 +185,30 @@ class DatasetPaths:
         return self.data_dir / "models" / self.dataset
 
     @property
+    def cases_dir(self) -> Path:
+        """The alert cases of ``fincrime cases``: label-free case table and its labels apart."""
+        return self.gold_dir / "cases"
+
+    def cases_table(self, table: str) -> Path:
+        return self.cases_dir / table
+
+    @property
+    def cases_summary(self) -> Path:
+        return self.cases_dir / "summary.json"
+
+    @property
+    def prioritisation_dir(self) -> Path:
+        """The case queues and capacity metrics of ``fincrime prioritise``, one per run."""
+        return self.gold_dir / "prioritisation"
+
+    def prioritisation_run_dir(self, run: str) -> Path:
+        return self.prioritisation_dir / run
+
+    @property
+    def latest_prioritisation_file(self) -> Path:
+        return self.prioritisation_dir / "latest.json"
+
+    @property
     def mlflow_dir(self) -> Path:
         """The local MLflow tracking store, shared by every dataset."""
         return self.data_dir / "mlruns"

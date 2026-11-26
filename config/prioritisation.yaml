@@ -1,0 +1,81 @@
+# Case queue settings for `fincrime cases` and `fincrime prioritise`
+# (schema: src/fincrime/queue_settings.py).
+#
+# A case is one account on one review day: the daily batch runs at the end of each day (or at
+# the end of a split that ends inside a day), like the rules engine's evaluation points. The
+# case holds the account's transactions of that day and the signals raised on it.
+
+version: 1
+
+# Detector runs to read: null takes the latest run of `fincrime train` (gold/model/latest.json)
+# and of `fincrime gnn-train` (gold/gnn/latest.json; only the gnn ablation strategy uses it).
+model_run: null
+gnn_run: null
+
+triggers:
+  # Rule alerts at the scenarios file's thresholds always open a case. A transaction opens the
+  # cases of its sender and its receiver when its LightGBM score reaches the threshold of this
+  # operating point of the champion, fixed on validation (`budget_100`: the score that flags
+  # 100 validation transactions per 10,000).
+  model_operating_point: budget_100
+  # A sanctions screening hit on the account's holder opens one case, on the first day the
+  # account transacts in the split. Screening names are assigned synthetically.
+  screening: true
+
+capacity:
+  # ASSUMPTIONS, not data: AMLworld says nothing about investigation effort.
+  # Cases the analyst team reviews per review day; the reported operating point.
+  cases_per_day: 100
+  # Capacities of the workload curves (cases per day).
+  grid: [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
+  # Minutes per case: base + per_transaction * the case's transactions, at most max.
+  minutes:
+    base: 15
+    per_transaction: 1.5
+    max: 90
+  # Productive review hours of one analyst per day, to express hours as analyst-days.
+  hours_per_analyst_day: 6
+
+combiner:
+  # L2 penalties of the logistic combiner; chosen by leave-one-review-day-out on validation.
+  l2_grid: [0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0]
+  max_iterations: 50
+
+strategies:
+  - id: random
+    description: Random order of the rule and model cases (expected value over seeds).
+    triggers: [rules, model]
+    score: random
+  - id: rules
+    description: Rule alerts only, ranked by a combination of their rule signals.
+    triggers: [rules]
+    features: [rules]
+  - id: model
+    description: Model-flagged cases only, ranked by their highest LightGBM score.
+    triggers: [model]
+    score: model_max
+  - id: combined
+    description: Rule and model cases, ranked by rule, model and activity signals together.
+    triggers: [rules, model]
+    features: [rules, model, activity]
+  - id: combined_screening
+    description: As combined, plus screening hits as a trigger and a signal.
+    triggers: [rules, model, screening]
+    features: [rules, model, activity, screening]
+  - id: combined_gnn
+    description: As combined, plus the GNN challenger's and the stacked model's scores.
+    triggers: [rules, model]
+    features: [rules, model, activity, gnn]
+    ablation: true
+
+# The strategy whose ranking fills the case queue written to gold/prioritisation/<run>/.
+queue_strategy: combined_screening
+random_repeats: 20
+seed: 42
+
+reasons:
+  # Reason codes are written for the queue's first cases_per_day cases of each review day.
+  cases_per_day: 500
+  # The case's highest-scored transactions explained with SHAP, and contributions per transaction.
+  transactions_per_case: 3
+  shap_features: 3
