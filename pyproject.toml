@@ -34,6 +34,13 @@ dev = [
     "pytest>=9.0",
     "ruff>=0.17",
 ]
+# The graph neural network challenger (fincrime.gnn_model): PyTorch and PyTorch Geometric. The
+# gnn image (docker/gnn/Dockerfile) installs it; elsewhere `uv sync --group gnn` adds it (PyPI's
+# Linux wheels bring CUDA, the others run on the CPU). Without it, the GNN tests are skipped.
+gnn = [
+    "torch>=2.9",
+    "torch-geometric>=2.7",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -45,6 +52,8 @@ packages = ["src/fincrime"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
+# PyTorch Geometric warns on every call that an optional compiled extension would be faster.
+filterwarnings = ["ignore:.*can be accelerated via the 'torch-scatter':UserWarning"]
 
 [tool.ruff]
 line-length = 100

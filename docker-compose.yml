@@ -26,3 +26,33 @@ services:
       - ${FINCRIME_HOST_DATA_DIR:-./data}:/workspace/data
     ports:
       - "${FINCRIME_SPARK_UI_PORT:-4040}:4040"
+
+  # The graph neural network challenger on the GPU: PyTorch (CUDA) and PyTorch Geometric, the
+  # same project and data mounts, no Spark. Needs the NVIDIA container runtime (Docker Desktop
+  # with WSL 2 on Windows, or the NVIDIA Container Toolkit on Linux).
+  #   docker compose build gnn
+  #   docker compose run --rm gnn fincrime gnn-check
+  #   docker compose run --rm gnn fincrime gnn-train --dataset HI-Small
+  gnn:
+    build:
+      context: .
+      dockerfile: docker/gnn/Dockerfile
+    image: fincrime-gnn:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    environment:
+      FINCRIME_DATA_DIR: /workspace/data
+      # Subgraph batches vary in size; growable segments keep the allocator from fragmenting.
+      PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+    volumes:
+      - .:/workspace
+      - ${FINCRIME_HOST_DATA_DIR:-./data}:/workspace/data
+    # The loader's worker processes hand batches to the trainer through shared memory.
+    shm_size: 2gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
