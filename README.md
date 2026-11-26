@@ -10,10 +10,11 @@ reproducible download of the AMLworld files, an ingestion with PySpark into type
 tables, data quality checks, a profile of volumes, typologies and graph structure, the
 evaluation design every detector is scored with, a declarative rules engine that is the
 baseline, a supervised LightGBM model on features that use only the past (tracked in MLflow),
-and a Prefect flow that runs them. The findings are in **[docs/eda.md](docs/eda.md)**, the
-rules and their results in **[docs/rules.md](docs/rules.md)** and the model, its leakage
-checks and its comparison with the rules and the published benchmark in
-**[docs/model.md](docs/model.md)**.
+a graph neural network challenger on the GPU, and Prefect flows that run them. The findings
+are in **[docs/eda.md](docs/eda.md)**, the rules and their results in
+**[docs/rules.md](docs/rules.md)**, the model, its leakage checks and its comparison with the
+rules and the published benchmark in **[docs/model.md](docs/model.md)**, and the GNN against
+the LightGBM champion in **[docs/gnn.md](docs/gnn.md)**.
 
 ## Data and licence
 
@@ -216,13 +217,66 @@ control, scoring and SHAP. HI-Medium was trained with HI-Small's hyperparameters
 search (`--start-from HI-Small --trials 1 --validation-negative-rate 0.25`), in 66 min with a
 peak of about 14 GB, close to the limit of a 16 GB Docker VM.
 
+## Graph neural network challenger
+
+A graph neural network reads only the transaction graph and is the challenger of the LightGBM
+champion, on the same splits, units and operating points
+(**[docs/gnn.md](docs/gnn.md)**). It runs in its own image, `gnn` (PyTorch with CUDA, PyTorch
+Geometric, no Spark), on an NVIDIA GPU through the NVIDIA container runtime; the Spark image
+is unchanged.
+
+```sh
+docker compose build gnn
+docker compose run --rm gnn fincrime gnn-check            # PyTorch, CUDA, the GPU, a CUDA op
+docker compose run --rm gnn fincrime gnn-train --dataset HI-Small --run-name pna-20261125
+docker compose run --rm gnn fincrime gnn-stack --dataset HI-Small --run pna-20261125
+docker compose run --rm gnn fincrime gnn-report --dataset HI-Small HI-Medium
+# or training and stacking as one Prefect flow
+docker compose run --rm gnn fincrime gnn-pipeline --dataset HI-Small
+```
+
+- `fincrime gnn-train` builds the graph from silver (one edge per transaction, accounts as
+  nodes; cached under `data/models/<dataset>/gnn/`), and trains a two-layer PNA with edge
+  updates, reverse message passing, ego IDs and port numbers on the train split's labels. A
+  transaction's neighbourhood holds only transactions **strictly before** its minute (within
+  a 7-day window, the most recent 20 outgoing and 20 incoming per node, then 10 and 10): tests
+  change every row after a cut-off and check that no earlier score moves. Training stops early
+  on validation, every threshold is fixed on validation, then test and the tail are scored
+  once. It writes `gold/gnn/<run>/` (metrics, scores), the checkpoints and the run to MLflow.
+- `fincrime gnn-stack` gives LightGBM the GNN's score as one more feature, out of fold: one
+  GNN per half of train scores the other half, validation and test get the mean of both.
+- **Resuming.** The model, the optimiser and the history are saved after every epoch and the
+  scores of each split as soon as they exist: the same command, run again, carries on. A long
+  run can be started detached (`docker compose run -d --name aml-gnn gnn fincrime gnn-train
+  ...`) and followed with `docker logs -f aml-gnn`.
+- `fincrime gnn-report` renders `docs/figures/gnn_*.png` and [docs/gnn.md](docs/gnn.md); it
+  needs neither Spark nor PyTorch.
+
+The GNN alone does not beat the champion: its test PR-AUC is 0.420 on HI-Small and 0.535 on
+HI-Medium, against LightGBM's 0.555 and 0.611 (validation 0.590 and 0.626 against 0.594 and
+0.637), and its scores drift more from validation to test. Stacked into LightGBM out of fold,
+its score raises HI-Small's validation PR-AUC from 0.594 to 0.632 and test from 0.555 to
+0.575 (test F1 0.620 against 0.602), but lowers HI-Medium's (0.622 and 0.584 against 0.637
+and 0.611). So the LightGBM champion stays in production; the decision, the comparison with
+the published GNNs and the limits are in [docs/gnn.md](docs/gnn.md).
+
+On the same workstation (RTX 5060 Laptop GPU, 8 GB), `gnn-train` takes about 25 min on
+HI-Small (21 epochs of about 66 s, 2.6 GB of GPU memory) and about 70 min on HI-Medium (21
+epochs of about 200 s with a tenth of the licit train transactions per epoch:
+`--negative-rate 0.1 --validation-negative-rate 0.1`; about 9.5 GB of host memory). Scoring
+runs at about 26,000 transactions per second. Building the HI-Medium graph the first time
+peaks at about 8 GB and takes 80 s; it is cached after that. `gnn-stack` takes about 40 min
+on HI-Small (two fold GNNs, then LightGBM with the champion's hyperparameters) and about
+2 h on HI-Medium, at a peak of about 12 GB.
+
 ## Repository layout
 
 ```text
 src/fincrime/
   cli.py          command-line entry point (download | ingest | check | profile | splits |
                   report | rules | rules-eval | rules-report | features | train |
-                  model-report | pipeline)
+                  model-report | pipeline | gnn-check | gnn-train | gnn-stack |
+                  gnn-pipeline | gnn-report)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -248,13 +302,19 @@ src/fincrime/
   model.py        LightGBM: sampling, Optuna search, operating points, ablations, test once,
                   units, SHAP, MLflow
   model_report.py, model_writeup.py  model charts and docs/model.md from the aggregates
-  flow.py         Prefect flow: download, ingest, check, then optionally profile and splits,
-                  the rules with their evaluation, and the features and the model
+  gnn_data.py     the transaction graph and its temporal neighbour sampler (numpy, pyarrow)
+  gnn_model.py    the GNN challenger (PyTorch Geometric): training, checkpoints, test once,
+                  units, out-of-fold stacking into LightGBM, MLflow
+  gnn_report.py, gnn_writeup.py  GNN charts and docs/gnn.md from the aggregates
+  flow.py         Prefect flows: download, ingest, check, then optionally profile and splits,
+                  the rules with their evaluation, and the features and the model; and the
+                  GNN with its stacking
   spark.py        SparkSession settings
 config/           scenarios.yaml, the rule scenarios and their thresholds
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
-docs/             eda.md, rules.md, model.md and their figures
+docs/             eda.md, rules.md, model.md, gnn.md and their figures
 docker/spark/     the Spark image
+docker/gnn/       the GPU image of the GNN (PyTorch with CUDA, PyTorch Geometric)
 docker-compose.yml
 ```
 
@@ -264,5 +324,7 @@ docker-compose.yml
 uv sync
 uv run ruff check . && uv run ruff format --check .
 docker compose run --rm spark pytest        # or natively, with Java: uv run pytest
+docker compose run --rm gnn pytest tests/test_gnn_data.py tests/test_gnn_model.py
+uv sync --group gnn                         # PyTorch locally (CPU outside Linux)
 uv run pre-commit install                   # optional git hooks
 ```
