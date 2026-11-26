@@ -5,16 +5,18 @@ transactions: out of millions of transfers, which ones should a compliance analy
 system is designed to combine typology rules, a supervised model with graph features, sanctions
 screening and alert prioritisation, in batch with Spark and in streaming with Kafka.
 
-The repository currently contains its data layer, its analysis and its first two detectors: a
-reproducible download of the AMLworld files, an ingestion with PySpark into typed Parquet
-tables, data quality checks, a profile of volumes, typologies and graph structure, the
-evaluation design every detector is scored with, a declarative rules engine that is the
-baseline, a supervised LightGBM model on features that use only the past (tracked in MLflow),
-a graph neural network challenger on the GPU, and Prefect flows that run them. The findings
-are in **[docs/eda.md](docs/eda.md)**, the rules and their results in
+The repository currently contains its data layer, its analysis, its first two detectors and
+sanctions screening: a reproducible download of the AMLworld files, an ingestion with PySpark
+into typed Parquet tables, data quality checks, a profile of volumes, typologies and graph
+structure, the evaluation design every detector is scored with, a declarative rules engine
+that is the baseline, a supervised LightGBM model on features that use only the past (tracked
+in MLflow), a graph neural network challenger on the GPU, name screening against the US
+Treasury's OFAC sanctions lists, and Prefect flows that run them. The findings are in
+**[docs/eda.md](docs/eda.md)**, the rules and their results in
 **[docs/rules.md](docs/rules.md)**, the model, its leakage checks and its comparison with the
-rules and the published benchmark in **[docs/model.md](docs/model.md)**, and the GNN against
-the LightGBM champion in **[docs/gnn.md](docs/gnn.md)**.
+rules and the published benchmark in **[docs/model.md](docs/model.md)**, the GNN against the
+LightGBM champion in **[docs/gnn.md](docs/gnn.md)**, and the screener and its test bench in
+**[docs/screening.md](docs/screening.md)**.
 
 ## Data and licence
 
@@ -37,6 +39,11 @@ and described in:
 - **The data are not redistributed.** This repository contains no raw or transformed records;
   `data/` is git-ignored and `fincrime download` fetches the files from Kaggle. The tests use
   made-up rows in the same format.
+
+Sanctions screening uses other open data, never committed either (see
+[Sanctions screening](#sanctions-screening)): the OFAC lists (US Treasury, public domain),
+GLEIF LEI records (CC0), Wikidata name items (CC0) and the 1990 US census name files (public
+domain).
 
 The code is under the [MIT licence](LICENSE).
 
@@ -269,6 +276,62 @@ peaks at about 8 GB and takes 80 s; it is cached after that. `gnn-stack` takes a
 on HI-Small (two fold GNNs, then LightGBM with the champion's hyperparameters) and about
 2 h on HI-Medium, at a peak of about 12 GB.
 
+## Sanctions screening
+
+A bank screens its customers and counterparties against sanctions lists. The screener compares
+names with the primary names and strong aliases of OFAC's SDN and consolidated lists
+(**[docs/screening.md](docs/screening.md)**); none of it needs Spark.
+
+```sh
+docker compose run --rm spark fincrime ofac-download        # the lists, with their checksums
+docker compose run --rm spark fincrime ofac-ingest          # bronze, silver, XML/CSV reconciled
+docker compose run --rm spark fincrime names-download       # negatives: GLEIF, Wikidata, census
+docker compose run --rm spark fincrime screening-bench      # build, tune, score held-out once
+docker compose run --rm spark fincrime screen --dataset HI-Small   # and HI-Medium
+docker compose run --rm spark fincrime screen --names names.csv --output hits.csv
+docker compose run --rm spark fincrime screening-report --dataset HI-Small HI-Medium
+# or the first five as one Prefect flow
+docker compose run --rm spark fincrime screening-pipeline --dataset HI-Small
+```
+
+- `fincrime ofac-download` writes `data/raw/ofac/` (`SDN.XML`, `CONSOLIDATED.XML` and the CSV
+  exports) and a `manifest.json` with each file's size, SHA-256, publication id and each list's
+  publication date. `fincrime ofac-ingest` writes `data/lake/ofac/bronze/` (every record as
+  published, as text), `silver/entries` and `silver/names` (one row per entry and per name,
+  from the XML, which alone gives given names and surnames apart and alias quality) and
+  `quality.json`, which reconciles the XML with the CSV exports (no header, `-0-` for empty
+  fields).
+- **Matching.** Names are normalised (Unicode NFKD, transliteration of other scripts with
+  `anyascii`, case, punctuation, honorifics, legal forms), blocked by tokens, one-edit
+  deletion keys, Double Metaphone codes and transliteration skeletons, then scored by rapidfuzz
+  similarities and rarity-weighted token agreement; the kind of party, a birth year and a
+  country adjust the score when the query has them. Weak aliases are not screened, as OFAC
+  does not expect them to be.
+- **The bench is constructed, with a fixed seed.** AMLworld's names are placeholders, so
+  `fincrime screening-bench` perturbs listed names in labelled ways (typos, reordering,
+  initials, transliteration, legal forms, missing and extra words) and takes real names of
+  unlisted parties as negatives: companies from GLEIF, made-up persons from Wikidata name items
+  and census name frequencies, and hard negatives close to listed names. The entries are split
+  into a tuning and a held-out part; weights, adjustments and thresholds are chosen on the
+  first and the second is scored once. Outputs: `data/lake/screening/bench/` (the queries,
+  synthetic names included) and `eval/` (aggregates and the chosen `config.json`). The bench's
+  screened pairs are kept: rerunning the same bench retunes without screening again
+  (`--rescreen` forces it).
+- `fincrime screen --dataset <name>` gives a seeded fifth of the dataset's entities a synthetic
+  name from the held-out bench and writes `gold/screening/` (`entities.parquet`,
+  `accounts.parquet`, `summary.json`), the table the alert prioritisation will join; the
+  assignment is synthetic and the silver tables are untouched.
+
+On the held-out bench, at the threshold chosen on the tuning part, the screener finds 95.6% of
+the perturbed listed names with 102 false alerts per 10,000 population names (95.4% and 379 on
+the name alone). On the same workstation, `ofac-download` takes about 20 s, `ofac-ingest` 10 s,
+`names-download` about 5 min the first time (the APIs are paced; pages on disk are reused) and
+`screening-bench` about 6 min: 126,235 names screened in 30 s by 16 processes (4,168 per
+second), the rest building the bench and running the tuning grids. One process screens 20,000
+names in 33 s (about 600 per second); `--workers` sets the number of processes (default: the
+cores, up to 16). `screen --dataset HI-Small` takes about 30 s and
+`screen --dataset HI-Medium` (133,627 entities screened) about 50 s.
+
 ## Repository layout
 
 ```text
@@ -276,7 +339,9 @@ src/fincrime/
   cli.py          command-line entry point (download | ingest | check | profile | splits |
                   report | rules | rules-eval | rules-report | features | train |
                   model-report | pipeline | gnn-check | gnn-train | gnn-stack |
-                  gnn-pipeline | gnn-report)
+                  gnn-pipeline | gnn-report | ofac-download | ofac-ingest |
+                  names-download | screening-bench | screen | screening-report |
+                  screening-pipeline)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -306,13 +371,20 @@ src/fincrime/
   gnn_model.py    the GNN challenger (PyTorch Geometric): training, checkpoints, test once,
                   units, out-of-fold stacking into LightGBM, MLflow
   gnn_report.py, gnn_writeup.py  GNN charts and docs/gnn.md from the aggregates
+  ofac.py         OFAC lists: download, CSV and XML parsing, bronze and silver, reconciliation
+  name_sources.py open name sources of the screening negatives (GLEIF, Wikidata, census)
+  names.py        name normalisation, legal forms, phonetic keys, transliteration skeletons
+  screening.py    the screener: blocking index, similarity features, score, attributes
+  screening_bench.py  the constructed bench: perturbations, negatives, tuning, held-out metrics
+  screening_gold.py   synthetic names for AMLworld entities, screened into gold/screening
+  screening_report.py, screening_writeup.py  screening charts and docs/screening.md
   flow.py         Prefect flows: download, ingest, check, then optionally profile and splits,
-                  the rules with their evaluation, and the features and the model; and the
-                  GNN with its stacking
+                  the rules with their evaluation, and the features and the model; the
+                  GNN with its stacking; and sanctions screening
   spark.py        SparkSession settings
 config/           scenarios.yaml, the rule scenarios and their thresholds
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
-docs/             eda.md, rules.md, model.md, gnn.md and their figures
+docs/             eda.md, rules.md, model.md, gnn.md, screening.md and their figures
 docker/spark/     the Spark image
 docker/gnn/       the GPU image of the GNN (PyTorch with CUDA, PyTorch Geometric)
 docker-compose.yml
