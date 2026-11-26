@@ -69,7 +69,8 @@ def build_parser() -> argparse.ArgumentParser:
         "pipeline",
         "download, ingest and check as one Prefect flow",
         "Run the fincrime-ingestion flow: download, ingest, check, and optionally profile and"
-        " splits, then the rules and their evaluation, then the model's features and training.",
+        " splits, then the rules and their evaluation, then the model's features and training,"
+        " then the alert cases and the prioritised queue.",
     )
     pipeline.add_argument(
         "--skip-download", action="store_true", help="use the raw files already on disk"
@@ -94,6 +95,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     pipeline.add_argument(
         "--trials", type=int, default=20, help="search trials with --train (default: 20)"
+    )
+    pipeline.add_argument(
+        "--prioritise",
+        action="store_true",
+        help="also build the alert cases and the prioritised queue (needs the rules, the model"
+        " and, optionally, screening)",
+    )
+    pipeline.add_argument(
+        "--settings", type=Path, default=DEFAULT_SETTINGS_FILE, help=SETTINGS_HELP
     )
 
     rules = add_command(
@@ -192,6 +202,41 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--run-name", help="name of the run directory (default: lgbm-<time>)")
     train.add_argument("--no-ablations", action="store_true", help="skip the ablation models")
     train.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
+    cases = add_command(
+        "cases",
+        "aggregate rule alerts, model flags and screening hits into cases with Spark",
+        "Build one case per account and review day from the rule candidates, the LightGBM"
+        " champion's scores, the GNN's scores when present and the screening results; write"
+        " <data dir>/lake/<dataset>/gold/cases (cases without labels, their labels apart, and"
+        " summary.json).",
+    )
+    cases.add_argument("--settings", type=Path, default=DEFAULT_SETTINGS_FILE, help=SETTINGS_HELP)
+    cases.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+    prioritise = add_command(
+        "prioritise",
+        "rank the cases and measure the queue against analyst capacity",
+        "Fit the combined case scores on the validation split, write the prioritised queue of"
+        " every split with reason codes, then measure each strategy at every capacity; write"
+        " <data dir>/lake/<dataset>/gold/prioritisation/<run>. Needs no Spark.",
+    )
+    prioritise.add_argument(
+        "--settings", type=Path, default=DEFAULT_SETTINGS_FILE, help=SETTINGS_HELP
+    )
+    prioritise.add_argument(
+        "--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP
+    )
+    prioritise.add_argument("--run-name", help="name of the run directory (default: queue-<date>)")
+    prioritisation_report = commands.add_parser(
+        "prioritisation-report",
+        help="render the prioritisation charts and docs/prioritisation.md",
+        description="Read the latest gold/prioritisation run and gold/cases/summary.json of the"
+        " given datasets and write PNG charts to <docs dir>/figures and the write-up to"
+        " <docs dir>/prioritisation.md. Needs no Spark.",
+    )
+    prioritisation_report.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+    prioritisation_report.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
+    )
     commands.add_parser(
         "gnn-check",
         help="check PyTorch, CUDA and the GPU for the GNN",
@@ -418,6 +463,8 @@ BOUNDARIES = ("timestamp", "day")
 RULE_SPLITS = ("validation", "test", "tail")
 DEFAULT_RULES_FILE = Path("config/scenarios.yaml")
 RULES_CONFIG_HELP = "the scenarios file (default: config/scenarios.yaml)"
+DEFAULT_SETTINGS_FILE = Path("config/prioritisation.yaml")
+SETTINGS_HELP = "the case queue settings (default: config/prioritisation.yaml)"
 
 
 def parse_fanout(text: str) -> tuple[tuple[int, int], ...]:
@@ -464,12 +511,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     log = logging.getLogger("fincrime")
     started = time.perf_counter()
     # Imports neither Spark nor Prefect.
+    from fincrime.queue_settings import SettingsError
     from fincrime.scenarios import ScenarioConfigError
 
     try:
         return _run(args, log, started)
-    except ScenarioConfigError as error:
-        # An invalid scenarios file is reported as a message, not a traceback.
+    except (ScenarioConfigError, SettingsError) as error:
+        # An invalid scenarios or settings file is reported as a message, not a traceback.
         log.error("%s", error)
         return 2
 
@@ -518,7 +566,39 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
         log.info("wrote %d files to %s", len(written), args.docs_dir)
         log.info("model-report done in %.1f s", time.perf_counter() - started)
         return 0
+    if args.command == "prioritisation-report":
+        from fincrime.prioritisation_report import render_prioritisation_report
+
+        written = render_prioritisation_report(args.data_dir, args.dataset, args.docs_dir)
+        log.info("wrote %d files to %s", len(written), args.docs_dir)
+        log.info("prioritisation-report done in %.1f s", time.perf_counter() - started)
+        return 0
     paths = DatasetPaths(args.data_dir, args.dataset)
+    if args.command == "prioritise":
+        from fincrime.prioritisation import PrioritisationError, run_prioritisation
+        from fincrime.queue_settings import load_settings
+        from fincrime.scenarios import load_rules
+
+        try:
+            document = run_prioritisation(
+                paths, load_settings(args.settings), load_rules(args.config), run_name=args.run_name
+            )
+        except PrioritisationError as error:
+            log.error("%s", error)
+            return 1
+        strategy = document["settings"]["queue_strategy"]
+        point = document["operating_point"][strategy]
+        for split, values in point.items():
+            log.info(
+                "%s %s at %d cases a day: %.1f%% of laundering transactions, %.2f per analyst hour",
+                strategy,
+                split,
+                document["settings"]["capacity"]["cases_per_day"],
+                100 * (values["recall_transactions"] or 0),
+                values["transactions_per_hour"] or 0,
+            )
+        log.info("prioritise %s done in %.1f s", args.dataset, time.perf_counter() - started)
+        return 0
 
     # Spark and Prefect are imported on demand: downloading needs neither, nor a JVM.
     if args.command == "download":
@@ -584,6 +664,22 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
             reuse_rule_candidates=args.reuse_rule_candidates,
         )
         log.info("features written to %s (%s)", paths.features_dir, document["timings_s"])
+    elif args.command == "cases":
+        from fincrime.cases import CaseError, run_cases
+        from fincrime.queue_settings import load_settings
+        from fincrime.scenarios import load_rules
+        from fincrime.spark import get_spark
+
+        try:
+            summary = run_cases(
+                get_spark(), paths, load_rules(args.config), load_settings(args.settings)
+            )
+        except CaseError as error:
+            log.error("%s", error)
+            return 1
+        for split, values in summary["splits"].items():
+            log.info("%s: %d cases (%s)", split, values["cases"], json.dumps(values["by_triggers"]))
+        log.info("cases written to %s (%s)", paths.cases_dir, summary["timings_s"])
     elif args.command == "train":
         from fincrime.model import TrainConfig, best_params_of, train_model
         from fincrime.spark import get_spark
@@ -678,6 +774,8 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
                 rules_config=str(args.rules_config),
                 train=args.train,
                 trials=args.trials,
+                prioritise=args.prioritise,
+                settings=str(args.settings),
             )
         except QualityCheckFailed as error:
             log.error("%s", error)

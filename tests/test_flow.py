@@ -155,6 +155,38 @@ def test_flow_builds_features_and_trains_when_asked(monkeypatch, tmp_path):
     assert result["model"] == {"run": "r1", "threshold": 0.5}
 
 
+def test_flow_builds_cases_and_the_queue_when_asked(monkeypatch, tmp_path):
+    calls: list[str] = []
+    monkeypatch.setattr(flow.ingest, "ingest", lambda spark, paths: {})
+
+    class Passing:
+        passed = True
+
+        def write(self, path):
+            calls.append("check")
+
+        def to_dict(self):
+            return {"passed": True}
+
+    def run_cases(spark, paths, ruleset, settings):
+        calls.append(f"cases:{settings.queue_strategy}")
+        return {"splits": {"validation": {"cases": 7}}}
+
+    def run_prioritisation(paths, settings, ruleset):
+        calls.append(f"prioritise:{len(settings.strategies)}")
+        return {"run": "q1", "queue": {"validation": {"cases": 7}}}
+
+    monkeypatch.setattr(flow.checks, "run_checks", lambda spark, paths: Passing())
+    monkeypatch.setattr(flow.cases, "run_cases", run_cases)
+    monkeypatch.setattr(flow.prioritisation, "run_prioritisation", run_prioritisation)
+    monkeypatch.setattr(flow, "get_spark", lambda: None)
+
+    result = flow.ingestion_flow("HI-Small", str(tmp_path), skip_download=True, prioritise=True)
+    assert calls == ["check", "cases:combined_screening", "prioritise:6"]
+    assert result["cases"] == {"validation": 7}
+    assert result["prioritisation"]["run"] == "q1"
+
+
 def test_gnn_flow_trains_then_stacks(monkeypatch, tmp_path):
     import sys
     import types

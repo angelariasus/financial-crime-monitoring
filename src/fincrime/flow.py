@@ -1,6 +1,6 @@
 """The data pipeline as a Prefect flow: download, ingest, check, then optionally profile and
-splits, the rules engine with its evaluation, and the transaction model (features, then
-training).
+splits, the rules engine with its evaluation, the transaction model (features, then
+training), and the alert cases with their prioritised queue.
 
 It runs in-process like any Python function. Without ``PREFECT_API_URL`` set, Prefect records
 the run in a temporary local API that it starts and stops itself, so no server is needed.
@@ -22,12 +22,15 @@ from prefect import flow, get_run_logger, task
 from prefect.cache_policies import NO_CACHE
 
 from fincrime import (
+    cases,
     checks,
     download,
     features,
     ingest,
     model,
+    prioritisation,
     profiling,
+    queue_settings,
     rules_eval,
     scenarios,
     splits,
@@ -97,6 +100,22 @@ def train_task(paths: DatasetPaths, trials: int) -> dict:
     return {"run": document["run"], "threshold": document["threshold"]["value"]}
 
 
+@task(name="cases", cache_policy=NO_CACHE)
+def cases_task(paths: DatasetPaths, rules_config: str, settings_file: str) -> dict:
+    ruleset = scenarios.load_rules(Path(rules_config))
+    settings = queue_settings.load_settings(Path(settings_file))
+    summary = cases.run_cases(get_spark(), paths, ruleset, settings)
+    return {split: values["cases"] for split, values in summary["splits"].items()}
+
+
+@task(name="prioritise", cache_policy=NO_CACHE)
+def prioritise_task(paths: DatasetPaths, rules_config: str, settings_file: str) -> dict:
+    ruleset = scenarios.load_rules(Path(rules_config))
+    settings = queue_settings.load_settings(Path(settings_file))
+    document = prioritisation.run_prioritisation(paths, settings, ruleset)
+    return {"run": document["run"], "queue": document["queue"]}
+
+
 @flow(name="fincrime-ingestion")
 def ingestion_flow(
     dataset: str,
@@ -109,12 +128,15 @@ def ingestion_flow(
     rules_config: str = str(scenarios.DEFAULT_RULES_FILE),
     train: bool = False,
     trials: int = 20,
+    prioritise: bool = False,
+    settings: str = str(queue_settings.DEFAULT_SETTINGS_FILE),
 ) -> dict:
     """Bring one dataset from Kaggle to checked silver tables; with ``profile``, also write the
     gold profile and the evaluation splits; with ``rules``, run the scenarios of
     ``rules_config`` and evaluate them (the splits must exist, from this run or an earlier one);
     with ``train``, compute the model's features and train it (the profile, the splits and,
-    for the comparison, the rules evaluation must exist)."""
+    for the comparison, the rules evaluation must exist); with ``prioritise``, build the alert
+    cases and the prioritised queue of ``settings`` (the rules and the model must exist)."""
     paths = DatasetPaths(Path(data_dir), dataset)
     logger = get_run_logger()
     if not skip_download:
@@ -139,6 +161,15 @@ def ingestion_flow(
         result["feature_timings"] = features_task(paths, rules_config)
         result["model"] = train_task(paths, trials)
         logger.info("%s: model run %s at %s", dataset, result["model"]["run"], paths.model_dir)
+    if prioritise:
+        result["cases"] = cases_task(paths, rules_config, settings)
+        result["prioritisation"] = prioritise_task(paths, rules_config, settings)
+        logger.info(
+            "%s: queue run %s at %s",
+            dataset,
+            result["prioritisation"]["run"],
+            paths.prioritisation_dir,
+        )
     return result
 
 

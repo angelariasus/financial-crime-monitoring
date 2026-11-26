@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from fincrime import cli
@@ -28,6 +30,9 @@ def test_without_a_command_prints_help(capsys):
         "gnn-stack",
         "gnn-pipeline",
         "gnn-report",
+        "cases",
+        "prioritise",
+        "prioritisation-report",
     ],
 )
 def test_every_command_requires_a_known_dataset(command, capsys):
@@ -138,3 +143,32 @@ def test_screening_commands_parse_without_spark():
 def test_screening_without_a_bench_is_reported_without_a_traceback(tmp_path, caplog):
     assert cli.main(["--data-dir", str(tmp_path), "screen", "--dataset", "HI-Small"]) == 1
     assert "screening-bench" in caplog.text
+
+
+def test_prioritisation_commands_parse_with_the_settings_file():
+    from fincrime.queue_settings import DEFAULT_SETTINGS_FILE
+
+    assert cli.DEFAULT_SETTINGS_FILE == DEFAULT_SETTINGS_FILE
+    parser = cli.build_parser()
+    args = parser.parse_args(["cases", "--dataset", "HI-Small"])
+    assert args.settings == Path("config/prioritisation.yaml")
+    assert args.config == Path("config/scenarios.yaml")
+    args = parser.parse_args(["prioritise", "--dataset", "HI-Small", "--run-name", "q1"])
+    assert args.run_name == "q1"
+    args = parser.parse_args(["prioritisation-report", "--dataset", "HI-Small", "HI-Medium"])
+    assert args.dataset == ["HI-Small", "HI-Medium"]
+    args = parser.parse_args(["pipeline", "--dataset", "HI-Small", "--prioritise"])
+    assert args.prioritise and args.settings == Path("config/prioritisation.yaml")
+
+
+def test_prioritise_without_cases_is_reported_without_a_traceback(tmp_path, caplog):
+    assert cli.main(["--data-dir", str(tmp_path), "prioritise", "--dataset", "HI-Small"]) == 1
+    assert "fincrime cases" in caplog.text
+
+
+def test_an_invalid_settings_file_is_reported_without_a_traceback(tmp_path, caplog):
+    broken = tmp_path / "settings.yaml"
+    broken.write_text("version: 1\nstrategies: []\nqueue_strategy: x\n", encoding="utf-8")
+    argv = ["--data-dir", str(tmp_path), "prioritise", "--dataset", "HI-Small"]
+    assert cli.main([*argv, "--settings", str(broken)]) == 2
+    assert "strategies" in caplog.text
