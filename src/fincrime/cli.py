@@ -192,6 +192,83 @@ def build_parser() -> argparse.ArgumentParser:
     train.add_argument("--run-name", help="name of the run directory (default: lgbm-<time>)")
     train.add_argument("--no-ablations", action="store_true", help="skip the ablation models")
     train.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
+    commands.add_parser(
+        "gnn-check",
+        help="check PyTorch, CUDA and the GPU for the GNN",
+        description="Print the PyTorch, CUDA and PyTorch Geometric versions and the GPU, and run a"
+        " small CUDA operation; exit with status 1 if no usable GPU is found.",
+    )
+    gnn_train = add_command(
+        "gnn-train",
+        "train and evaluate the graph neural network challenger",
+        "Build the transaction graph, train a GNN on the train split's labels (neighbourhoods"
+        " made of earlier transactions only), stop early on validation, fix the operating"
+        " points on validation, then score test and the tail once; write"
+        " <data dir>/lake/<dataset>/gold/gnn/<run>, the checkpoints under"
+        " <data dir>/models/<dataset>/gnn/<run> and the run to MLflow. Rerunning the same"
+        " command resumes an interrupted run.",
+    )
+    gnn_train.add_argument("--run-name", help="run directory (default: <arch>-<settings digest>)")
+    gnn_train.add_argument("--arch", choices=("pna", "gin"), default="pna")
+    gnn_train.add_argument("--hidden", type=int, default=64)
+    gnn_train.add_argument(
+        "--fanout",
+        type=parse_fanout,
+        default="20,20:10,10",
+        help="most recent outgoing,incoming transactions kept per node, per hop (default:"
+        " 20,20:10,10)",
+    )
+    gnn_train.add_argument("--window-days", type=float, default=7.0)
+    gnn_train.add_argument("--batch-size", type=int, default=2048)
+    gnn_train.add_argument("--lr", type=float, default=5e-4)
+    gnn_train.add_argument("--pos-weight", type=float, default=7.0)
+    gnn_train.add_argument(
+        "--negative-rate",
+        type=float,
+        default=0.25,
+        help="share of licit train transactions drawn each epoch (default: 0.25)",
+    )
+    gnn_train.add_argument(
+        "--validation-negative-rate",
+        type=float,
+        default=0.25,
+        help="share of licit validation transactions in the early-stopping set (default: 0.25)",
+    )
+    gnn_train.add_argument("--max-epochs", type=int, default=40)
+    gnn_train.add_argument("--patience", type=int, default=6)
+    gnn_train.add_argument("--seed", type=int, default=42)
+    gnn_train.add_argument("--workers", type=int, default=6, help="sampling processes")
+    gnn_train.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
+    gnn_stack = add_command(
+        "gnn-stack",
+        "stack the GNN's score into the LightGBM model, out of fold",
+        "Train one GNN per temporal fold of train, give every train transaction the score of"
+        " the other fold's model and validation, test and the tail the mean of both, and train"
+        " LightGBM with the champion's hyperparameters on its features plus that score; write"
+        " gold/gnn/<run>/stack.json. Resumable like gnn-train.",
+    )
+    gnn_stack.add_argument("--run", help="the GNN run (default: the latest gnn-train run)")
+    gnn_stack.add_argument("--folds", type=int, default=2)
+    gnn_stack.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
+    gnn_pipeline = add_command(
+        "gnn-pipeline",
+        "train the GNN and stack it as one Prefect flow",
+        "Run the fincrime-gnn flow: gnn-train with the default settings, then gnn-stack."
+        " Resumable like both commands.",
+    )
+    gnn_pipeline.add_argument("--run-name", help="run directory (default: from the settings)")
+    gnn_pipeline.add_argument("--no-stack", action="store_true", help="skip gnn-stack")
+    gnn_report = commands.add_parser(
+        "gnn-report",
+        help="render the GNN charts and docs/gnn.md",
+        description="Read the latest gold/gnn run of the given datasets, with the LightGBM"
+        " champion's and the rules' aggregates, and write PNG charts to <docs dir>/figures and"
+        " the write-up to <docs dir>/gnn.md. Needs neither Spark nor PyTorch.",
+    )
+    gnn_report.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+    gnn_report.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
+    )
     model_report = commands.add_parser(
         "model-report",
         help="render the model charts and docs/model.md",
@@ -236,6 +313,17 @@ BOUNDARIES = ("timestamp", "day")
 RULE_SPLITS = ("validation", "test", "tail")
 DEFAULT_RULES_FILE = Path("config/scenarios.yaml")
 RULES_CONFIG_HELP = "the scenarios file (default: config/scenarios.yaml)"
+
+
+def parse_fanout(text: str) -> tuple[tuple[int, int], ...]:
+    """``"20,20:5,5"`` -> ``((20, 20), (5, 5))``: outgoing and incoming edges kept per hop."""
+    try:
+        hops = tuple(tuple(int(k) for k in hop.split(",")) for hop in text.split(":"))
+    except ValueError:
+        hops = ()
+    if not hops or any(len(h) != 2 or min(h) < 0 for h in hops):
+        raise argparse.ArgumentTypeError(f"fanout {text!r} is not like 20,20:5,5")
+    return hops  # type: ignore[return-value]
 
 
 def _add_split_options(command: argparse.ArgumentParser) -> None:
@@ -298,6 +386,23 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
         )
         log.info("wrote %d files to %s", len(written), args.docs_dir)
         log.info("rules-report done in %.1f s", time.perf_counter() - started)
+        return 0
+    if args.command == "gnn-report":
+        from fincrime.gnn_report import render_gnn_report
+
+        written = render_gnn_report(args.data_dir, args.dataset, args.docs_dir)
+        log.info("wrote %d files to %s", len(written), args.docs_dir)
+        log.info("gnn-report done in %.1f s", time.perf_counter() - started)
+        return 0
+    if args.command == "gnn-check":
+        from fincrime.gnn_model import GNNError, gnn_check
+
+        try:
+            info = gnn_check()
+        except GNNError as error:
+            log.error("%s", error)
+            return 1
+        print(json.dumps(info, indent=2))
         return 0
     if args.command == "model-report":
         from fincrime.model_report import render_model_report
@@ -405,6 +510,52 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
             document["threshold"]["value"],
             paths.model_run_dir(document["run"]),
         )
+    elif args.command == "gnn-train":
+        from fincrime.gnn_model import GNNConfig, train_gnn
+
+        config = GNNConfig(
+            arch=args.arch,
+            hidden=args.hidden,
+            fanout=args.fanout,
+            window_min=round(args.window_days * 1_440),
+            batch_size=args.batch_size,
+            lr=args.lr,
+            pos_weight=args.pos_weight,
+            negative_rate=args.negative_rate,
+            validation_negative_rate=args.validation_negative_rate,
+            max_epochs=args.max_epochs,
+            patience=args.patience,
+            seed=args.seed,
+            workers=args.workers,
+        )
+        document = train_gnn(paths, config, run_name=args.run_name, log_mlflow=not args.no_mlflow)
+        result = document["results"]["gnn"]
+        log.info(
+            "run %s: validation PR-AUC %.4f, test PR-AUC %.4f, best epoch %d; written to %s",
+            document["run"],
+            result["validation"]["pr_auc"] or 0,
+            (result.get("test") or {}).get("pr_auc") or 0,
+            document["best_epoch"],
+            paths.gold_dir / "gnn" / document["run"],
+        )
+    elif args.command == "gnn-stack":
+        from fincrime.gnn_model import latest_run, stack_gnn
+
+        document = stack_gnn(
+            paths, args.run or latest_run(paths), folds=args.folds, log_mlflow=not args.no_mlflow
+        )
+        log.info(
+            "stacked run %s: validation PR-AUC %.4f",
+            document["run"],
+            document["results"]["stack"]["validation"]["pr_auc"] or 0,
+        )
+    elif args.command == "gnn-pipeline":
+        from fincrime.flow import gnn_flow
+
+        result = gnn_flow(
+            args.dataset, str(args.data_dir), run_name=args.run_name, stack=not args.no_stack
+        )
+        log.info("flow result: %s", json.dumps(result))
     elif args.command == "pipeline":
         from fincrime.flow import QualityCheckFailed, ingestion_flow
 

@@ -24,6 +24,10 @@ def test_without_a_command_prints_help(capsys):
         "features",
         "train",
         "model-report",
+        "gnn-train",
+        "gnn-stack",
+        "gnn-pipeline",
+        "gnn-report",
     ],
 )
 def test_every_command_requires_a_known_dataset(command, capsys):
@@ -84,3 +88,33 @@ def test_model_options_default_to_a_bounded_search_and_explained_alerts():
     assert (args.train, args.trials) == (True, 20)
     args = cli.build_parser().parse_args(["features", "--dataset", "HI-Medium"])
     assert args.config.as_posix() == "config/scenarios.yaml"
+
+
+def test_gnn_fanout_is_parsed_per_hop(capsys):
+    args = cli.build_parser().parse_args(["gnn-train", "--dataset", "HI-Small"])
+    assert args.fanout == ((20, 20), (10, 10)) and args.arch == "pna"
+    args = cli.build_parser().parse_args(
+        ["gnn-train", "--dataset", "HI-Small", "--fanout", "5,3:2,1:1,1"]
+    )
+    assert args.fanout == ((5, 3), (2, 1), (1, 1))
+    with pytest.raises(SystemExit):
+        cli.build_parser().parse_args(["gnn-train", "--dataset", "HI-Small", "--fanout", "5"])
+    assert "not like" in capsys.readouterr().err
+
+
+def test_gnn_defaults_match_the_training_config():
+    """The command's defaults are those of the flow's GNNConfig() (kept in step by hand, so
+    that building the parser imports no PyTorch)."""
+    pytest.importorskip("torch")
+    from fincrime.gnn_model import GNNConfig
+
+    args = cli.build_parser().parse_args(["gnn-train", "--dataset", "HI-Small"])
+    config = GNNConfig()
+    for name in ("arch", "hidden", "fanout", "batch_size", "lr", "pos_weight", "negative_rate"):
+        assert getattr(args, name) == getattr(config, name), name
+    assert round(args.window_days * 1440) == config.window_min
+    assert (args.max_epochs, args.patience, args.seed) == (
+        config.max_epochs,
+        config.patience,
+        config.seed,
+    )

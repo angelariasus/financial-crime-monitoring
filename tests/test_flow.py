@@ -153,3 +153,30 @@ def test_flow_builds_features_and_trains_when_asked(monkeypatch, tmp_path):
     assert calls == ["check", "features:11", "train:3"]
     assert result["feature_timings"] == {"total": 3.0}
     assert result["model"] == {"run": "r1", "threshold": 0.5}
+
+
+def test_gnn_flow_trains_then_stacks(monkeypatch, tmp_path):
+    import sys
+    import types
+
+    calls: list[str] = []
+
+    def train_gnn(paths, config, *, run_name):
+        calls.append(f"train:{run_name}")
+        return {"run": "pna-x", "threshold": {"value": 1.5}}
+
+    def stack_gnn(paths, run):
+        calls.append(f"stack:{run}")
+        return {"run": run, "threshold": {"value": 0.7}}
+
+    fake = types.SimpleNamespace(GNNConfig=lambda: None, train_gnn=train_gnn, stack_gnn=stack_gnn)
+    monkeypatch.setitem(sys.modules, "fincrime.gnn_model", fake)
+    result = flow.gnn_flow("HI-Small", str(tmp_path), run_name="r")
+    assert calls == ["train:r", "stack:pna-x"]
+    assert result == {
+        "gnn": {"run": "pna-x", "threshold": 1.5},
+        "stack": {"run": "pna-x", "threshold": 0.7},
+    }
+    calls.clear()
+    flow.gnn_flow("HI-Small", str(tmp_path), stack=False)
+    assert calls == ["train:None"]

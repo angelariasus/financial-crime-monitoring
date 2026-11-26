@@ -5,8 +5,13 @@ training).
 It runs in-process like any Python function. Without ``PREFECT_API_URL`` set, Prefect records
 the run in a temporary local API that it starts and stops itself, so no server is needed.
 The steps write files, so their results are never cached: each run does the work again.
+
+``gnn_flow`` is a second flow for the graph neural network challenger: it trains the GNN and
+stacks its score into LightGBM. It needs PyTorch, not Spark, and runs in the gnn image
+(``fincrime gnn-pipeline``); the features and the LightGBM champion must exist.
 """
 
+import importlib
 from pathlib import Path
 
 from prefect import flow, get_run_logger, task
@@ -130,4 +135,37 @@ def ingestion_flow(
         result["feature_timings"] = features_task(paths, rules_config)
         result["model"] = train_task(paths, trials)
         logger.info("%s: model run %s at %s", dataset, result["model"]["run"], paths.model_dir)
+    return result
+
+
+def _gnn_model():
+    """``fincrime.gnn_model``, imported on demand: the flow module itself needs no PyTorch."""
+    return importlib.import_module("fincrime.gnn_model")
+
+
+@task(name="gnn-train", cache_policy=NO_CACHE)
+def gnn_train_task(paths: DatasetPaths, run_name: str | None) -> dict:
+    gnn_model = _gnn_model()
+    document = gnn_model.train_gnn(paths, gnn_model.GNNConfig(), run_name=run_name)
+    return {"run": document["run"], "threshold": document["threshold"]["value"]}
+
+
+@task(name="gnn-stack", cache_policy=NO_CACHE)
+def gnn_stack_task(paths: DatasetPaths, run: str) -> dict:
+    document = _gnn_model().stack_gnn(paths, run)
+    return {"run": document["run"], "threshold": document["threshold"]["value"]}
+
+
+@flow(name="fincrime-gnn")
+def gnn_flow(
+    dataset: str, data_dir: str = "data", run_name: str | None = None, stack: bool = True
+) -> dict:
+    """Train the GNN challenger with the default settings (resuming ``run_name`` if it was
+    interrupted) and, with ``stack``, stack its score into LightGBM."""
+    paths = DatasetPaths(Path(data_dir), dataset)
+    logger = get_run_logger()
+    result = {"gnn": gnn_train_task(paths, run_name)}
+    logger.info("%s: GNN run %s", dataset, result["gnn"]["run"])
+    if stack:
+        result["stack"] = gnn_stack_task(paths, result["gnn"]["run"])
     return result
