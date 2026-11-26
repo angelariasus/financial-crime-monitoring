@@ -180,3 +180,51 @@ def test_gnn_flow_trains_then_stacks(monkeypatch, tmp_path):
     calls.clear()
     flow.gnn_flow("HI-Small", str(tmp_path), stack=False)
     assert calls == ["train:None"]
+
+
+def test_screening_flow_downloads_builds_the_bench_and_screens(monkeypatch, tmp_path):
+    from fincrime import name_sources, ofac, screening_bench, screening_gold
+
+    calls: list[str] = []
+    monkeypatch.setattr(
+        ofac, "download_lists", lambda paths: calls.append("ofac-download") or {"publications": {}}
+    )
+    monkeypatch.setattr(
+        ofac, "ingest_lists", lambda paths: calls.append("ofac-ingest") or {"entries_by_type": {}}
+    )
+    monkeypatch.setattr(name_sources, "download_names", lambda paths: calls.append("names"))
+    monkeypatch.setattr(name_sources, "build_name_tables", lambda paths: {"companies": 1})
+    point = {"held_out": {"recall": 0.9}}
+    document = {
+        "results": {
+            "with_attributes": {
+                "thresholds": {"target_recall": 0.8},
+                "points": {"target_recall": point},
+            }
+        },
+        "throughput": {"queries_per_second": 100.0},
+    }
+
+    def bench(data_dir, settings):
+        calls.append(f"bench:{settings.workers}")
+        return document
+
+    monkeypatch.setattr(screening_bench, "run_bench", bench)
+
+    def screen(paths, workers):
+        calls.append(f"screen:{paths.dataset}")
+        return {"entities_screened": 5, "alerts": 1}
+
+    monkeypatch.setattr(screening_gold, "screen_dataset", screen)
+    result = flow.screening_flow(str(tmp_path), dataset="HI-Small", workers=2)
+    assert calls == ["ofac-download", "ofac-ingest", "names", "bench:2", "screen:HI-Small"]
+    assert result["bench"] == {
+        "threshold": 0.8,
+        "held_out_recall": 0.9,
+        "queries_per_second": 100.0,
+    }
+    assert result["screen"] == {"screened": 5, "alerts": 1}
+
+    calls.clear()
+    flow.screening_flow(str(tmp_path), download=False)
+    assert calls == ["ofac-ingest", "bench:1"]

@@ -9,6 +9,10 @@ The steps write files, so their results are never cached: each run does the work
 ``gnn_flow`` is a second flow for the graph neural network challenger: it trains the GNN and
 stacks its score into LightGBM. It needs PyTorch, not Spark, and runs in the gnn image
 (``fincrime gnn-pipeline``); the features and the LightGBM champion must exist.
+
+``screening_flow`` is the sanctions screening (``fincrime screening-pipeline``): the OFAC lists
+and the open name sources, the test bench with its tuning and held-out evaluation, and the
+screening of a dataset's entities under synthetic names. It needs neither Spark nor PyTorch.
 """
 
 import importlib
@@ -168,4 +172,70 @@ def gnn_flow(
     logger.info("%s: GNN run %s", dataset, result["gnn"]["run"])
     if stack:
         result["stack"] = gnn_stack_task(paths, result["gnn"]["run"])
+    return result
+
+
+@task(name="ofac-download", cache_policy=NO_CACHE)
+def ofac_download_task(data_dir: Path) -> dict:
+    from fincrime import ofac
+
+    return ofac.download_lists(ofac.OfacPaths(data_dir))["publications"]
+
+
+@task(name="ofac-ingest", cache_policy=NO_CACHE)
+def ofac_ingest_task(data_dir: Path) -> dict:
+    from fincrime import ofac
+
+    return ofac.ingest_lists(ofac.OfacPaths(data_dir))["entries_by_type"]
+
+
+@task(name="names-download", cache_policy=NO_CACHE)
+def names_download_task(data_dir: Path) -> dict:
+    from fincrime import name_sources
+
+    paths = name_sources.NamePaths(data_dir)
+    name_sources.download_names(paths)
+    return name_sources.build_name_tables(paths)
+
+
+@task(name="screening-bench", cache_policy=NO_CACHE)
+def screening_bench_task(data_dir: Path, workers: int) -> dict:
+    from fincrime import screening_bench
+
+    document = screening_bench.run_bench(data_dir, screening_bench.BenchSettings(workers=workers))
+    chosen = document["results"]["with_attributes"]
+    return {
+        "threshold": chosen["thresholds"]["target_recall"],
+        "held_out_recall": chosen["points"]["target_recall"]["held_out"]["recall"],
+        "queries_per_second": document["throughput"]["queries_per_second"],
+    }
+
+
+@task(name="screen", cache_policy=NO_CACHE)
+def screen_task(paths: DatasetPaths, workers: int) -> dict:
+    from fincrime import screening_gold
+
+    summary = screening_gold.screen_dataset(paths, workers=workers)
+    return {"screened": summary["entities_screened"], "alerts": summary["alerts"]}
+
+
+@flow(name="fincrime-screening")
+def screening_flow(
+    data_dir: str = "data", dataset: str | None = None, download: bool = True, workers: int = 1
+) -> dict:
+    """Sanctions screening: download and ingest the OFAC lists and the open name sources (unless
+    ``download`` is off and they are on disk), build the bench, tune and evaluate, and with
+    ``dataset`` screen its entities under synthetic names into gold/screening."""
+    root = Path(data_dir)
+    logger = get_run_logger()
+    result: dict = {}
+    if download:
+        result["publications"] = ofac_download_task(root)
+    result["entries"] = ofac_ingest_task(root)
+    if download:
+        result["names"] = names_download_task(root)
+    result["bench"] = screening_bench_task(root, workers)
+    logger.info("screening bench: %s", result["bench"])
+    if dataset:
+        result["screen"] = screen_task(DatasetPaths(root, dataset), workers)
     return result

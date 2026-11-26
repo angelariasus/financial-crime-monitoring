@@ -293,6 +293,107 @@ def build_parser() -> argparse.ArgumentParser:
         "--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP
     )
 
+    commands.add_parser(
+        "ofac-download",
+        help="download the OFAC sanctions lists",
+        description="Fetch the SDN and consolidated lists (XML and CSV exports) from OFAC's"
+        " Sanctions List Service into <data dir>/raw/ofac and record their size, SHA-256,"
+        " publication and publication date in manifest.json.",
+    )
+    commands.add_parser(
+        "ofac-ingest",
+        help="convert the OFAC lists to bronze and silver Parquet",
+        description="Write <data dir>/lake/ofac/bronze (every record as published), silver"
+        " (entries and names, from the XML exports) and quality.json (the XML and CSV exports"
+        " reconciled).",
+    )
+    names_download = commands.add_parser(
+        "names-download",
+        help="download the open name sources of the screening bench's negatives",
+        description="Fetch a seeded sample of GLEIF LEI records (CC0), Wikidata name items by"
+        " language (CC0) and the 1990 US census name files (public domain) into"
+        " <data dir>/raw/names, and write <data dir>/lake/names/silver. Pages already on disk"
+        " are reused.",
+    )
+    names_download.add_argument(
+        "--gleif-pages", type=int, default=3, help="GLEIF pages of 200 per country (default: 3)"
+    )
+    names_download.add_argument("--seed", type=int, default=42)
+    bench = commands.add_parser(
+        "screening-bench",
+        help="build the screening test bench, tune on one part and score the other once",
+        description="Build the constructed bench (perturbed listed names, real unlisted names,"
+        " hard negatives) with a fixed seed, screen it, choose the weights, the attribute"
+        " adjustments and the thresholds on the tuning part and score the held-out part once;"
+        " write <data dir>/lake/screening/bench (the queries, never committed) and eval"
+        " (aggregates and the chosen config.json).",
+    )
+    bench.add_argument("--seed", type=int, default=42)
+    bench.add_argument(
+        "--target-recall",
+        type=float,
+        default=0.95,
+        help="recall on the tuning part that the operating threshold must reach (default: 0.95)",
+    )
+    bench.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help=WORKERS_HELP)
+    bench.add_argument(
+        "--rescreen", action="store_true", help="screen again even if the bench is unchanged"
+    )
+    screen = commands.add_parser(
+        "screen",
+        help="screen names against the sanctions lists",
+        description="With --dataset, give a seeded fraction of the dataset's entities a synthetic"
+        " name from the held-out bench and write <data dir>/lake/<dataset>/gold/screening"
+        " (entities, accounts, summary.json); with --names, screen the names of a CSV file"
+        " (columns name and optionally kind, birth_year, country) into --output. Uses the"
+        " configuration chosen by screening-bench.",
+    )
+    target = screen.add_mutually_exclusive_group(required=True)
+    target.add_argument("--dataset", choices=DATASETS)
+    target.add_argument("--names", type=Path, help="a CSV file of names to screen")
+    screen.add_argument("--output", type=Path, help="with --names: a .parquet or .csv file")
+    screen.add_argument(
+        "--fraction", type=float, default=0.2, help="share of entities screened (default: 0.2)"
+    )
+    screen.add_argument(
+        "--listed-rate",
+        type=float,
+        default=0.002,
+        help="share of screened entities given a perturbed listed name (default: 0.002)",
+    )
+    screen.add_argument(
+        "--hard-rate",
+        type=float,
+        default=0.02,
+        help="share given a hard negative name (default: 0.02)",
+    )
+    screen.add_argument("--seed", type=int, default=42)
+    screen.add_argument("--workers", type=int, default=DEFAULT_WORKERS, help=WORKERS_HELP)
+    screening_report = commands.add_parser(
+        "screening-report",
+        help="render the screening charts and docs/screening.md",
+        description="Read <data dir>/lake/screening/eval, the OFAC and name-source manifests and,"
+        " when present, gold/screening of the given datasets, and write PNG charts to"
+        " <docs dir>/figures and the write-up to <docs dir>/screening.md. Needs no Spark.",
+    )
+    screening_report.add_argument("--dataset", nargs="*", choices=DATASETS, default=[])
+    screening_report.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
+    )
+    screening_pipeline = commands.add_parser(
+        "screening-pipeline",
+        help="download the lists, build the bench and screen a dataset as one Prefect flow",
+        description="Run the fincrime-screening flow: ofac-download, ofac-ingest, names-download,"
+        " screening-bench and, with --dataset, screen.",
+    )
+    screening_pipeline.add_argument("--dataset", choices=DATASETS)
+    screening_pipeline.add_argument(
+        "--skip-download", action="store_true", help="use the lists and names already on disk"
+    )
+    screening_pipeline.add_argument(
+        "--workers", type=int, default=DEFAULT_WORKERS, help=WORKERS_HELP
+    )
+
     report = commands.add_parser(
         "report",
         help="render the profile charts and docs/eda.md",
@@ -305,6 +406,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     return parser
 
+
+# Screening runs in worker processes (fork) where the platform has them.
+DEFAULT_WORKERS = min(16, os.cpu_count() or 1)
+WORKERS_HELP = f"screening processes (default: {DEFAULT_WORKERS})"
 
 # The options of fincrime.splits and fincrime.rules, repeated here so that building the parser
 # imports no Spark (a test keeps them in step).
@@ -404,6 +509,8 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
             return 1
         print(json.dumps(info, indent=2))
         return 0
+    if args.command in SCREENING_COMMANDS:
+        return _run_screening(args, log, started)
     if args.command == "model-report":
         from fincrime.model_report import render_model_report
 
@@ -577,6 +684,99 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
             return 1
         log.info("flow result: %s", json.dumps(result))
     log.info("%s %s done in %.1f s", args.command, args.dataset, time.perf_counter() - started)
+    return 0
+
+
+SCREENING_COMMANDS = (
+    "ofac-download",
+    "ofac-ingest",
+    "names-download",
+    "screening-bench",
+    "screen",
+    "screening-report",
+    "screening-pipeline",
+)
+
+
+def _run_screening(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
+    """The sanctions screening commands: none of them needs Spark."""
+    from fincrime.screening_bench import BenchError
+
+    try:
+        if args.command == "ofac-download":
+            from fincrime.ofac import OfacPaths, download_lists
+
+            manifest = download_lists(OfacPaths(args.data_dir))
+            for name, record in manifest["files"].items():
+                log.info("%s  %s  %d bytes", record["sha256"], name, record["bytes"])
+            log.info("publications: %s", json.dumps(manifest["publications"]))
+        elif args.command == "ofac-ingest":
+            from fincrime.ofac import OfacPaths, ingest_lists
+
+            report = ingest_lists(OfacPaths(args.data_dir))
+            log.info("entries by type: %s", json.dumps(report["entries_by_type"]))
+            log.info("reconciliation: %s", json.dumps(report["reconciliation"]))
+        elif args.command == "names-download":
+            from fincrime.name_sources import NamePaths, build_name_tables, download_names
+
+            paths = NamePaths(args.data_dir)
+            download_names(paths, gleif_pages_per_country=args.gleif_pages, seed=args.seed)
+            log.info("name tables: %s", json.dumps(build_name_tables(paths)))
+        elif args.command == "screening-bench":
+            from fincrime.screening_bench import BenchSettings, run_bench
+
+            settings = BenchSettings(
+                seed=args.seed, target_recall=args.target_recall, workers=args.workers
+            )
+            document = run_bench(args.data_dir, settings, reuse_pairs=not args.rescreen)
+            chosen = document["results"]["with_attributes"]
+            held = chosen["points"]["target_recall"]["held_out"]
+            log.info(
+                "threshold %.2f: held-out recall %.3f, %.1f population alerts per 10k; %s",
+                chosen["thresholds"]["target_recall"],
+                held["recall"],
+                held["population_alerts_per_10k"],
+                json.dumps(document["throughput"]),
+            )
+        elif args.command == "screen" and args.dataset:
+            from fincrime.screening_gold import screen_dataset
+
+            summary = screen_dataset(
+                DatasetPaths(args.data_dir, args.dataset),
+                fraction=args.fraction,
+                listed_rate=args.listed_rate,
+                hard_rate=args.hard_rate,
+                seed=args.seed,
+                workers=args.workers,
+            )
+            log.info("screening summary: %s", json.dumps(summary))
+        elif args.command == "screen":
+            from fincrime.screening_gold import screen_file
+
+            if args.output is None:
+                log.error("--names needs --output")
+                return 2
+            result = screen_file(args.data_dir, args.names, args.output, args.workers)
+            log.info("%s", json.dumps(result))
+        elif args.command == "screening-report":
+            from fincrime.screening_report import render_screening_report
+
+            written = render_screening_report(args.data_dir, args.dataset, args.docs_dir)
+            log.info("wrote %d files to %s", len(written), args.docs_dir)
+        elif args.command == "screening-pipeline":
+            from fincrime.flow import screening_flow
+
+            result = screening_flow(
+                str(args.data_dir),
+                dataset=args.dataset,
+                download=not args.skip_download,
+                workers=args.workers,
+            )
+            log.info("flow result: %s", json.dumps(result))
+    except BenchError as error:
+        log.error("%s", error)
+        return 1
+    log.info("%s done in %.1f s", args.command, time.perf_counter() - started)
     return 0
 
 

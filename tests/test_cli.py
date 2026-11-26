@@ -118,3 +118,23 @@ def test_gnn_defaults_match_the_training_config():
         config.patience,
         config.seed,
     )
+
+
+def test_screening_commands_parse_without_spark():
+    parser = cli.build_parser()
+    args = parser.parse_args(["screening-bench", "--workers", "2"])
+    assert (args.seed, args.target_recall, args.workers, args.rescreen) == (42, 0.95, 2, False)
+    args = parser.parse_args(["screen", "--dataset", "HI-Small"])
+    assert (args.fraction, args.listed_rate, args.hard_rate) == (0.2, 0.002, 0.02)
+    args = parser.parse_args(["screen", "--names", "in.csv", "--output", "out.csv"])
+    assert args.dataset is None and args.names.name == "in.csv"
+    with pytest.raises(SystemExit):
+        parser.parse_args(["screen"])  # needs --dataset or --names
+    args = parser.parse_args(["screening-report", "--dataset", "HI-Small"])
+    assert args.dataset == ["HI-Small"]
+    assert parser.parse_args(["names-download"]).gleif_pages == 3
+
+
+def test_screening_without_a_bench_is_reported_without_a_traceback(tmp_path, caplog):
+    assert cli.main(["--data-dir", str(tmp_path), "screen", "--dataset", "HI-Small"]) == 1
+    assert "screening-bench" in caplog.text
