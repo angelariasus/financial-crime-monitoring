@@ -12,13 +12,15 @@ structure, the evaluation design every detector is scored with, a declarative ru
 that is the baseline, a supervised LightGBM model on features that use only the past (tracked
 in MLflow), a graph neural network challenger on the GPU, name screening against the US
 Treasury's OFAC sanctions lists, alert cases ranked into a daily queue under analyst
-capacity, and Prefect flows that run them. The findings are in
-**[docs/eda.md](docs/eda.md)**, the rules and their results in
+capacity, the same monitoring scored online from a Kafka topic, and Prefect flows that run
+them. The findings are in **[docs/eda.md](docs/eda.md)**, the rules and their results in
 **[docs/rules.md](docs/rules.md)**, the model, its leakage checks and its comparison with the
 rules and the published benchmark in **[docs/model.md](docs/model.md)**, the GNN against the
 LightGBM champion in **[docs/gnn.md](docs/gnn.md)**, the screener and its test bench in
-**[docs/screening.md](docs/screening.md)**, and the case queue, laundering found per analyst
-hour and the reason codes in **[docs/prioritisation.md](docs/prioritisation.md)**.
+**[docs/screening.md](docs/screening.md)**, the case queue, laundering found per analyst
+hour and the reason codes in **[docs/prioritisation.md](docs/prioritisation.md)**, and the
+streaming scorer, its parity with batch, latency and throughput in
+**[docs/streaming.md](docs/streaming.md)**.
 
 ## Data and licence
 
@@ -382,6 +384,63 @@ with `-e FINCRIME_SPARK_MASTER='local[8]' -e FINCRIME_DRIVER_MEMORY=9g`, as `fea
 and `prioritise` about 4 min on HI-Small and 10 min on HI-Medium, most of it computing SHAP
 values for the reason codes (a rerun takes about 1 and 4 min).
 
+## Streaming scoring
+
+The same monitoring runs online (**[docs/streaming.md](docs/streaming.md)**): transfers are
+replayed onto a Kafka topic in event-time order, a stateful consumer keeps the champion's
+features of every account up to date one transfer at a time, scores each transfer with the
+LightGBM champion, applies the transaction rules and publishes alerts to another topic. The
+broker (`apache/kafka:4.4.0`, KRaft, one node) and the producer and scorer image
+(`docker/stream`, Python without Spark) are under the compose profile `streaming`; the other
+services are unchanged.
+
+```sh
+docker compose build stream
+docker compose --profile streaming up -d kafka     # host port $FINCRIME_KAFKA_PORT (9094)
+docker compose run --rm spark fincrime stream-prepare --dataset HI-Small   # side tables
+docker compose run --rm stream fincrime stream-produce --dataset HI-Small --recreate
+docker compose run --rm stream fincrime stream-score --dataset HI-Small --run max --role throughput
+docker compose run --rm stream fincrime stream-parity --dataset HI-Small --run max
+docker compose run --rm stream fincrime stream-report --dataset HI-Small HI-Medium
+docker compose --profile streaming down            # the topics stay in the kafka-data volume
+```
+
+- `fincrime stream-prepare` (Spark) writes `gold/stream/side/`, what the nightly batch would
+  publish for the scorer: account ids, the high-degree segment, the account scenarios' rule
+  candidates with the minute from which each is usable, and the dollar rates. The snapshot
+  graph metrics are read from `gold/features/graph_snapshots`, one file a day.
+- `fincrime stream-produce` sends the silver transfers of a range (the test split by default)
+  to `transactions.<dataset>[.<tag>]`, one partition, in timestamp order, without the label;
+  `--speedup 60` replays an hour of the data's clock a minute, spreading each minute's
+  transfers over it, and no `--speedup` sends as fast as the broker takes them.
+- `fincrime stream-score` builds the online state from the silver transfers before the range,
+  consumes the topic, scores each transfer and publishes alerts (the champion's `budget_100`
+  threshold, the case trigger, and the transaction rules at their configured thresholds, with
+  their reasons) to `alerts.<dataset>[.<tag>]`, three partitions keyed by the sender. Scores,
+  features, latencies and alerts go to `gold/stream/runs/<run>/`. Offsets are committed after
+  the parts are written: the same command, run again, rebuilds the state and resumes.
+  `--role throughput|latency|restart` names the runs the write-up reads. For a latency run,
+  start the scorer first (`docker compose run -d ... stream-score --tag paced ...`) and then a
+  paced replay with the same `--tag`.
+- `fincrime stream-parity` compares a run's features and scores with the batch ones,
+  transaction by transaction; `fincrime stream-report` renders `docs/figures/streaming_*.png`
+  and [docs/streaming.md](docs/streaming.md).
+
+On the full test splits, 99.970% of HI-Small's and 99.960% of HI-Medium's feature values are
+bit for bit the batch ones; the rest are US-dollar window sums rounded differently, and summed
+again exactly the online value is the exact one in 96 of 96 and 610 of 615 of the values
+beyond the tolerance (the other 5 within 1.1e-7), the batch value in none: the difference is
+the batch's rounding. No score changes side of any operating point. Unpaced, one scorer keeps
+up 4,235 transactions a second on HI-Small and 3,677 on HI-Medium; replayed at 60 times the
+data's clock (324 and 1,286 transfers a second), a transaction is scored 14 ms and 19 ms
+after it is sent at the median, 31 ms and 114 ms at the 99th percentile.
+
+On the same workstation, `stream-prepare` takes about 2 min on HI-Small and 3 min on
+HI-Medium (with `-e FINCRIME_SPARK_MASTER='local[8]' -e FINCRIME_DRIVER_MEMORY=9g`), a replay
+of the test split 18 s and 75 to 100 s, building the state 80 s and 12 to 14 min, scoring the
+test split 4 min and 29 min, at a peak of 2.4 GiB and 8 GiB of memory; `stream-parity`
+takes about 40 s and 4.5 min.
+
 ## Repository layout
 
 ```text
@@ -391,7 +450,9 @@ src/fincrime/
                   model-report | pipeline | gnn-check | gnn-train | gnn-stack |
                   gnn-pipeline | gnn-report | ofac-download | ofac-ingest |
                   names-download | screening-bench | screen | screening-report |
-                  screening-pipeline | cases | prioritise | prioritisation-report)
+                  screening-pipeline | cases | prioritise | prioritisation-report |
+                  stream-prepare | stream-produce | stream-score | stream-parity |
+                  stream-report)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -437,14 +498,20 @@ src/fincrime/
   flow.py         Prefect flows: download, ingest, check, then optionally profile and splits,
                   the rules with their evaluation, the features and the model, and the
                   cases and the queue; the GNN with its stacking; and sanctions screening
+  stream_state.py the online state of the features: one transfer at a time, the tie rule
+  stream_side.py  the side tables the scorer reads from batch (Spark job and pyarrow reader)
+  stream_kafka.py the Kafka producer (replay) and the scorer: topics, alerts, commits, restore
+  stream_parity.py  streaming against batch features, scores and alerts
+  stream_report.py, stream_writeup.py  streaming aggregates, charts and docs/streaming.md
   spark.py        SparkSession settings
 config/           scenarios.yaml (the rule scenarios and their thresholds) and
                   prioritisation.yaml (case triggers, capacity, strategies)
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
-docs/             eda.md, rules.md, model.md, gnn.md, screening.md, prioritisation.md and
-                  their figures
+docs/             eda.md, rules.md, model.md, gnn.md, screening.md, prioritisation.md,
+                  streaming.md and their figures
 docker/spark/     the Spark image
 docker/gnn/       the GPU image of the GNN (PyTorch with CUDA, PyTorch Geometric)
+docker/stream/    the producer and scorer image (Python, no Spark); Kafka is apache/kafka
 docker-compose.yml
 ```
 
@@ -455,6 +522,8 @@ uv sync
 uv run ruff check . && uv run ruff format --check .
 docker compose run --rm spark pytest        # or natively, with Java: uv run pytest
 docker compose run --rm gnn pytest tests/test_gnn_data.py tests/test_gnn_model.py
+# with the broker up, the streaming test through Kafka runs too (skipped without one)
+docker compose run --rm -e FINCRIME_KAFKA_BOOTSTRAP=kafka:9092 spark pytest tests/test_stream.py
 uv sync --group gnn                         # PyTorch locally (CPU outside Linux)
 uv run pre-commit install                   # optional git hooks
 ```
