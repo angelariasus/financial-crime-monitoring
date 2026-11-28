@@ -209,6 +209,19 @@ class DatasetPaths:
         return self.prioritisation_dir / "latest.json"
 
     @property
+    def stream_dir(self) -> Path:
+        """The streaming scorer's side tables and runs (``fincrime stream-*``)."""
+        return self.gold_dir / "stream"
+
+    @property
+    def stream_side_dir(self) -> Path:
+        """What the nightly batch publishes for the streaming scorer (``stream-prepare``)."""
+        return self.stream_dir / "side"
+
+    def stream_run_dir(self, run: str) -> Path:
+        return self.stream_dir / "runs" / run
+
+    @property
     def mlflow_dir(self) -> Path:
         """The local MLflow tracking store, shared by every dataset."""
         return self.data_dir / "mlruns"
