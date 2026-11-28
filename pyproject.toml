@@ -9,6 +9,8 @@ dependencies = [
     # Name screening: transliteration of non-Latin scripts (ISC) and Double Metaphone phonetic
     # keys (Artistic-2.0); string similarities with rapidfuzz (MIT).
     "anyascii>=0.3.3",
+    # The streaming scorer's Kafka client (Apache-2.0; bundles librdkafka, BSD-2-Clause).
+    "confluent-kafka>=2.16",
     "doublemetaphone>=1.2",
     "httpx>=0.28",
     # Graph features of the transaction model (snapshot graphs of past transactions).
