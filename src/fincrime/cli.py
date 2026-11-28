@@ -5,8 +5,10 @@ import json
 import logging
 import os
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from fincrime import __version__
 from fincrime.datasets import DATASETS, DatasetPaths
@@ -439,6 +441,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--workers", type=int, default=DEFAULT_WORKERS, help=WORKERS_HELP
     )
 
+    _add_stream_commands(commands, add_command)
+
     report = commands.add_parser(
         "report",
         help="render the profile charts and docs/eda.md",
@@ -465,6 +469,117 @@ DEFAULT_RULES_FILE = Path("config/scenarios.yaml")
 RULES_CONFIG_HELP = "the scenarios file (default: config/scenarios.yaml)"
 DEFAULT_SETTINGS_FILE = Path("config/prioritisation.yaml")
 SETTINGS_HELP = "the case queue settings (default: config/prioritisation.yaml)"
+
+
+def _add_stream_commands(commands: Any, add_command: Callable[..., Any]) -> None:
+    """The streaming commands: side tables, replay, online scoring, parity and the report."""
+    prepare = add_command(
+        "stream-prepare",
+        "write the side tables the streaming scorer reads from batch, with Spark",
+        "Write <data dir>/lake/<dataset>/gold/stream/side: account ids, the high-degree segment,"
+        " the account scenarios' rule candidates with the minute they become usable and the"
+        " dollar rates, as the nightly batch publishes them.",
+    )
+    prepare.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+
+    def connection(command: argparse.ArgumentParser) -> None:
+        command.add_argument(
+            "--bootstrap",
+            help="Kafka bootstrap servers (default: $FINCRIME_KAFKA_BOOTSTRAP or localhost:9094)",
+        )
+        command.add_argument("--tag", help="suffix of the topic names, to keep replays apart")
+        command.add_argument(
+            "--split",
+            choices=STREAM_SPLITS,
+            default="test",
+            help="the split whose start (and end) bound the replay (default: test)",
+        )
+        command.add_argument(
+            "--from",
+            dest="start",
+            type=_minute,
+            help="replay from this time (default: split start)",
+        )
+
+    produce = add_command(
+        "stream-produce",
+        "replay silver transactions onto the transactions topic in event-time order",
+        "Send the transfers of the range, in timestamp order and without their label, to"
+        " transactions.<dataset>[.<tag>] (one partition), at --speedup times the data's clock or"
+        " as fast as possible. Needs no Spark.",
+    )
+    connection(produce)
+    produce.add_argument(
+        "--to",
+        dest="end",
+        type=_minute,
+        help="replay up to this time, excluded (default: split end)",
+    )
+    produce.add_argument(
+        "--speedup", type=float, help="times faster than the data's clock (default: no pacing)"
+    )
+    produce.add_argument(
+        "--recreate", action="store_true", help="delete and recreate the topics first"
+    )
+    score = add_command(
+        "stream-score",
+        "score the transactions topic online and publish alerts",
+        "Build the online state from the silver transfers before the range, then consume"
+        " transactions.<dataset>[.<tag>], score each transfer with the LightGBM champion and"
+        " publish alerts to alerts.<dataset>[.<tag>]; write scores, features, alerts and"
+        " measurements to <data dir>/lake/<dataset>/gold/stream/runs/<run>. Rerunning the same"
+        " run resumes from its committed offset. Needs no Spark.",
+    )
+    connection(score)
+    score.add_argument("--run", required=True, help="name of the run")
+    score.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+    score.add_argument(
+        "--operating-point",
+        default="budget_100",
+        help="the champion's operating point that raises model alerts (default: budget_100,"
+        " the case trigger of config/prioritisation.yaml)",
+    )
+    score.add_argument("--batch", type=int, default=2000, help="messages per poll (default 2000)")
+    score.add_argument(
+        "--idle-timeout",
+        type=float,
+        default=30.0,
+        help="stop after this many seconds without a message (default 30)",
+    )
+    score.add_argument("--no-features", action="store_true", help="write scores and latencies only")
+    score.add_argument("--max-messages", type=int, help="stop after this many transfers")
+    score.add_argument(
+        "--role",
+        choices=("throughput", "latency", "restart"),
+        help="what the run measures in docs/streaming.md (recorded in gold/stream/report.json)",
+    )
+    parity = add_command(
+        "stream-parity",
+        "compare a streaming run's features and scores with the batch ones",
+        "Join the run's features and scores with gold/features and the champion's batch scores"
+        " for every transaction, count mismatches by feature and write parity.json into the"
+        " run's directory. Needs no Spark.",
+    )
+    parity.add_argument("--run", required=True, help="the streaming run")
+    stream_report = commands.add_parser(
+        "stream-report",
+        help="render the streaming charts and docs/streaming.md",
+        description="Read the streaming runs listed in each dataset's gold/stream/report.json"
+        " and write PNG charts to <docs dir>/figures and the write-up to <docs dir>/streaming.md."
+        " Needs neither Spark nor Kafka.",
+    )
+    stream_report.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+    stream_report.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
+    )
+
+
+STREAM_SPLITS = ("validation", "test", "tail")
+
+
+def _minute(text: str) -> datetime:
+    """A ``YYYY-MM-DD[THH:MM]`` time."""
+    return datetime.fromisoformat(text)
 
 
 def parse_fanout(text: str) -> tuple[tuple[int, int], ...]:
@@ -573,7 +688,16 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
         log.info("wrote %d files to %s", len(written), args.docs_dir)
         log.info("prioritisation-report done in %.1f s", time.perf_counter() - started)
         return 0
+    if args.command == "stream-report":
+        from fincrime.stream_report import render_stream_report
+
+        written = render_stream_report(args.data_dir, args.dataset, args.docs_dir)
+        log.info("wrote %d files to %s", len(written), args.docs_dir)
+        log.info("stream-report done in %.1f s", time.perf_counter() - started)
+        return 0
     paths = DatasetPaths(args.data_dir, args.dataset)
+    if args.command in STREAM_COMMANDS:
+        return _run_stream(args, paths, log, started)
     if args.command == "prioritise":
         from fincrime.prioritisation import PrioritisationError, run_prioritisation
         from fincrime.queue_settings import load_settings
@@ -781,6 +905,81 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
             log.error("%s", error)
             return 1
         log.info("flow result: %s", json.dumps(result))
+    log.info("%s %s done in %.1f s", args.command, args.dataset, time.perf_counter() - started)
+    return 0
+
+
+STREAM_COMMANDS = ("stream-prepare", "stream-produce", "stream-score", "stream-parity")
+
+
+def _run_stream(
+    args: argparse.Namespace, paths: DatasetPaths, log: logging.Logger, started: float
+) -> int:
+    """The streaming commands; only stream-prepare needs Spark."""
+    if args.command == "stream-prepare":
+        from fincrime.scenarios import load_rules
+        from fincrime.spark import get_spark
+        from fincrime.stream_side import prepare_side_tables
+
+        document = prepare_side_tables(get_spark(), paths, load_rules(args.config))
+        log.info("side tables written to %s: %s", paths.stream_side_dir, json.dumps(document))
+    elif args.command == "stream-parity":
+        from fincrime.stream_parity import ParityError, run_parity
+
+        try:
+            document = run_parity(paths, args.run)
+        except ParityError as error:
+            log.error("%s", error)
+            return 1
+        log.info("parity: %s", json.dumps(document["summary"]))
+    else:
+        from fincrime import stream_kafka as sk
+
+        low, high = sk.split_bounds(paths, args.split)
+        start = args.start or low
+        bootstrap = sk.bootstrap_servers(args.bootstrap)
+        transactions, alerts = sk.topic_names(paths.dataset, args.tag)
+        try:
+            if args.command == "stream-produce":
+                sk.ensure_topics(
+                    bootstrap,
+                    {transactions: sk.TRANSACTION_PARTITIONS, alerts: sk.ALERT_PARTITIONS},
+                    recreate=args.recreate,
+                )
+                window = sk.Replay(start, args.end or high, args.speedup)
+                result = sk.replay(paths, bootstrap, transactions, window)
+                log.info("replay: %s", json.dumps(result))
+                sk.write_replay(paths, result)
+            else:
+                from fincrime.scenarios import load_rules
+
+                settings = sk.ScoreSettings(
+                    run=args.run,
+                    start=start,
+                    operating_point=args.operating_point,
+                    tag=args.tag,
+                    batch_size=args.batch,
+                    idle_timeout_s=args.idle_timeout,
+                    features=not args.no_features,
+                    max_messages=args.max_messages,
+                    role=args.role,
+                )
+                document = sk.Scorer(paths, bootstrap, settings, load_rules(args.config)).run()
+                log.info("run %s: %s", args.run, json.dumps(document["counts"]))
+                if any((paths.stream_run_dir(args.run) / "scores").glob("part-*.parquet")):
+                    from fincrime.stream_report import summarise_run
+
+                    summary = summarise_run(paths, args.run)
+                    latency = summary["latency"]["produced_to_decided"]["percentiles_ms"]
+                    log.info(
+                        "%.0f transactions/s; produced to decided p50 %.1f ms, p99 %.1f ms",
+                        summary["transactions_per_second"] or 0,
+                        latency["p50"],
+                        latency["p99"],
+                    )
+        except sk.StreamError as error:
+            log.error("%s", error)
+            return 1
     log.info("%s %s done in %.1f s", args.command, args.dataset, time.perf_counter() - started)
     return 0
 

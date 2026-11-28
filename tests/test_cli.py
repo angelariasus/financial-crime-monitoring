@@ -33,6 +33,11 @@ def test_without_a_command_prints_help(capsys):
         "cases",
         "prioritise",
         "prioritisation-report",
+        "stream-prepare",
+        "stream-produce",
+        "stream-score",
+        "stream-parity",
+        "stream-report",
     ],
 )
 def test_every_command_requires_a_known_dataset(command, capsys):
@@ -172,3 +177,28 @@ def test_an_invalid_settings_file_is_reported_without_a_traceback(tmp_path, capl
     argv = ["--data-dir", str(tmp_path), "prioritise", "--dataset", "HI-Small"]
     assert cli.main([*argv, "--settings", str(broken)]) == 2
     assert "strategies" in caplog.text
+
+
+def test_stream_commands_default_to_the_test_split_and_the_case_trigger():
+    args = cli.build_parser().parse_args(["stream-score", "--dataset", "HI-Small", "--run", "r"])
+    assert (args.split, args.operating_point, args.tag, args.start) == (
+        "test",
+        "budget_100",
+        None,
+        None,
+    )
+    args = cli.build_parser().parse_args(
+        ["stream-produce", "--dataset", "HI-Small", "--speedup", "60", "--from", "2030-01-02T10:00"]
+    )
+    assert args.speedup == 60.0 and args.start.hour == 10 and args.end is None
+
+
+def test_building_the_parser_imports_no_kafka_client():
+    import subprocess
+    import sys
+
+    code = (
+        "import sys; from fincrime import cli; cli.build_parser();"
+        " assert 'confluent_kafka' not in sys.modules and 'pyspark' not in sys.modules"
+    )
+    subprocess.run([sys.executable, "-c", code], check=True)
