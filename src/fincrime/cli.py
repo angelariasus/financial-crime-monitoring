@@ -442,6 +442,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     _add_stream_commands(commands, add_command)
+    _add_validation_commands(commands, add_command)
 
     report = commands.add_parser(
         "report",
@@ -574,6 +575,141 @@ def _add_stream_commands(commands: Any, add_command: Callable[..., Any]) -> None
     )
 
 
+VALIDATION_RUN_KINDS = ("seeds", "controls", "hyperparameters", "random_split", "adversarial")
+VALIDATION_PARTS = (
+    "performance",
+    "stability",
+    "below_the_line",
+    "coverage",
+    "dollars",
+    "leakage",
+    "open_items",
+)
+
+
+def _add_validation_commands(commands: Any, add_command: Callable[..., Any]) -> None:
+    """The independent validation: checks, retrainings, transfer and the report."""
+    validate = add_command(
+        "validate",
+        "validate the champion and the other detectors from their artefacts",
+        "Read the champion's scores and operating points, the rules' candidates, the case queue,"
+        " the GNN's and the streaming run's outputs, and write <data dir>/lake/<dataset>/gold/"
+        "validation/<part>.json: out-of-time performance with intervals, score and feature"
+        " stability, below-the-line bands, coverage by typology, laundered dollars reached,"
+        " leakage checks and the open questions of the earlier work. Needs no Spark; the"
+        " leakage part also reads the facts of validate-spark and validate-prefix when present.",
+    )
+    validate.add_argument(
+        "--part",
+        nargs="+",
+        choices=VALIDATION_PARTS,
+        default=list(VALIDATION_PARTS),
+        help="parts to compute (default: all)",
+    )
+    validate.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+    validate.add_argument(
+        "--settings", type=Path, default=DEFAULT_SETTINGS_FILE, help=SETTINGS_HELP
+    )
+    validate.add_argument(
+        "--reps", type=int, default=500, help="bootstrap resamples (default: 500)"
+    )
+    add_command(
+        "validate-spark",
+        "compute the validation facts that need Spark",
+        "Write <data dir>/lake/<dataset>/gold/validation/facts: for every scored transaction,"
+        " whether its sender, receiver or pair had laundering in train (identity leakage), and"
+        " when each high-degree account reached the segment's threshold inside train.",
+    )
+    prefix = add_command(
+        "validate-prefix",
+        "rebuild the features on the data cut at a minute and compare them, with Spark",
+        "Copy the silver transactions before a cut-off into a scratch lake under"
+        " <data dir>/validation/prefix/, rebuild every feature there and compare each feature"
+        " of each transaction before the cut-off with gold/features; write"
+        " gold/validation/prefix-<cut>.json. A feature that changes reads rows at or after the"
+        " cut-off.",
+    )
+    prefix.add_argument(
+        "--cut",
+        type=_minute,
+        required=True,
+        help="the cut-off minute, YYYY-MM-DDTHH:MM (rows at or after it are dropped)",
+    )
+    prefix.add_argument(
+        "--rates",
+        choices=("full", "prefix"),
+        default="full",
+        help="price dollars with the rates of the full data (default; isolates every other"
+        " input) or with rates recomputed on the cut data (measures the rates' lookahead)",
+    )
+    prefix.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+    runs = add_command(
+        "validate-runs",
+        "retrain around the champion: seeds, controls, hyperparameters, splits",
+        "Fit models next to the champion without replacing it: other seeds of its protocol,"
+        " more shuffled-label controls, a random draw of hyperparameters scored on validation,"
+        " a random (time-agnostic) split and label-free split classifiers; write"
+        " gold/validation/runs/<run>.json and the model files under"
+        " <data dir>/models/<dataset>/validation. A rerun skips what is done.",
+    )
+    runs.add_argument(
+        "--what",
+        nargs="+",
+        choices=VALIDATION_RUN_KINDS,
+        default=list(VALIDATION_RUN_KINDS),
+        help="run kinds, in order (default: all)",
+    )
+    runs.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4])
+    runs.add_argument("--control-seeds", type=int, nargs="+", default=[1, 2, 3, 4])
+    runs.add_argument("--hp-draws", type=int, default=6)
+    transfer = add_command(
+        "validate-transfer",
+        "score a dataset with another dataset's champion, unchanged",
+        "Score every split of <dataset>'s gold/features with the latest model of --model-from,"
+        " at that model's own thresholds and at thresholds fixed again on <dataset>'s validation"
+        " split; write gold/validation/transfer-<model dataset>.json.",
+    )
+    transfer.add_argument("--model-from", required=True, choices=DATASETS)
+    pipeline = commands.add_parser(
+        "validation-pipeline",
+        help="run the whole validation as one Prefect flow",
+        description="Run the fincrime-validation flow: for each --dataset, validate-spark, the"
+        " prefix check at its --cut (full and recomputed rates), validate-runs and validate;"
+        " then validate-transfer of --model-from's champion to each --transfer dataset, and the"
+        " report with --docs-dir. Resumable like each command.",
+    )
+    pipeline.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+    pipeline.add_argument(
+        "--cut",
+        nargs="*",
+        default=[],
+        metavar="DATASET=MINUTE",
+        help="prefix-check cut-off per dataset, e.g. HI-Small=2022-09-09T12:00",
+    )
+    pipeline.add_argument("--transfer", nargs="*", choices=DATASETS, default=[])
+    pipeline.add_argument("--model-from", choices=DATASETS)
+    pipeline.add_argument(
+        "--what", nargs="+", choices=VALIDATION_RUN_KINDS, default=list(VALIDATION_RUN_KINDS)
+    )
+    pipeline.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+    pipeline.add_argument(
+        "--settings", type=Path, default=DEFAULT_SETTINGS_FILE, help=SETTINGS_HELP
+    )
+    pipeline.add_argument("--docs-dir", type=Path, help="also render the report there")
+    report = commands.add_parser(
+        "validation-report",
+        help="render the validation charts, docs/validation.md, the findings and model cards",
+        description="Read gold/validation of the given datasets and write PNG charts to"
+        " <docs dir>/figures, the write-up to <docs dir>/validation.md, the findings register"
+        " to <docs dir>/validation_findings.yaml and the model cards to"
+        " <docs dir>/model_cards/. Needs no Spark.",
+    )
+    report.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+    report.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
+    )
+
+
 STREAM_SPLITS = ("validation", "test", "tail")
 
 
@@ -695,7 +831,33 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
         log.info("wrote %d files to %s", len(written), args.docs_dir)
         log.info("stream-report done in %.1f s", time.perf_counter() - started)
         return 0
+    if args.command == "validation-pipeline":
+        from fincrime.flow import validation_flow
+
+        cuts = dict(item.split("=", 1) for item in args.cut)
+        result = validation_flow(
+            args.dataset,
+            str(args.data_dir),
+            transfer=args.transfer,
+            model_from=args.model_from,
+            prefix_cuts=cuts,
+            run_kinds=args.what,
+            rules_config=str(args.config),
+            settings=str(args.settings),
+            docs_dir=str(args.docs_dir) if args.docs_dir else None,
+        )
+        log.info("flow result: %s", json.dumps(result, default=str)[:2000])
+        return 0
+    if args.command == "validation-report":
+        from fincrime.validation_report import render_validation_report
+
+        written = render_validation_report(args.data_dir, args.dataset, args.docs_dir)
+        log.info("wrote %d files to %s", len(written), args.docs_dir)
+        log.info("validation-report done in %.1f s", time.perf_counter() - started)
+        return 0
     paths = DatasetPaths(args.data_dir, args.dataset)
+    if args.command in VALIDATION_COMMANDS:
+        return _run_validation(args, paths, log, started)
     if args.command in STREAM_COMMANDS:
         return _run_stream(args, paths, log, started)
     if args.command == "prioritise":
@@ -910,6 +1072,70 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
 
 
 STREAM_COMMANDS = ("stream-prepare", "stream-produce", "stream-score", "stream-parity")
+VALIDATION_COMMANDS = (
+    "validate",
+    "validate-spark",
+    "validate-prefix",
+    "validate-runs",
+    "validate-transfer",
+)
+
+
+def _run_validation(
+    args: argparse.Namespace, paths: DatasetPaths, log: logging.Logger, started: float
+) -> int:
+    """The validation commands; only validate-spark and validate-prefix start Spark."""
+    if args.command == "validate":
+        from fincrime.queue_settings import load_settings
+        from fincrime.scenarios import load_rules
+        from fincrime.validation import validate
+
+        written = validate(
+            paths,
+            args.part,
+            load_rules(args.config),
+            load_settings(args.settings),
+            reps=args.reps,
+        )
+        for part, path in written.items():
+            log.info("%s written to %s", part, path)
+    elif args.command == "validate-spark":
+        from fincrime.spark import get_spark
+        from fincrime.validation_spark import validation_facts
+
+        document = validation_facts(get_spark(), paths)
+        log.info("facts written (%s)", document["timings_s"])
+    elif args.command == "validate-prefix":
+        from fincrime.scenarios import load_rules
+        from fincrime.spark import get_spark
+        from fincrime.validation_spark import prefix_check
+
+        document = prefix_check(
+            get_spark(), paths, load_rules(args.config), args.cut, rates=args.rates
+        )
+        log.info(
+            "prefix %s: %d of %d values differ",
+            document["cut"],
+            document["values_different"],
+            document["values_compared"],
+        )
+    elif args.command == "validate-runs":
+        from fincrime.validation_runs import validate_runs
+
+        validate_runs(
+            paths,
+            args.what,
+            seeds=args.seeds,
+            control_seeds=args.control_seeds,
+            hp_draws=args.hp_draws,
+        )
+    elif args.command == "validate-transfer":
+        from fincrime.validation import transfer
+
+        document = transfer(paths, DatasetPaths(args.data_dir, args.model_from))
+        log.info("transfer written (%s rows scored)", document["rows"])
+    log.info("%s %s done in %.1f s", args.command, args.dataset, time.perf_counter() - started)
+    return 0
 
 
 def _run_stream(

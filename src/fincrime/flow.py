@@ -13,6 +13,10 @@ stacks its score into LightGBM. It needs PyTorch, not Spark, and runs in the gnn
 ``screening_flow`` is the sanctions screening (``fincrime screening-pipeline``): the OFAC lists
 and the open name sources, the test bench with its tuning and held-out evaluation, and the
 screening of a dataset's entities under synthetic names. It needs neither Spark nor PyTorch.
+
+``validation_flow`` is the independent validation (``fincrime validation-pipeline``): the Spark
+facts and the prefix check of the features, the retrainings around the champion, the parts of
+``fincrime validate``, the transfer of a champion to another dataset and the report.
 """
 
 import importlib
@@ -269,4 +273,107 @@ def screening_flow(
     logger.info("screening bench: %s", result["bench"])
     if dataset:
         result["screen"] = screen_task(DatasetPaths(root, dataset), workers)
+    return result
+
+
+# The independent validation ---------------------------------------------------------------------
+
+
+@task(name="validate-spark", cache_policy=NO_CACHE)
+def validate_spark_task(paths: DatasetPaths) -> dict:
+    from fincrime import validation_spark
+
+    return validation_spark.validation_facts(get_spark(), paths)["timings_s"]
+
+
+@task(name="validate-prefix", cache_policy=NO_CACHE)
+def validate_prefix_task(paths: DatasetPaths, rules_config: str, cut: str, rates: str) -> dict:
+    from datetime import datetime
+
+    from fincrime import validation_spark
+
+    document = validation_spark.prefix_check(
+        get_spark(),
+        paths,
+        scenarios.load_rules(Path(rules_config)),
+        datetime.fromisoformat(cut),
+        rates=rates,
+    )
+    return {k: document[k] for k in ("cut", "rates", "values_compared", "values_different")}
+
+
+@task(name="validate-runs", cache_policy=NO_CACHE)
+def validate_runs_task(paths: DatasetPaths, kinds: list[str]) -> list[str]:
+    from fincrime import validation_runs
+
+    return list(validation_runs.validate_runs(paths, kinds))
+
+
+@task(name="validate-transfer", cache_policy=NO_CACHE)
+def validate_transfer_task(paths: DatasetPaths, source: DatasetPaths) -> dict:
+    from fincrime import validation
+
+    document = validation.transfer(paths, source)
+    return {"rows": document["rows"], "prevalence": document["prevalence"]}
+
+
+@task(name="validate", cache_policy=NO_CACHE)
+def validate_task(paths: DatasetPaths, rules_config: str, settings_file: str) -> list[str]:
+    from fincrime import validation
+
+    written = validation.validate(
+        paths,
+        validation.PARTS,
+        scenarios.load_rules(Path(rules_config)),
+        queue_settings.load_settings(Path(settings_file)),
+    )
+    return sorted(written)
+
+
+@flow(name="fincrime-validation")
+def validation_flow(
+    datasets: list[str],
+    data_dir: str = "data",
+    *,
+    transfer: list[str] | None = None,
+    model_from: str | None = None,
+    prefix_cuts: dict[str, str] | None = None,
+    run_kinds: list[str] | None = None,
+    rules_config: str = "config/scenarios.yaml",
+    settings: str = "config/prioritisation.yaml",
+    docs_dir: str | None = None,
+) -> dict:
+    """The independent validation of ``datasets`` (which went through the whole pipeline): the
+    Spark facts, the prefix check at each dataset's cut (with the full data's rates and with
+    rates recomputed on the cut data), the retrainings, the transfer of ``model_from``'s
+    champion to each dataset of ``transfer``, the validation parts and, with ``docs_dir``, the
+    report. Every step skips or overwrites what an earlier run wrote, so a rerun resumes."""
+    from fincrime import validation_runs
+
+    root = Path(data_dir)
+    logger = get_run_logger()
+    result: dict = {}
+    for dataset in datasets:
+        paths = DatasetPaths(root, dataset)
+        entry: dict = {"facts": validate_spark_task(paths)}
+        cut = (prefix_cuts or {}).get(dataset)
+        if cut:
+            entry["prefix"] = [
+                validate_prefix_task(paths, rules_config, cut, rates)
+                for rates in ("full", "prefix")
+            ]
+        entry["runs"] = validate_runs_task(paths, run_kinds or list(validation_runs.RUN_KINDS))
+        entry["parts"] = validate_task(paths, rules_config, settings)
+        logger.info("%s: validated", dataset)
+        result[dataset] = entry
+    for dataset in transfer or []:
+        if model_from:
+            result[f"{dataset}<-{model_from}"] = validate_transfer_task(
+                DatasetPaths(root, dataset), DatasetPaths(root, model_from)
+            )
+    if docs_dir:
+        from fincrime.validation_report import render_validation_report
+
+        names = [*datasets, *(transfer or [])]
+        result["report"] = [str(p) for p in render_validation_report(root, names, Path(docs_dir))]
     return result
