@@ -20,7 +20,10 @@ LightGBM champion in **[docs/gnn.md](docs/gnn.md)**, the screener and its test b
 **[docs/screening.md](docs/screening.md)**, the case queue, laundering found per analyst
 hour and the reason codes in **[docs/prioritisation.md](docs/prioritisation.md)**, and the
 streaming scorer, its parity with batch, latency and throughput in
-**[docs/streaming.md](docs/streaming.md)**.
+**[docs/streaming.md](docs/streaming.md)**. An independent validation challenges all of them in
+**[docs/validation.md](docs/validation.md)**, with a findings register
+([docs/validation_findings.yaml](docs/validation_findings.yaml)) and model cards
+([docs/model_cards/](docs/model_cards/)).
 
 ## Data and licence
 
@@ -441,6 +444,56 @@ of the test split 18 s and 75 to 100 s, building the state 80 s and 12 to 14 min
 test split 4 min and 29 min, at a peak of 2.4 GiB and 8 GiB of memory; `stream-parity`
 takes about 40 s and 4.5 min.
 
+## Independent validation
+
+The detectors are challenged by a validation that only reads their artefacts and changes none
+of them (**[docs/validation.md](docs/validation.md)**): out-of-time performance per day with
+bootstrap intervals, score and feature stability (PSI), below-the-line bands under every model
+and rule threshold, coverage by typology for the rules, the model, the case queue and the
+streaming scorer, laundered dollars reached, a transfer of the HI-Small champion to LI-Small
+(the same simulator at a lower prevalence), leakage checks on the real data and the questions the
+earlier write-ups left open. The results feed a findings register
+([docs/validation_findings.yaml](docs/validation_findings.yaml)), each finding with a severity,
+the numbers behind it and a recommendation, and three model cards
+([docs/model_cards/](docs/model_cards/)).
+
+```sh
+docker compose run --rm spark fincrime validate-spark --dataset HI-Small      # identity facts
+docker compose run --rm spark fincrime validate-prefix --dataset HI-Small --cut 2022-09-09T12:00
+docker compose run --rm spark fincrime validate-runs --dataset HI-Small       # seeds, controls, ...
+docker compose run --rm spark fincrime validate-transfer --dataset LI-Small --model-from HI-Small
+docker compose run --rm spark fincrime validate --dataset HI-Small            # every part
+docker compose run --rm spark fincrime validation-report --dataset HI-Small HI-Medium LI-Small
+# or all of it as one Prefect flow
+docker compose run --rm spark fincrime validation-pipeline --dataset HI-Small \
+    --cut HI-Small=2022-09-09T12:00 --transfer LI-Small --model-from HI-Small --docs-dir docs
+```
+
+- `validate-prefix` cuts the silver transactions at a minute, rebuilds every feature on the cut
+  data and compares every value of every earlier transaction with the full feature table, then
+  scores the rows that differ with the champion.
+- `validate-runs` fits models next to the champion, never in its place (other seeds, more
+  shuffled-label controls, a hyperparameter draw scored on validation only, a time-agnostic
+  random split, label-free split classifiers); every run is resumable and lands in
+  `gold/validation/runs/`.
+- HI-Medium's Spark steps need `-e FINCRIME_SPARK_MASTER='local[8]' -e
+  FINCRIME_DRIVER_MEMORY=9g`, as its features do. Two LightGBM jobs side by side must split the
+  cores (`-e OMP_NUM_THREADS=...`): oversubscribed, they slow each other down far more than they share.
+
+The register holds 21 findings: 1 high, 10 medium, 10 low. The high one: laundering outside the
+listed attempts is almost never flagged by the model (4 of 459 untyped laundering transactions
+on HI-Small's test at the best-F1 threshold, 15 of 2,498 on HI-Medium's). Over five seeds the
+champion's test PR-AUC is 0.548 ± 0.017 (HI-Small) and 0.602 ± 0.008 (HI-Medium), so the stacked
+GNN's gain on HI-Small is within the spread; a blend of the champion and the GNN fitted on
+validation reaches 0.575 and 0.621 on test against the champion's 0.555 and 0.611.
+`activity_spike`'s rise from validation to test comes from weekly and fortnightly payers: without
+them it raises 17.0 and 20.3 candidates per 10,000 (HI-Small validation and test) and 25.3 and
+15.5 (HI-Medium). Rebuilding the features on data cut at a minute changes no feature beyond the
+rounding of running dollar sums and of rule candidates that sit exactly on a threshold; on
+HI-Medium that moves 2 of the validation decisions at 100 alerts per 10,000. Moved
+unchanged to LI-Small (prevalence 0.057% against 0.113%), the HI-Small champion keeps a test
+PR-AUC of 0.205 against 0.555.
+
 ## Repository layout
 
 ```text
@@ -452,7 +505,9 @@ src/fincrime/
                   names-download | screening-bench | screen | screening-report |
                   screening-pipeline | cases | prioritise | prioritisation-report |
                   stream-prepare | stream-produce | stream-score | stream-parity |
-                  stream-report)
+                  stream-report | validate | validate-spark | validate-prefix |
+                  validate-runs | validate-transfer | validation-pipeline |
+                  validation-report)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -497,18 +552,30 @@ src/fincrime/
   prioritisation_report.py, prioritisation_writeup.py  charts and docs/prioritisation.md
   flow.py         Prefect flows: download, ingest, check, then optionally profile and splits,
                   the rules with their evaluation, the features and the model, and the
-                  cases and the queue; the GNN with its stacking; and sanctions screening
+                  cases and the queue; the GNN with its stacking; sanctions screening;
+                  and the independent validation
   stream_state.py the online state of the features: one transfer at a time, the tie rule
   stream_side.py  the side tables the scorer reads from batch (Spark job and pyarrow reader)
   stream_kafka.py the Kafka producer (replay) and the scorer: topics, alerts, commits, restore
   stream_parity.py  streaming against batch features, scores and alerts
   stream_report.py, stream_writeup.py  streaming aggregates, charts and docs/streaming.md
+  validation_stats.py  Wilson intervals, block and cluster bootstraps, PSI (numpy)
+  validation.py   out-of-time performance, stability, below-the-line bands, coverage by
+                  typology, dollars reached, transfer to another dataset
+  validation_checks.py  leakage checks and the open questions of the earlier work
+  validation_runs.py    seeds, shuffled-label controls, hyperparameter draws, a random split
+                  and split classifiers next to the champion (never replacing it)
+  validation_spark.py   identity facts, the segment's lookahead, the prefix check (Spark)
+  validation_findings.py  the findings register: rules over the validation's numbers
+  validation_report.py, validation_writeup.py, model_cards.py  charts, docs/validation.md,
+                  docs/validation_findings.yaml and docs/model_cards/
   spark.py        SparkSession settings
 config/           scenarios.yaml (the rule scenarios and their thresholds) and
                   prioritisation.yaml (case triggers, capacity, strategies)
 tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
 docs/             eda.md, rules.md, model.md, gnn.md, screening.md, prioritisation.md,
-                  streaming.md and their figures
+                  streaming.md, validation.md, validation_findings.yaml, model_cards/ and
+                  their figures
 docker/spark/     the Spark image
 docker/gnn/       the GPU image of the GNN (PyTorch with CUDA, PyTorch Geometric)
 docker/stream/    the producer and scorer image (Python, no Spark); Kafka is apache/kafka
