@@ -12,6 +12,8 @@ dependencies = [
     # The streaming scorer's Kafka client (Apache-2.0; bundles librdkafka, BSD-2-Clause).
     "confluent-kafka>=2.16",
     "doublemetaphone>=1.2",
+    # The investigation service (MIT; Prefect 3.9 keeps FastAPI below 0.164) and its server.
+    "fastapi>=0.150",
     "httpx>=0.28",
     # Graph features of the transaction model (snapshot graphs of past transactions).
     "igraph>=0.11",
@@ -19,6 +21,8 @@ dependencies = [
     "lightgbm>=4.6",
     "matplotlib>=3.10",
     "mlflow>=3",
+    # The investigation graph's client (Apache-2.0).
+    "neo4j>=6.4",
     "optuna>=4",
     # pandas and pyarrow within the versions PySpark 4.3 supports (it warns on pandas 3).
     "pandas>=2.2,<3",
@@ -30,6 +34,10 @@ dependencies = [
     "pyspark>=4.3.0,<4.4",
     "pyyaml>=6.0.4",
     "rapidfuzz>=3.14.6",
+    # The investigator desk (Apache-2.0) and its graph view, Cytoscape.js (MIT).
+    "streamlit>=1.67",
+    "streamlit-cytoscape>=0.2.1",
+    "uvicorn>=0.54",
 ]
 
 [project.scripts]
@@ -60,7 +68,11 @@ packages = ["src/fincrime"]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 # PyTorch Geometric warns on every call that an optional compiled extension would be faster.
-filterwarnings = ["ignore:.*can be accelerated via the 'torch-scatter':UserWarning"]
+filterwarnings = [
+    "ignore:.*can be accelerated via the 'torch-scatter':UserWarning",
+    # FastAPI's TestClient is Starlette's, which asks for httpx2; httpx works.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
 
 [tool.ruff]
 line-length = 100
