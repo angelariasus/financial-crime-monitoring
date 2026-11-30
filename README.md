@@ -12,8 +12,9 @@ structure, the evaluation design every detector is scored with, a declarative ru
 that is the baseline, a supervised LightGBM model on features that use only the past (tracked
 in MLflow), a graph neural network challenger on the GPU, name screening against the US
 Treasury's OFAC sanctions lists, alert cases ranked into a daily queue under analyst
-capacity, the same monitoring scored online from a Kafka topic, and Prefect flows that run
-them. The findings are in **[docs/eda.md](docs/eda.md)**, the rules and their results in
+capacity, the same monitoring scored online from a Kafka topic, an investigation graph in
+Neo4j with a FastAPI service and a Streamlit investigator desk over it, and Prefect flows
+that run them. The findings are in **[docs/eda.md](docs/eda.md)**, the rules and their results in
 **[docs/rules.md](docs/rules.md)**, the model, its leakage checks and its comparison with the
 rules and the published benchmark in **[docs/model.md](docs/model.md)**, the GNN against the
 LightGBM champion in **[docs/gnn.md](docs/gnn.md)**, the screener and its test bench in
@@ -23,7 +24,8 @@ streaming scorer, its parity with batch, latency and throughput in
 **[docs/streaming.md](docs/streaming.md)**. An independent validation challenges all of them in
 **[docs/validation.md](docs/validation.md)**, with a findings register
 ([docs/validation_findings.yaml](docs/validation_findings.yaml)) and model cards
-([docs/model_cards/](docs/model_cards/)).
+([docs/model_cards/](docs/model_cards/)). The graph, its investigation queries, the service and
+the desk are in **[docs/investigation.md](docs/investigation.md)**.
 
 ## Data and licence
 
@@ -43,7 +45,11 @@ and described in:
 - **Licence.** The datasets are released by IBM under the
   [Community Data License Agreement – Sharing, version 1.0](https://cdla.dev/sharing-1-0/)
   (CDLA-Sharing-1.0).
-- **The data are not redistributed.** This repository contains no raw or transformed records;
+- **The data are not redistributed**, with one exception. This repository contains no raw or
+  transformed records except the investigator desk's bundle, [app/bundle/](app/bundle/): a
+  handful of example cases and the few dozen transfers that explain them, with every
+  identifier replaced by a pseudonym, published under CDLA-Sharing-1.0 with a
+  [NOTICE](app/bundle/NOTICE) that names IBM as the source and lists the modifications.
   `data/` is git-ignored and `fincrime download` fetches the files from Kaggle. The tests use
   made-up rows in the same format.
 
@@ -494,6 +500,89 @@ HI-Medium that moves 2 of the validation decisions at 100 alerts per 10,000. Mov
 unchanged to LI-Small (prevalence 0.057% against 0.113%), the HI-Small champion keeps a test
 PR-AUC of 0.205 against 0.555.
 
+## Investigation graph, service and desk
+
+An analyst opens a case and needs its transfers, why it was raised, the accounts around it
+and how money moved between them. The transactions are loaded into **Neo4j** as a graph with
+the alerts, cases, scores and the simulator's labels on it, investigation queries are kept as
+Cypher files, a **FastAPI** service serves the queue, cases, accounts and queries and scores new
+transfers with the streaming scorer's state, and a **Streamlit** investigator desk sits on top
+(**[docs/investigation.md](docs/investigation.md)**).
+
+```sh
+docker compose build stream
+# the graph: bulk files from the lake, then the bulk import (on the server's first start)
+docker compose run --rm spark fincrime graph-export --dataset HI-Small
+docker compose --profile graph up -d neo4j                   # http://localhost:7474
+docker compose --profile service run --rm graph-index       # constraints and indexes
+# the service (OpenAPI at http://localhost:8000/docs) and the desk (http://localhost:8501)
+docker compose --profile service up -d api desk
+docker compose --profile service run --rm graph-index fincrime api-bench --dataset HI-Small --url http://api:8000
+# the desk's offline bundle, and the desk on it alone (http://localhost:8502)
+docker compose run --rm spark fincrime desk-bundle --dataset HI-Small HI-Medium
+docker compose --profile desk up -d desk-bundle
+docker compose run --rm spark fincrime investigation-report --dataset HI-Small HI-Medium
+```
+
+- **The graph.** `fincrime graph-export` writes the CSV files of
+  `neo4j-admin database import full` (accounts, holders, banks, attempts, cases and alerts as
+  nodes; transfers, `RAISED_ON`, `CONCERNS`, `INCLUDES`, `HOLDS`, `HELD_AT`, `INVOLVES` as
+  relationships) and the `neo4j-import` service loads them into the dataset's own database
+  (`hi-small`, `hi-medium`; Neo4j Community serves one at a time, chosen by
+  `FINCRIME_NEO4J_DATABASE`). `fincrime graph-index` creates the constraints and indexes, and
+  `fincrime graph-sync` adds the streaming scorer's alerts as they arrive, in batched `UNWIND`
+  statements through the Python driver.
+- **Queries** (`src/fincrime/cypher/`): the k-hop neighbourhood of an account in a time window,
+  money paths between two accounts and cycles through an account (chains of transfers in time
+  order), fan-in and fan-out around a case, other alerted accounts that share counterparties,
+  and the subgraph of a case. High-degree accounts are never passed through.
+- **The service** (`fincrime serve`): `/queue` (ranked as the prioritisation produced it, with
+  the capacity flag), `/cases/{id}` (transfers, rule alerts, scores, reason codes, labels),
+  `/accounts/{key}` and its subgraph, the investigation queries, `/alerts/stream`, and
+  `POST /score` and `/score/batch`, which describe a transfer with the streaming scorer's
+  online state, score it with the champion and add it to the state, in event-time order.
+  The Neo4j password comes from `FINCRIME_NEO4J_PASSWORD` (the compose default is for a local
+  machine).
+- **The desk** (`app/streamlit_app.py`) runs in two modes from one code base: **live**, against
+  the service, and **bundle**, on `app/bundle/` alone, without service, database or broker. The
+  bundle holds the monitoring results as aggregates and a handful of example cases with their
+  transfers, every identifier pseudonymised, under CDLA-Sharing-1.0 with its NOTICE. For
+  Streamlit Community Cloud, the entry point is `app/streamlit_app.py`: Cloud installs the
+  dependency file next to it, `app/requirements.txt` (Streamlit and the graph view only), in
+  preference to the repository's `uv.lock`; choose Python 3.12 in the app's settings.
+
+**The full demo.** One command brings up Kafka, a replay of the test split at 60 times the
+data's clock, the streaming scorer, the synchronisation of its alerts into the graph, Neo4j,
+the service and the desk in live mode:
+
+```sh
+docker compose --profile demo up -d desk graph-sync demo-produce demo-score
+# the desk at http://localhost:8501, the service at http://localhost:8000/docs
+docker compose --profile demo down   # the graph and the topics stay in their volumes
+```
+
+It needs the dataset's lake up to the case queue and the streaming side tables
+(`stream-prepare`), and the graph's files (`fincrime graph-export`); the graph is
+bulk-loaded on the first start. `FINCRIME_GRAPH_DATASET=HI-Medium FINCRIME_NEO4J_DATABASE=hi-medium`
+runs it on HI-Medium.
+
+![The case queue of the desk](docs/figures/desk_queue.png)
+
+![A case: reasons, timeline and the graph of its window](docs/figures/desk_case.png)
+
+The captures show the desk in bundle mode: every identifier is a pseudonym of the bundle.
+
+Bulk-loaded on the same workstation, HI-Small's graph (993,503 nodes, 6.6 million
+relationships) is exported in about 30 s and imported in 1 to 2.5 min into a 2.0 GB store
+(2.3 GB with its indexes); HI-Medium's (4.7 million nodes, 39.3 million relationships) in 4 min
+and 13 to 16 min, 10.8 GB (12.5 GB). Against Neo4j, a case, an account or a two-hop
+neighbourhood answers in 8 to 70 ms at the median. Scored through the service, all 1,015,418
+transfers of HI-Small's test split and all 6,378,375 of HI-Medium's get the champion's batch
+score (bit for bit in float32 for all but 6 and 1, the dollar-sum rounding of
+[docs/streaming.md](docs/streaming.md)) and no decision changes side of any operating point;
+one transfer takes 2.5 to 6.5 ms per request at the median, and batches of 1,000 run at 3,400
+to 4,100 transfers a second. The bundle holds 6 cases and 62 transfers in 240 kB.
+
 ## Repository layout
 
 ```text
@@ -507,7 +596,9 @@ src/fincrime/
                   stream-prepare | stream-produce | stream-score | stream-parity |
                   stream-report | validate | validate-spark | validate-prefix |
                   validate-runs | validate-transfer | validation-pipeline |
-                  validation-report)
+                  validation-report | stream-topics | graph-export | graph-index |
+                  graph-sync | serve | api-parity | api-bench | desk-bundle |
+                  investigation-report | investigation-pipeline)
   datasets.py     dataset names, published facts and on-disk layout
   download.py     resumable, verified download from Kaggle
   schemas.py      raw headers and schemas
@@ -553,7 +644,8 @@ src/fincrime/
   flow.py         Prefect flows: download, ingest, check, then optionally profile and splits,
                   the rules with their evaluation, the features and the model, and the
                   cases and the queue; the GNN with its stacking; sanctions screening;
-                  and the independent validation
+                  the independent validation; and the graph's files, the desk's bundle
+                  and their write-up
   stream_state.py the online state of the features: one transfer at a time, the tie rule
   stream_side.py  the side tables the scorer reads from batch (Spark job and pyarrow reader)
   stream_kafka.py the Kafka producer (replay) and the scorer: topics, alerts, commits, restore
@@ -569,16 +661,33 @@ src/fincrime/
   validation_findings.py  the findings register: rules over the validation's numbers
   validation_report.py, validation_writeup.py, model_cards.py  charts, docs/validation.md,
                   docs/validation_findings.yaml and docs/model_cards/
+  graph_export.py the investigation graph's bulk import files (CSV, pyarrow) from the lake
+  cypher/         the investigation queries and the schema, one .cypher file each
+  graph_store.py  Neo4j through the driver: schema, batched UNWIND loads, streaming alerts
+  investigation.py  the service's reads from the graph and the monitoring summary
+  service.py, service_models.py  the FastAPI service and its Pydantic models
+  service_scoring.py  the scoring endpoint's online state and champion (the streaming scorer's)
+  service_bench.py    scoring parity through the service and endpoint latencies
+  bundle_build.py the desk's pseudonymised bundle from the lake
+  investigation_report.py  docs/investigation.md and its chart
+  desk/           the Streamlit investigator desk: pages (app.py), the bundle backend and the
+                  queries over it (bundle.py, graph_ops.py), the service client (client.py)
   spark.py        SparkSession settings
+app/              streamlit_app.py (the desk's entry point), requirements.txt (Streamlit
+                  Community Cloud) and bundle/ (the example cases, with their NOTICE)
 config/           scenarios.yaml (the rule scenarios and their thresholds) and
                   prioritisation.yaml (case triggers, capacity, strategies)
-tests/            unit tests on made-up rows (local SparkSession, mocked HTTP)
+tests/            unit tests on made-up rows (local SparkSession, mocked HTTP, FastAPI's
+                  TestClient, Streamlit's AppTest)
 docs/             eda.md, rules.md, model.md, gnn.md, screening.md, prioritisation.md,
-                  streaming.md, validation.md, validation_findings.yaml, model_cards/ and
-                  their figures
+                  streaming.md, validation.md, validation_findings.yaml, model_cards/,
+                  investigation.md and their figures
 docker/spark/     the Spark image
 docker/gnn/       the GPU image of the GNN (PyTorch with CUDA, PyTorch Geometric)
-docker/stream/    the producer and scorer image (Python, no Spark); Kafka is apache/kafka
+docker/stream/    the producer, scorer, service and desk image (Python, no Spark); Kafka is
+                  apache/kafka
+docker/neo4j/     the bulk import script run in the neo4j image
+docker/screenshots/  the headless captures of the desk (Playwright's image)
 docker-compose.yml
 ```
 
@@ -591,6 +700,9 @@ docker compose run --rm spark pytest        # or natively, with Java: uv run pyt
 docker compose run --rm gnn pytest tests/test_gnn_data.py tests/test_gnn_model.py
 # with the broker up, the streaming test through Kafka runs too (skipped without one)
 docker compose run --rm -e FINCRIME_KAFKA_BOOTSTRAP=kafka:9092 spark pytest tests/test_stream.py
+# with the throwaway Neo4j up, the graph's tests against a live server run too
+docker compose --profile test up -d neo4j-test
+docker compose run --rm -e FINCRIME_NEO4J_TEST_URI=bolt://neo4j-test:7687 spark pytest tests/test_graph_store.py
 uv sync --group gnn                         # PyTorch locally (CPU outside Linux)
 uv run pre-commit install                   # optional git hooks
 ```
