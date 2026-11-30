@@ -1,0 +1,5197 @@
+{
+ "accounts": [
+  {
+   "account": "ACC-B0AC652982",
+   "bank_id": "BANK-450ADA7017",
+   "entity_id": "ENT-D789476820",
+   "high_degree": false,
+   "key": "ACC-B0AC652982",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-FBCBD4A8F5",
+   "bank_id": "BANK-06BAD7C14A",
+   "entity_id": "ENT-78B62EE01D",
+   "high_degree": false,
+   "key": "ACC-FBCBD4A8F5",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-076BDCD1D6",
+   "bank_id": "BANK-0696F936E7",
+   "entity_id": "ENT-31439396FD",
+   "high_degree": false,
+   "key": "ACC-076BDCD1D6",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-895E197F6C",
+   "bank_id": "BANK-9956CF1879",
+   "entity_id": "ENT-5547314199",
+   "high_degree": false,
+   "key": "ACC-895E197F6C",
+   "screening_alert": false,
+   "screening_score": 0.4114285736083986
+  },
+  {
+   "account": "ACC-0059E9D332",
+   "bank_id": "BANK-F1F143DC29",
+   "entity_id": "ENT-84BCD379F9",
+   "high_degree": false,
+   "key": "ACC-0059E9D332",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-25155C0AE7",
+   "bank_id": "BANK-0CA6159835",
+   "entity_id": "ENT-6379AD98DF",
+   "high_degree": false,
+   "key": "ACC-25155C0AE7",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-55515BB1DF",
+   "bank_id": "BANK-0E757BF617",
+   "entity_id": "ENT-C58AE214F1",
+   "high_degree": false,
+   "key": "ACC-55515BB1DF",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-210E86040A",
+   "bank_id": "BANK-457332F82F",
+   "entity_id": "ENT-3E1093898A",
+   "high_degree": false,
+   "key": "ACC-210E86040A",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-E3261FE55B",
+   "bank_id": "BANK-06A87643FF",
+   "entity_id": "ENT-FFCD9DDD50",
+   "high_degree": false,
+   "key": "ACC-E3261FE55B",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-B4ED703FFA",
+   "bank_id": "BANK-F06C549444",
+   "entity_id": "ENT-40E0C17DF7",
+   "high_degree": false,
+   "key": "ACC-B4ED703FFA",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-4135C2F379",
+   "bank_id": "BANK-F06CDA3D23",
+   "entity_id": "ENT-1BEBBBB528",
+   "high_degree": false,
+   "key": "ACC-4135C2F379",
+   "screening_alert": false,
+   "screening_score": 0.4584210510253907
+  },
+  {
+   "account": "ACC-27AC030A40",
+   "bank_id": "BANK-F06CDA3D23",
+   "entity_id": "ENT-E0808AAB7B",
+   "high_degree": false,
+   "key": "ACC-27AC030A40",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-A7F6E50E94",
+   "bank_id": "BANK-1C8DB22052",
+   "entity_id": "ENT-DED8AEE61B",
+   "high_degree": false,
+   "key": "ACC-A7F6E50E94",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-5921AFFED6",
+   "bank_id": "BANK-1C8DB22052",
+   "entity_id": "ENT-8676DCF5FD",
+   "high_degree": false,
+   "key": "ACC-5921AFFED6",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-0E8C7ABD69",
+   "bank_id": "BANK-FB5C8E2F68",
+   "entity_id": "ENT-BA66662A82",
+   "high_degree": false,
+   "key": "ACC-0E8C7ABD69",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-138109A9FB",
+   "bank_id": "BANK-5A2AF96B50",
+   "entity_id": "ENT-17DD4BFC48",
+   "high_degree": false,
+   "key": "ACC-138109A9FB",
+   "screening_alert": false,
+   "screening_score": 0.35990000814915873
+  },
+  {
+   "account": "ACC-62267C2CE4",
+   "bank_id": "BANK-7FF5BED4F0",
+   "entity_id": "ENT-FC82FA1B2F",
+   "high_degree": false,
+   "key": "ACC-62267C2CE4",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-807B0FFF60",
+   "bank_id": "BANK-01129F88B6",
+   "entity_id": "ENT-9F6D460A9B",
+   "high_degree": false,
+   "key": "ACC-807B0FFF60",
+   "screening_alert": false,
+   "screening_score": 0.37037340981571876
+  },
+  {
+   "account": "ACC-A90C5584DD",
+   "bank_id": "BANK-D1A0E292DD",
+   "entity_id": "ENT-FF065D2C9E",
+   "high_degree": false,
+   "key": "ACC-A90C5584DD",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-96B840C4BC",
+   "bank_id": "BANK-84667CFE68",
+   "entity_id": "ENT-60F13EDBA0",
+   "high_degree": false,
+   "key": "ACC-96B840C4BC",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-FB60D5111C",
+   "bank_id": "BANK-4430F3122A",
+   "entity_id": "ENT-3F91A2A659",
+   "high_degree": false,
+   "key": "ACC-FB60D5111C",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-333BD92CFD",
+   "bank_id": "BANK-7F8D6E1C4F",
+   "entity_id": "ENT-C6B112B5B3",
+   "high_degree": false,
+   "key": "ACC-333BD92CFD",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-78565BE71F",
+   "bank_id": "BANK-4871231105",
+   "entity_id": "ENT-F3D815609A",
+   "high_degree": false,
+   "key": "ACC-78565BE71F",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-047A509428",
+   "bank_id": "BANK-11C46CDC3A",
+   "entity_id": "ENT-12BEF78070",
+   "high_degree": false,
+   "key": "ACC-047A509428",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-4906EAF24B",
+   "bank_id": "BANK-92FBF9732E",
+   "entity_id": "ENT-0BA2F15298",
+   "high_degree": false,
+   "key": "ACC-4906EAF24B",
+   "screening_alert": false,
+   "screening_score": 0.3252453295495813
+  },
+  {
+   "account": "ACC-B084A27E64",
+   "bank_id": "BANK-92FBF9732E",
+   "entity_id": "ENT-6CF3D6F895",
+   "high_degree": false,
+   "key": "ACC-B084A27E64",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-78F7EFEF56",
+   "bank_id": "BANK-855FC53B17",
+   "entity_id": "ENT-59540E7762",
+   "high_degree": false,
+   "key": "ACC-78F7EFEF56",
+   "screening_alert": false,
+   "screening_score": 0.3400556138728487
+  },
+  {
+   "account": "ACC-77B5ECCD29",
+   "bank_id": "BANK-5ACA2CAD57",
+   "entity_id": "ENT-CA88CE7C73",
+   "high_degree": false,
+   "key": "ACC-77B5ECCD29",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-EADD116D3A",
+   "bank_id": "BANK-5ACA2CAD57",
+   "entity_id": "ENT-8AB38A5CCE",
+   "high_degree": false,
+   "key": "ACC-EADD116D3A",
+   "screening_alert": false,
+   "screening_score": 0.5478582736513193
+  },
+  {
+   "account": "ACC-38DAF7AD7A",
+   "bank_id": "BANK-5ACA2CAD57",
+   "entity_id": "ENT-5187D3305C",
+   "high_degree": false,
+   "key": "ACC-38DAF7AD7A",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-9917231886",
+   "bank_id": "BANK-D03143C56B",
+   "entity_id": "ENT-EA21885624",
+   "high_degree": false,
+   "key": "ACC-9917231886",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-D3C90154ED",
+   "bank_id": "BANK-4E35DC0ACD",
+   "entity_id": "ENT-FE56553196",
+   "high_degree": false,
+   "key": "ACC-D3C90154ED",
+   "screening_alert": null,
+   "screening_score": null
+  },
+  {
+   "account": "ACC-910E9C9B18",
+   "bank_id": "BANK-EB59F72426",
+   "entity_id": "ENT-61FC43023E",
+   "high_degree": false,
+   "key": "ACC-910E9C9B18",
+   "screening_alert": null,
+   "screening_score": null
+  }
+ ],
+ "activity": {
+  "ACC-A7F6E50E94": {
+   "first_received": 27699847,
+   "first_sent": 27699847,
+   "last_received": 27722531,
+   "last_sent": 27722694,
+   "received": 47,
+   "sent": 31,
+   "usd_received": 375691.5137153288,
+   "usd_sent": 87849860.05731168
+  },
+  "ACC-A90C5584DD": {
+   "first_received": 27699855,
+   "first_sent": 27699855,
+   "last_received": 27727036,
+   "last_sent": 27727036,
+   "received": 78,
+   "sent": 77,
+   "usd_received": 583917.260310038,
+   "usd_sent": 3867850.2812554007
+  },
+  "ACC-B4ED703FFA": {
+   "first_received": 27699902,
+   "first_sent": 27700367,
+   "last_received": 27722278,
+   "last_sent": 27722691,
+   "received": 52,
+   "sent": 61,
+   "usd_received": 12447474.60804961,
+   "usd_sent": 175819.5636284625
+  }
+ },
+ "alerts": [
+  {
+   "account_key": "ACC-77B5ECCD29",
+   "accounts": [
+    "ACC-77B5ECCD29"
+   ],
+   "alert_id": "AL-036453C3D2",
+   "alert_minute": 27721140,
+   "metrics": "{\"transfers\":3.0,\"total_usd\":29677.09892600443,\"counterparties\":1.0}",
+   "scenario_id": "structuring",
+   "score": 3.0,
+   "score_parameter": "min_transfers",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-92D9CCBFC4",
+    "TX-444EE85333",
+    "TX-A5E5C20D26"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-080D7A6F20",
+   "alert_minute": 27719710,
+   "metrics": "{\"counterparties\":12.0,\"transfers\":19.0,\"total_usd\":105752.96678077264}",
+   "scenario_id": "fan_out",
+   "score": 12.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-9B5322351D",
+    "TX-D6202EE6D2",
+    "TX-E57E8105AF",
+    "TX-FE8EBB232F",
+    "TX-621B3F2B55",
+    "TX-E8164187C1",
+    "TX-27318A5359",
+    "TX-338A913586",
+    "TX-672B8744A8",
+    "TX-7355CD6690",
+    "TX-62D39A0296",
+    "TX-80C834167A",
+    "TX-0A33C5DE05",
+    "TX-9BC074C5E7",
+    "TX-274FF2A775",
+    "TX-38E2B8E43C",
+    "TX-02DAAFBF7B",
+    "TX-57931D0A20",
+    "TX-487A569784"
+   ],
+   "transactions": 19,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": null,
+   "accounts": [
+    "ACC-910E9C9B18",
+    "ACC-D3C90154ED"
+   ],
+   "alert_id": "AL-0DA29199C4",
+   "alert_minute": 27720796,
+   "metrics": "{\"amount_usd\":16106.109526616352,\"cross_bank\":1.0}",
+   "scenario_id": "ach_new_payee",
+   "score": 16106.109526616352,
+   "score_parameter": "min_amount_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": "TX-AE072BF80F",
+   "transaction_ids": [
+    "TX-AE072BF80F"
+   ],
+   "transactions": 1,
+   "unit": "transaction",
+   "window_end": 27720797,
+   "window_start": 27720796
+  },
+  {
+   "account_key": "ACC-138109A9FB",
+   "accounts": [
+    "ACC-138109A9FB"
+   ],
+   "alert_id": "AL-0FA6CF56F6",
+   "alert_minute": 27721164,
+   "metrics": "{\"counterparties\":20.0,\"transfers\":42.0,\"total_usd\":6546168.415205814}",
+   "scenario_id": "fan_out",
+   "score": 20.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-5469BE5A3E",
+    "TX-E2E6694F9F",
+    "TX-4E39FA901F",
+    "TX-7E707070FF",
+    "TX-F2FE008935",
+    "TX-BD860E1C86",
+    "TX-9EEF00ABF9",
+    "TX-8BC42C6215",
+    "TX-AB81C49C5C",
+    "TX-F1A5ED5587",
+    "TX-805EC463C5",
+    "TX-486DF66DBA",
+    "TX-E813770103",
+    "TX-59987F9782",
+    "TX-56DCFB9DD2",
+    "TX-8043DDF474",
+    "TX-C576A457BE",
+    "TX-8DCA8E3096",
+    "TX-88061B3544",
+    "TX-32F1A7338A",
+    "TX-2D466102B1",
+    "TX-6CA1E6C364",
+    "TX-3E6FD40A87",
+    "TX-81CD367D1B",
+    "TX-1749820947",
+    "TX-928CA0C4A3",
+    "TX-A302113C9C",
+    "TX-BE10C8AE27",
+    "TX-43C44D8165",
+    "TX-3200719F92",
+    "TX-92AD406D42",
+    "TX-1D99688492",
+    "TX-B3719D9204",
+    "TX-99EFFC26FD",
+    "TX-00E984C7AA",
+    "TX-D5FDF04F87",
+    "TX-E6F718B82F",
+    "TX-73B7365F69",
+    "TX-597DF89E10",
+    "TX-F787299FA3",
+    "TX-F46B2A27AA",
+    "TX-D6E4577CC4"
+   ],
+   "transactions": 42,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": null,
+   "accounts": [
+    "ACC-9917231886",
+    "ACC-B4ED703FFA"
+   ],
+   "alert_id": "AL-104E0D66E5",
+   "alert_minute": 27719229,
+   "metrics": "{\"amount_usd\":6659.6,\"cross_bank\":1.0}",
+   "scenario_id": "ach_new_payee",
+   "score": 6659.6,
+   "score_parameter": "min_amount_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": "TX-9675EFAC96",
+   "transaction_ids": [
+    "TX-9675EFAC96"
+   ],
+   "transactions": 1,
+   "unit": "transaction",
+   "window_end": 27719230,
+   "window_start": 27719229
+  },
+  {
+   "account_key": "ACC-78F7EFEF56",
+   "accounts": [
+    "ACC-78F7EFEF56"
+   ],
+   "alert_id": "AL-14891C0DD4",
+   "alert_minute": 27720917,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":42.0,\"total_usd\":291663.0843277949}",
+   "scenario_id": "fan_out",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-03CD44B5F5",
+    "TX-F2E6451DD7",
+    "TX-EE87492269",
+    "TX-B031A629D2",
+    "TX-386B174804",
+    "TX-6DFE5F3ACB",
+    "TX-E76AFFF80F",
+    "TX-268882DAF3",
+    "TX-95478A91EA",
+    "TX-712DB6BD0F",
+    "TX-48C00874CB",
+    "TX-4F11D3E45B",
+    "TX-558F3C5F73",
+    "TX-2C062C0C04",
+    "TX-DCEE875050",
+    "TX-7C40F5D61F",
+    "TX-670BE55526",
+    "TX-E051B3F4E4",
+    "TX-1D96BAB4BE",
+    "TX-29BF65CCFB",
+    "TX-F7FFA49181",
+    "TX-8C3600CE0C",
+    "TX-BDD38A7345",
+    "TX-1397A94B5C",
+    "TX-85DD32DF75",
+    "TX-ED71B0880D",
+    "TX-50C55CDA8B",
+    "TX-DB07EC0632",
+    "TX-92CC2B9604",
+    "TX-9C311B5EBC",
+    "TX-7E7B79B470",
+    "TX-6EE4FFBDE7",
+    "TX-BD43706577",
+    "TX-B5F414440C",
+    "TX-413C713C8E",
+    "TX-D7830DD252",
+    "TX-467FAD9CC8",
+    "TX-265957FCA7",
+    "TX-7D98CDC7D4",
+    "TX-C1EC4F60F6",
+    "TX-F8CDDA5BBD",
+    "TX-68EE211965"
+   ],
+   "transactions": 42,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-38DAF7AD7A",
+   "accounts": [
+    "ACC-38DAF7AD7A"
+   ],
+   "alert_id": "AL-170A6D76A0",
+   "alert_minute": 27720695,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":11829.86308021113,\"total_usd\":24388.82716543655,\"span_hours\":72.75}",
+   "scenario_id": "cycle",
+   "score": 11829.86308021113,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-F2E6451DD7",
+    "TX-E942FBEA35"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27720696,
+   "window_start": 27716330
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-1927AD7BEC",
+   "alert_minute": 27719736,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":15.0,\"total_usd\":109714.21373694316}",
+   "scenario_id": "fan_in",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-87BDC3A14E",
+    "TX-1E709B3675",
+    "TX-E8164187C1",
+    "TX-9CF8F6AE80",
+    "TX-A25C282103",
+    "TX-327ACB7F1F",
+    "TX-E509063BC6",
+    "TX-4F01604620",
+    "TX-4BA5D3556E",
+    "TX-69FF9743A8",
+    "TX-B8260598EB",
+    "TX-2F15F7C23E",
+    "TX-5B671B8E40",
+    "TX-A64A6EA06A"
+   ],
+   "transactions": 15,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-5921AFFED6",
+   "accounts": [
+    "ACC-5921AFFED6"
+   ],
+   "alert_id": "AL-1ED998B5E4",
+   "alert_minute": 27719400,
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":1805.2312055169607,\"total_usd\":6304256.057335884,\"span_hours\":30.833333333333332}",
+   "scenario_id": "cycle",
+   "score": 1805.2312055169607,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-67BAB56F7B",
+    "TX-57BC3EC211",
+    "TX-F787299FA3"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27719401,
+   "window_start": 27717550
+  },
+  {
+   "account_key": "ACC-38DAF7AD7A",
+   "accounts": [
+    "ACC-38DAF7AD7A"
+   ],
+   "alert_id": "AL-26DBD5EEED",
+   "alert_minute": 27719968,
+   "metrics": "{\"counterparties\":13.0,\"transfers\":43.0,\"total_usd\":106687.4465125121}",
+   "scenario_id": "fan_out",
+   "score": 13.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-EDDE458F77",
+    "TX-927E9D8BBD",
+    "TX-57DB4DED56",
+    "TX-751CCB36FB",
+    "TX-3C2A805892",
+    "TX-9D5DC7919B",
+    "TX-1FC48F1966",
+    "TX-509FAF7B99",
+    "TX-6527EB69C5",
+    "TX-61EFA1FDA7",
+    "TX-6339351A61",
+    "TX-3E664CA121",
+    "TX-E942FBEA35",
+    "TX-EC6B755E84",
+    "TX-C0A0CF7C6B",
+    "TX-400D9382CF",
+    "TX-EF1FAB3D26",
+    "TX-E6E9DAE0B1",
+    "TX-C887726288",
+    "TX-0ECB3449F2",
+    "TX-7030F87D44",
+    "TX-EC343D969D",
+    "TX-497EB46BB9",
+    "TX-3FD2ECE4E8",
+    "TX-F27107DDE4",
+    "TX-18FE98E6A6",
+    "TX-86412F819A",
+    "TX-080A732EE8",
+    "TX-C90F0641BF",
+    "TX-7D342D2A36",
+    "TX-57F840D4B7",
+    "TX-44D5A18719",
+    "TX-96A9DF7518",
+    "TX-A72B71C87D",
+    "TX-5083178642",
+    "TX-3C81B6C147",
+    "TX-2330B21EF0",
+    "TX-1FFCB3E9A8",
+    "TX-56F7FBEADC",
+    "TX-96D73DAE58",
+    "TX-16049391F9",
+    "TX-62FA75258D",
+    "TX-4C24ABEA70"
+   ],
+   "transactions": 43,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-910E9C9B18",
+   "accounts": [
+    "ACC-910E9C9B18"
+   ],
+   "alert_id": "AL-27BA4A29FE",
+   "alert_minute": 27720796,
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":11696.745019560203,\"total_usd\":23452676.19614067,\"span_hours\":49.2}",
+   "scenario_id": "cycle",
+   "score": 11696.745019560203,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-71A91153BC",
+    "TX-459194F67D",
+    "TX-AE072BF80F"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27720797,
+   "window_start": 27717844
+  },
+  {
+   "account_key": "ACC-910E9C9B18",
+   "accounts": [
+    "ACC-910E9C9B18"
+   ],
+   "alert_id": "AL-29DAA9BC78",
+   "alert_minute": 27720796,
+   "metrics": "{\"in_usd\":16259.3257497444,\"out_other_currency_usd\":5921.24,\"in_currencies\":1.0,\"in_transfers\":3.0,\"out_transfers\":1.0}",
+   "scenario_id": "currency_conversion",
+   "score": 5921.24,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-E51B2942C9",
+    "TX-6C4FDADC5D",
+    "TX-AE072BF80F",
+    "TX-6A05912E43"
+   ],
+   "transactions": 4,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-4906EAF24B",
+   "accounts": [
+    "ACC-4906EAF24B"
+   ],
+   "alert_id": "AL-2EDB3E6519",
+   "alert_minute": 27719499,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":9.0,\"total_usd\":143060.87566055867}",
+   "scenario_id": "fan_in",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-509FAF7B99",
+    "TX-E57E8105AF",
+    "TX-7F09BD2812",
+    "TX-27318A5359",
+    "TX-D8D22BF0EE",
+    "TX-BDB5BF29F3",
+    "TX-E8BA427723",
+    "TX-73B7365F69",
+    "TX-61014573AF"
+   ],
+   "transactions": 9,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-076BDCD1D6",
+   "accounts": [
+    "ACC-076BDCD1D6"
+   ],
+   "alert_id": "AL-36322F1081",
+   "alert_minute": 27719904,
+   "metrics": "{\"counterparties\":11.0,\"transfers\":39.0,\"total_usd\":84742.46543491838}",
+   "scenario_id": "fan_out",
+   "score": 11.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-D1643686C1",
+    "TX-8A2C41BFEE",
+    "TX-90240FF112",
+    "TX-3F617E8A87",
+    "TX-94C462E248",
+    "TX-797836B0DE",
+    "TX-35B903BC6F",
+    "TX-238C89B0CF",
+    "TX-CBF144B681",
+    "TX-56D62F4F24",
+    "TX-87BDC3A14E",
+    "TX-1504281B96",
+    "TX-FE24AC49C5",
+    "TX-C30C925786",
+    "TX-19B49C7E22",
+    "TX-8F6478824A",
+    "TX-1BF7431F1D",
+    "TX-A2256CC897",
+    "TX-79500E4067",
+    "TX-C77441341A",
+    "TX-C6DF9F5E3F",
+    "TX-2D898C74CF",
+    "TX-57D0BB8107",
+    "TX-4C933AC0E0",
+    "TX-3D9581253E",
+    "TX-4F01604620",
+    "TX-FB509D5D72",
+    "TX-6814A772D5",
+    "TX-8B62981212",
+    "TX-B2F91F1B29",
+    "TX-749841DD09",
+    "TX-C71EFD234D",
+    "TX-3D0D1D381C",
+    "TX-D3BF636F6C",
+    "TX-A96B3FC856",
+    "TX-2F15F7C23E",
+    "TX-FFD8FFF4DF",
+    "TX-0345A9B7D7",
+    "TX-E1B497857C"
+   ],
+   "transactions": 39,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-3F586FE0BF",
+   "alert_minute": 27719736,
+   "metrics": "{\"hops\":4.0,\"min_hop_usd\":2117.191932385464,\"total_usd\":28781.561557050685,\"span_hours\":110.18333333333334}",
+   "scenario_id": "cycle",
+   "score": 2117.191932385464,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-541D44FC0C",
+    "TX-69BEDB64F6",
+    "TX-0D43CE4137",
+    "TX-0A33C5DE05"
+   ],
+   "transactions": 5,
+   "unit": "account",
+   "window_end": 27719737,
+   "window_start": 27713125
+  },
+  {
+   "account_key": "ACC-27AC030A40",
+   "accounts": [
+    "ACC-27AC030A40"
+   ],
+   "alert_id": "AL-405E532317",
+   "alert_minute": 27719296,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":4031.9426478703567,\"total_usd\":14301.821227154294,\"span_hours\":13.4}",
+   "scenario_id": "cycle",
+   "score": 4031.9426478703567,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-058046A7BC",
+    "TX-080A732EE8"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27719297,
+   "window_start": 27718492
+  },
+  {
+   "account_key": "ACC-138109A9FB",
+   "accounts": [
+    "ACC-138109A9FB"
+   ],
+   "alert_id": "AL-44B2BAB852",
+   "alert_minute": 27719556,
+   "metrics": "{\"in_usd\":12486.266697997824,\"out_other_currency_usd\":6423837.11063603,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":14.0}",
+   "scenario_id": "currency_conversion",
+   "score": 12486.266697997824,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-0827CD62BB",
+    "TX-DD641C2FBD",
+    "TX-0B9B64A005",
+    "TX-F2FE008935",
+    "TX-BD860E1C86",
+    "TX-F1A5ED5587",
+    "TX-486DF66DBA",
+    "TX-6AE979BBB6",
+    "TX-8043DDF474",
+    "TX-C576A457BE",
+    "TX-2D466102B1",
+    "TX-3E6FD40A87",
+    "TX-43C44D8165",
+    "TX-95547FD190",
+    "TX-1D99688492",
+    "TX-F7E8ADB476",
+    "TX-D5FDF04F87",
+    "TX-E6F718B82F",
+    "TX-AAF2784CA3",
+    "TX-57BC3EC211",
+    "TX-73B7365F69",
+    "TX-F787299FA3",
+    "TX-56B336B124",
+    "TX-B6600A7AD3"
+   ],
+   "transactions": 24,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-B0AC652982",
+   "accounts": [
+    "ACC-B0AC652982"
+   ],
+   "alert_id": "AL-44E17E8058",
+   "alert_minute": 27720419,
+   "metrics": "{\"in_usd\":45867.47608263373,\"out_other_currency_usd\":12063.475509805514,\"in_currencies\":1.0,\"in_transfers\":11.0,\"out_transfers\":1.0}",
+   "scenario_id": "currency_conversion",
+   "score": 12063.475509805514,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-6F829859DD",
+    "TX-F91C8CAD88",
+    "TX-463A98BE11",
+    "TX-4CC574B432",
+    "TX-8B961C5AAA",
+    "TX-E018200EDE",
+    "TX-00E984C7AA",
+    "TX-67BAB56F7B",
+    "TX-FD9191639A",
+    "TX-57BC3EC211",
+    "TX-3ED8E4DBAD",
+    "TX-62FA75258D"
+   ],
+   "transactions": 12,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-4617E7AFE6",
+   "alert_minute": 27719522,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":3620.3177455679433,\"total_usd\":20306.910346504552,\"span_hours\":23.1}",
+   "scenario_id": "cycle",
+   "score": 3620.3177455679433,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-29B24FB577",
+    "TX-487A569784"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27719523,
+   "window_start": 27718136
+  },
+  {
+   "account_key": "ACC-B4ED703FFA",
+   "accounts": [
+    "ACC-B4ED703FFA"
+   ],
+   "alert_id": "AL-48443813F7",
+   "alert_minute": 27721146,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":20.0,\"total_usd\":42093.92791764387}",
+   "scenario_id": "fan_out",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-F7AAAB6A34",
+    "TX-55C3439DF8",
+    "TX-8FC8134252",
+    "TX-7A5EC172A5",
+    "TX-02C8EF0F7F",
+    "TX-2E9B2884DE",
+    "TX-91CC8214EF",
+    "TX-8936D3E5C6",
+    "TX-FFE7D865CD",
+    "TX-E183B79172",
+    "TX-06815BF52A",
+    "TX-4A560766BE",
+    "TX-03EB025B65",
+    "TX-6A59480A46",
+    "TX-73A4B3035B",
+    "TX-A840B4250A",
+    "TX-907243CC8F",
+    "TX-D4150131F4",
+    "TX-9675EFAC96",
+    "TX-DCA5902D0B"
+   ],
+   "transactions": 20,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-4906EAF24B",
+   "accounts": [
+    "ACC-4906EAF24B"
+   ],
+   "alert_id": "AL-488888AC85",
+   "alert_minute": 27719117,
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1805.2312055169607,\"total_usd\":64973.57613654581,\"span_hours\":101.41666666666667}",
+   "scenario_id": "cycle",
+   "score": 1805.2312055169607,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-2297062529",
+    "TX-285F93ACA1",
+    "TX-67BAB56F7B",
+    "TX-B8CFD180F0",
+    "TX-57BC3EC211",
+    "TX-73B7365F69"
+   ],
+   "transactions": 6,
+   "unit": "account",
+   "window_end": 27719118,
+   "window_start": 27713032
+  },
+  {
+   "account_key": "ACC-96B840C4BC",
+   "accounts": [
+    "ACC-96B840C4BC"
+   ],
+   "alert_id": "AL-4A4BA9052D",
+   "alert_minute": 27721164,
+   "metrics": "{\"in_usd\":26913.469999999998,\"out_other_currency_usd\":26763.562372505694,\"in_currencies\":1.0,\"in_transfers\":13.0,\"out_transfers\":2.0}",
+   "scenario_id": "currency_conversion",
+   "score": 26763.562372505694,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-15B2CA16D1",
+    "TX-3DFD769AB5",
+    "TX-7751F03B5D",
+    "TX-D05FFC1DC0",
+    "TX-F2AA614043",
+    "TX-C576A457BE",
+    "TX-BB7EC8904A",
+    "TX-81CD367D1B",
+    "TX-BDB5BF29F3",
+    "TX-672B8744A8",
+    "TX-4FD49E090E",
+    "TX-E2F7935EC9",
+    "TX-92A2B1F461",
+    "TX-0DEED78CC4",
+    "TX-6A05912E43"
+   ],
+   "transactions": 15,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-38DAF7AD7A",
+   "accounts": [
+    "ACC-38DAF7AD7A"
+   ],
+   "alert_id": "AL-54604C9748",
+   "alert_minute": 27720695,
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":6637.225518828184,\"total_usd\":26303.1516267796,\"span_hours\":21.95}",
+   "scenario_id": "cycle",
+   "score": 6637.225518828184,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-F2E6451DD7",
+    "TX-621B3F2B55",
+    "TX-86412F819A"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27720696,
+   "window_start": 27719378
+  },
+  {
+   "account_key": "ACC-910E9C9B18",
+   "accounts": [
+    "ACC-910E9C9B18"
+   ],
+   "alert_id": "AL-546182263C",
+   "alert_minute": 27720796,
+   "metrics": "{\"hops\":5.0,\"min_hop_usd\":11696.745019560203,\"total_usd\":64755.84179586123,\"span_hours\":47.916666666666664}",
+   "scenario_id": "cycle",
+   "score": 11696.745019560203,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-8043DDF474",
+    "TX-F91C8CAD88",
+    "TX-71A91153BC",
+    "TX-AE072BF80F",
+    "TX-57BC3EC211"
+   ],
+   "transactions": 5,
+   "unit": "account",
+   "window_end": 27720797,
+   "window_start": 27717921
+  },
+  {
+   "account_key": "ACC-B4ED703FFA",
+   "accounts": [
+    "ACC-B4ED703FFA"
+   ],
+   "alert_id": "AL-5511ED2729",
+   "alert_minute": 27719740,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":16.0,\"total_usd\":42539.80072975867}",
+   "scenario_id": "fan_out",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-32548CC571",
+    "TX-8FC8134252",
+    "TX-7A5EC172A5",
+    "TX-02C8EF0F7F",
+    "TX-2E9B2884DE",
+    "TX-91CC8214EF",
+    "TX-8936D3E5C6",
+    "TX-E183B79172",
+    "TX-06815BF52A",
+    "TX-4A560766BE",
+    "TX-6A59480A46",
+    "TX-73A4B3035B",
+    "TX-A840B4250A",
+    "TX-D4150131F4",
+    "TX-9675EFAC96",
+    "TX-DCA5902D0B"
+   ],
+   "transactions": 16,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-78565BE71F",
+   "accounts": [
+    "ACC-78565BE71F"
+   ],
+   "alert_id": "AL-620B6BC687",
+   "alert_minute": 27721329,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":51.0,\"total_usd\":819953.4224691576}",
+   "scenario_id": "fan_out",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-AEA36562A9",
+    "TX-3201A984AA",
+    "TX-41092EB7D6",
+    "TX-1923B8FCA8",
+    "TX-F0BF6F0004",
+    "TX-3BBBEAB6A0",
+    "TX-3B69961419",
+    "TX-C50059476A",
+    "TX-5CD840D0C7",
+    "TX-F484E48117",
+    "TX-9892851D5E",
+    "TX-05491517A4",
+    "TX-A718BFDDF0",
+    "TX-75D4BCAD5C",
+    "TX-C54DE8737C",
+    "TX-5304E7931C",
+    "TX-DFC4FBDB18",
+    "TX-655F22E867",
+    "TX-BCCBD27C16",
+    "TX-1843C9148B",
+    "TX-0DA81F1AF0",
+    "TX-C36D7980B2",
+    "TX-7B000AEBD8",
+    "TX-3EE0F6D0E9",
+    "TX-71A91153BC",
+    "TX-320CE4BD57",
+    "TX-35001AE527",
+    "TX-4B0C791E47",
+    "TX-6B2BDEE92B",
+    "TX-1CA9308759",
+    "TX-BC90BD5E2B",
+    "TX-F27E832245",
+    "TX-0F555C1942",
+    "TX-B9B0BC7872",
+    "TX-0DC12A2A2F",
+    "TX-9275B85EEA",
+    "TX-62E1C485D5",
+    "TX-AFC72D1EC3",
+    "TX-6EBE08EA00",
+    "TX-594758CE76",
+    "TX-B5CD80BA4F",
+    "TX-4581BD0BCA",
+    "TX-DC6B456A08",
+    "TX-322C999638",
+    "TX-42C7D31BCD",
+    "TX-2871C54C91",
+    "TX-AC1E62FB5C",
+    "TX-B980F1FB2B",
+    "TX-7A594439E6",
+    "TX-17C94071E5"
+   ],
+   "transactions": 51,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-6362F50734",
+   "alert_minute": 27719378,
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":7836.063027740286,\"total_usd\":72181.56991237846,\"span_hours\":75.26666666666667}",
+   "scenario_id": "cycle",
+   "score": 7836.063027740286,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-E8164187C1",
+    "TX-F91C8CAD88",
+    "TX-3E6FD40A87",
+    "TX-86412F819A",
+    "TX-812BAC7494",
+    "TX-57BC3EC211"
+   ],
+   "transactions": 6,
+   "unit": "account",
+   "window_end": 27719379,
+   "window_start": 27714862
+  },
+  {
+   "account_key": "ACC-910E9C9B18",
+   "accounts": [
+    "ACC-910E9C9B18"
+   ],
+   "alert_id": "AL-64EE75F71F",
+   "alert_minute": 27720796,
+   "metrics": "{\"hops\":4.0,\"min_hop_usd\":2504.055798300957,\"total_usd\":39868.73314872318,\"span_hours\":114.81666666666666}",
+   "scenario_id": "cycle",
+   "score": 2504.055798300957,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-486DF66DBA",
+    "TX-562D5DE9E9",
+    "TX-AE072BF80F",
+    "TX-EC529D64FC"
+   ],
+   "transactions": 4,
+   "unit": "account",
+   "window_end": 27720797,
+   "window_start": 27713907
+  },
+  {
+   "account_key": "ACC-4906EAF24B",
+   "accounts": [
+    "ACC-4906EAF24B"
+   ],
+   "alert_id": "AL-665DC7F370",
+   "alert_minute": 27720597,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":9.0,\"total_usd\":165540.42874299188}",
+   "scenario_id": "fan_in",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-509FAF7B99",
+    "TX-0BC9407850",
+    "TX-7F09BD2812",
+    "TX-D8D22BF0EE",
+    "TX-BDB5BF29F3",
+    "TX-7DA5520845",
+    "TX-E8BA427723",
+    "TX-73B7365F69",
+    "TX-61014573AF"
+   ],
+   "transactions": 9,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-6763621511",
+   "alert_minute": 27719378,
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":5590.609658310024,\"total_usd\":23696.55126533425,\"span_hours\":79.53333333333333}",
+   "scenario_id": "cycle",
+   "score": 5590.609658310024,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-058046A7BC",
+    "TX-86412F819A",
+    "TX-38E2B8E43C"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27719379,
+   "window_start": 27714606
+  },
+  {
+   "account_key": "ACC-5921AFFED6",
+   "accounts": [
+    "ACC-5921AFFED6"
+   ],
+   "alert_id": "AL-6E1B579C4B",
+   "alert_minute": 27719218,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":32.0,\"total_usd\":97762.3298512678}",
+   "scenario_id": "fan_out",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-F36777581A",
+    "TX-BFAB3E2A59",
+    "TX-42A7729E7F",
+    "TX-BDE8C21567",
+    "TX-22DBA8BB3E",
+    "TX-92CE05EDF7",
+    "TX-DB8584F001",
+    "TX-FB9F536C7B",
+    "TX-5EC73776FC",
+    "TX-E540D6347F",
+    "TX-0562F105FB",
+    "TX-A0BFDED04C",
+    "TX-525F9ACB9A",
+    "TX-875AA335D6",
+    "TX-64F84B9CF7",
+    "TX-7109D901E6",
+    "TX-AEC3B64EEC",
+    "TX-1728F8ECAA",
+    "TX-E69E52F402",
+    "TX-6907FFED1C",
+    "TX-B0FD25D328",
+    "TX-67BAB56F7B",
+    "TX-F9B7CAE055",
+    "TX-80720C77C8",
+    "TX-F6DE38F8A0",
+    "TX-E4DA2B472B",
+    "TX-28B37EFE75",
+    "TX-D9524CE240",
+    "TX-B14D778A27",
+    "TX-705DBB9300",
+    "TX-AD26E2AA1F",
+    "TX-31E2809F4D"
+   ],
+   "transactions": 32,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-6ED40CEB82",
+   "alert_minute": 27719522,
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":7040.325471743459,\"total_usd\":41710.010231664375,\"span_hours\":100.21666666666667}",
+   "scenario_id": "cycle",
+   "score": 7040.325471743459,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-8094497207",
+    "TX-29B24FB577",
+    "TX-225B8B7F2E"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27719523,
+   "window_start": 27713509
+  },
+  {
+   "account_key": "ACC-076BDCD1D6",
+   "accounts": [
+    "ACC-076BDCD1D6"
+   ],
+   "alert_id": "AL-6FB10399BB",
+   "alert_minute": 27721357,
+   "metrics": "{\"counterparties\":11.0,\"transfers\":44.0,\"total_usd\":104057.66346584789}",
+   "scenario_id": "fan_out",
+   "score": 11.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-D1643686C1",
+    "TX-8A2C41BFEE",
+    "TX-3F617E8A87",
+    "TX-94C462E248",
+    "TX-797836B0DE",
+    "TX-35B903BC6F",
+    "TX-238C89B0CF",
+    "TX-27DD50ADE6",
+    "TX-CBF144B681",
+    "TX-56D62F4F24",
+    "TX-87BDC3A14E",
+    "TX-1504281B96",
+    "TX-2A693262B9",
+    "TX-FE24AC49C5",
+    "TX-C30C925786",
+    "TX-19B49C7E22",
+    "TX-DF4498E8D1",
+    "TX-1BF7431F1D",
+    "TX-A2256CC897",
+    "TX-79500E4067",
+    "TX-C77441341A",
+    "TX-C6DF9F5E3F",
+    "TX-43131A4011",
+    "TX-2D898C74CF",
+    "TX-3D9581253E",
+    "TX-EC078D532E",
+    "TX-4F01604620",
+    "TX-FB509D5D72",
+    "TX-8B62981212",
+    "TX-B2F91F1B29",
+    "TX-DDB637BF3C",
+    "TX-4D99D269B3",
+    "TX-749841DD09",
+    "TX-C71EFD234D",
+    "TX-3D0D1D381C",
+    "TX-322D6C1A9C",
+    "TX-D3BF636F6C",
+    "TX-A96B3FC856",
+    "TX-9DDC0E1609",
+    "TX-2F15F7C23E",
+    "TX-73E2A08A9B",
+    "TX-3B1D29CF4C",
+    "TX-0345A9B7D7",
+    "TX-E1B497857C"
+   ],
+   "transactions": 44,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-38DAF7AD7A",
+   "accounts": [
+    "ACC-38DAF7AD7A"
+   ],
+   "alert_id": "AL-756422EE88",
+   "alert_minute": 27720695,
+   "metrics": "{\"in_usd\":50094.48460192466,\"out_other_currency_usd\":10765.467541883843,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":1.0}",
+   "scenario_id": "currency_conversion",
+   "score": 10765.467541883843,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-F2E6451DD7",
+    "TX-058046A7BC",
+    "TX-3E6FD40A87",
+    "TX-6602204E40",
+    "TX-E6CDAA65D4",
+    "TX-0A33C5DE05"
+   ],
+   "transactions": 7,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-910E9C9B18",
+   "accounts": [
+    "ACC-910E9C9B18"
+   ],
+   "alert_id": "AL-76B674A8F0",
+   "alert_minute": 27719145,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":14.0,\"total_usd\":23507474.239428144}",
+   "scenario_id": "fan_out",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-12CE9DA518",
+    "TX-2D40CDEBFF",
+    "TX-BA0D0BA6CD",
+    "TX-F91C8CAD88",
+    "TX-EA7EF4CDD9",
+    "TX-459194F67D",
+    "TX-908E04F470",
+    "TX-C21B33BF1D",
+    "TX-C462FA50BE",
+    "TX-5DDE831157",
+    "TX-634B933437",
+    "TX-E9B9DBE5CA",
+    "TX-22DEC8BA4E",
+    "TX-6A05912E43"
+   ],
+   "transactions": 14,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-7F0E9336C3",
+   "alert_minute": 27719378,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7836.063027740286,\"total_usd\":19959.751989158187,\"span_hours\":6.15}",
+   "scenario_id": "cycle",
+   "score": 7836.063027740286,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-86412F819A",
+    "TX-0A33C5DE05"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27719379,
+   "window_start": 27719009
+  },
+  {
+   "account_key": "ACC-78565BE71F",
+   "accounts": [
+    "ACC-78565BE71F"
+   ],
+   "alert_id": "AL-806EDEF495",
+   "alert_minute": 27719457,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":48.0,\"total_usd\":813057.8011424132}",
+   "scenario_id": "fan_out",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-6A561FCAAB",
+    "TX-C747B00881",
+    "TX-AEA36562A9",
+    "TX-41092EB7D6",
+    "TX-1923B8FCA8",
+    "TX-F0BF6F0004",
+    "TX-3B69961419",
+    "TX-C50059476A",
+    "TX-9892851D5E",
+    "TX-05491517A4",
+    "TX-A718BFDDF0",
+    "TX-C54DE8737C",
+    "TX-5304E7931C",
+    "TX-C41C2C159B",
+    "TX-DFC4FBDB18",
+    "TX-655F22E867",
+    "TX-BCCBD27C16",
+    "TX-1843C9148B",
+    "TX-0DA81F1AF0",
+    "TX-C36D7980B2",
+    "TX-7B000AEBD8",
+    "TX-3EE0F6D0E9",
+    "TX-71A91153BC",
+    "TX-35001AE527",
+    "TX-6B2BDEE92B",
+    "TX-1CA9308759",
+    "TX-BC90BD5E2B",
+    "TX-F27E832245",
+    "TX-0F555C1942",
+    "TX-B9B0BC7872",
+    "TX-0DC12A2A2F",
+    "TX-9275B85EEA",
+    "TX-3CD4F5FF2B",
+    "TX-AFC72D1EC3",
+    "TX-E11306C5E4",
+    "TX-6EBE08EA00",
+    "TX-594758CE76",
+    "TX-1C78B7C89D",
+    "TX-B5CD80BA4F",
+    "TX-13EE4F1462",
+    "TX-322C999638",
+    "TX-42C7D31BCD",
+    "TX-C2D0E00028",
+    "TX-AC1E62FB5C",
+    "TX-7A594439E6",
+    "TX-17C94071E5",
+    "TX-147DE7CA43",
+    "TX-2426D86C06"
+   ],
+   "transactions": 48,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-910E9C9B18",
+   "accounts": [
+    "ACC-910E9C9B18"
+   ],
+   "alert_id": "AL-8F9CCFE8D8",
+   "alert_minute": 27721187,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":16.0,\"total_usd\":23508164.13867874}",
+   "scenario_id": "fan_out",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-12CE9DA518",
+    "TX-2D40CDEBFF",
+    "TX-BA0D0BA6CD",
+    "TX-F91C8CAD88",
+    "TX-EA7EF4CDD9",
+    "TX-459194F67D",
+    "TX-908E04F470",
+    "TX-C21B33BF1D",
+    "TX-C462FA50BE",
+    "TX-5DDE831157",
+    "TX-DFAC491042",
+    "TX-634B933437",
+    "TX-E9B9DBE5CA",
+    "TX-11F9056E19",
+    "TX-22DEC8BA4E",
+    "TX-6A05912E43"
+   ],
+   "transactions": 16,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-138109A9FB",
+   "accounts": [
+    "ACC-138109A9FB"
+   ],
+   "alert_id": "AL-9407650BC2",
+   "alert_minute": 27719897,
+   "metrics": "{\"counterparties\":18.0,\"transfers\":34.0,\"total_usd\":6511696.087130207}",
+   "scenario_id": "fan_out",
+   "score": 18.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-5469BE5A3E",
+    "TX-E2E6694F9F",
+    "TX-7E707070FF",
+    "TX-F2FE008935",
+    "TX-BD860E1C86",
+    "TX-9EEF00ABF9",
+    "TX-8BC42C6215",
+    "TX-AB81C49C5C",
+    "TX-F1A5ED5587",
+    "TX-805EC463C5",
+    "TX-486DF66DBA",
+    "TX-E813770103",
+    "TX-56DCFB9DD2",
+    "TX-8043DDF474",
+    "TX-C576A457BE",
+    "TX-88061B3544",
+    "TX-32F1A7338A",
+    "TX-2D466102B1",
+    "TX-6CA1E6C364",
+    "TX-3E6FD40A87",
+    "TX-1749820947",
+    "TX-BE10C8AE27",
+    "TX-43C44D8165",
+    "TX-3200719F92",
+    "TX-92AD406D42",
+    "TX-1D99688492",
+    "TX-B3719D9204",
+    "TX-99EFFC26FD",
+    "TX-496765134A",
+    "TX-D5FDF04F87",
+    "TX-E6F718B82F",
+    "TX-73B7365F69",
+    "TX-F787299FA3",
+    "TX-F46B2A27AA"
+   ],
+   "transactions": 34,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-982A948F78",
+   "alert_minute": 27719736,
+   "metrics": "{\"in_usd\":98768.42043655354,\"out_other_currency_usd\":34727.848081607226,\"in_currencies\":1.0,\"in_transfers\":12.0,\"out_transfers\":4.0}",
+   "scenario_id": "currency_conversion",
+   "score": 34727.848081607226,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-B596C971AE",
+    "TX-87BDC3A14E",
+    "TX-1E709B3675",
+    "TX-9CF8F6AE80",
+    "TX-A25C282103",
+    "TX-E509063BC6",
+    "TX-4F01604620",
+    "TX-812BAC7494",
+    "TX-69FF9743A8",
+    "TX-1E01593C63",
+    "TX-615A3B4A1D",
+    "TX-B8260598EB",
+    "TX-2F15F7C23E",
+    "TX-5B671B8E40",
+    "TX-A64A6EA06A"
+   ],
+   "transactions": 16,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27715680
+  },
+  {
+   "account_key": null,
+   "accounts": [
+    "ACC-047A509428",
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-9B423B2794",
+   "alert_minute": 27719311,
+   "metrics": "{\"amount_usd\":43868.73681859967,\"cross_bank\":1.0}",
+   "scenario_id": "ach_cross_bank_large",
+   "score": 43868.73681859967,
+   "score_parameter": "min_amount_usd",
+   "severity": "low",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": "TX-0E4ACAA8CD",
+   "transaction_ids": [
+    "TX-0E4ACAA8CD"
+   ],
+   "transactions": 1,
+   "unit": "transaction",
+   "window_end": 27719312,
+   "window_start": 27719311
+  },
+  {
+   "account_key": "ACC-0E8C7ABD69",
+   "accounts": [
+    "ACC-0E8C7ABD69"
+   ],
+   "alert_id": "AL-9C16004FC7",
+   "alert_minute": 27719205,
+   "metrics": "{\"in_usd\":18723.30146094793,\"out_usd\":16757.401180065062,\"pass_ratio\":0.895002476727556,\"in_transfers\":3.0,\"out_transfers\":2.0,\"hours_first_in_to_last_out\":1.6166666666666667}",
+   "scenario_id": "rapid_pass_through",
+   "score": 1.6166666666666667,
+   "score_parameter": "max_hours",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-5CA3B5317E",
+    "TX-D7CB4E96A0",
+    "TX-96C8D9DA4E",
+    "TX-E6F718B82F",
+    "TX-16157336C0"
+   ],
+   "transactions": 5,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-9D2A3E685A",
+   "alert_minute": 27719736,
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1104.7145433980972,\"total_usd\":49220.26310816103,\"span_hours\":75.26666666666667}",
+   "scenario_id": "cycle",
+   "score": 1104.7145433980972,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-3E6FD40A87",
+    "TX-9233CE5265",
+    "TX-67BAB56F7B",
+    "TX-B8CFD180F0",
+    "TX-57BC3EC211"
+   ],
+   "transactions": 6,
+   "unit": "account",
+   "window_end": 27719737,
+   "window_start": 27715220
+  },
+  {
+   "account_key": "ACC-A7F6E50E94",
+   "accounts": [
+    "ACC-A7F6E50E94"
+   ],
+   "alert_id": "AL-9DE2653EAC",
+   "alert_minute": 27720328,
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":2078.1322644491065,\"total_usd\":61747.00332337788,\"span_hours\":101.28333333333333}",
+   "scenario_id": "cycle",
+   "score": 2078.1322644491065,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-E62C8125E3",
+    "TX-BA809156F1",
+    "TX-9D59382951",
+    "TX-D9C40EA9DD",
+    "TX-78DF43D040",
+    "TX-997D327CC4"
+   ],
+   "transactions": 6,
+   "unit": "account",
+   "window_end": 27720329,
+   "window_start": 27714251
+  },
+  {
+   "account_key": "ACC-78565BE71F",
+   "accounts": [
+    "ACC-78565BE71F"
+   ],
+   "alert_id": "AL-9F1C1468D7",
+   "alert_minute": 27719347,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":5188.090929220296,\"total_usd\":22078.57141689221,\"span_hours\":24.266666666666666}",
+   "scenario_id": "cycle",
+   "score": 5188.090929220296,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-8B6BB52468",
+    "TX-322C999638"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27719348,
+   "window_start": 27717891
+  },
+  {
+   "account_key": "ACC-B4ED703FFA",
+   "accounts": [
+    "ACC-B4ED703FFA"
+   ],
+   "alert_id": "AL-9F613D8F09",
+   "alert_minute": 27721047,
+   "metrics": "{\"in_usd\":5389.278181544356,\"out_other_currency_usd\":16198.34554077669,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":3.0}",
+   "scenario_id": "currency_conversion",
+   "score": 5389.278181544356,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-091B7FB06D",
+    "TX-3E8D2540F4",
+    "TX-03EB025B65",
+    "TX-A4F49E6695",
+    "TX-75CA1339DE",
+    "TX-A840B4250A",
+    "TX-4869FAEA9B",
+    "TX-411E787353",
+    "TX-9675EFAC96"
+   ],
+   "transactions": 9,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-5921AFFED6",
+   "accounts": [
+    "ACC-5921AFFED6"
+   ],
+   "alert_id": "AL-A7714E8EC3",
+   "alert_minute": 27720098,
+   "metrics": "{\"transfers\":3.0,\"total_usd\":28519.646072023585,\"counterparties\":1.0}",
+   "scenario_id": "structuring",
+   "score": 3.0,
+   "score_parameter": "min_transfers",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-27AC902171",
+    "TX-5EC73776FC",
+    "TX-28B37EFE75"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-AC34E5025A",
+   "alert_minute": 27720388,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":16.0,\"total_usd\":61827.148266850905}",
+   "scenario_id": "fan_out",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-A2B1E286FA",
+    "TX-9B5322351D",
+    "TX-D6202EE6D2",
+    "TX-FE8EBB232F",
+    "TX-621B3F2B55",
+    "TX-672B8744A8",
+    "TX-7355CD6690",
+    "TX-62D39A0296",
+    "TX-2AC5A1F035",
+    "TX-80C834167A",
+    "TX-0A33C5DE05",
+    "TX-9BC074C5E7",
+    "TX-274FF2A775",
+    "TX-02DAAFBF7B",
+    "TX-57931D0A20",
+    "TX-487A569784"
+   ],
+   "transactions": 16,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-138109A9FB",
+   "accounts": [
+    "ACC-138109A9FB"
+   ],
+   "alert_id": "AL-B103B89573",
+   "alert_minute": 27721164,
+   "metrics": "{\"in_usd\":12486.266698005882,\"out_other_currency_usd\":6422189.009193942,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":14.0}",
+   "scenario_id": "currency_conversion",
+   "score": 12486.266698005882,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-0827CD62BB",
+    "TX-4E39FA901F",
+    "TX-DD641C2FBD",
+    "TX-0B9B64A005",
+    "TX-F2FE008935",
+    "TX-BD860E1C86",
+    "TX-F1A5ED5587",
+    "TX-B9F77C5D27",
+    "TX-6AE979BBB6",
+    "TX-8043DDF474",
+    "TX-C576A457BE",
+    "TX-3E6FD40A87",
+    "TX-81CD367D1B",
+    "TX-43C44D8165",
+    "TX-3AA97DC2D1",
+    "TX-F7E8ADB476",
+    "TX-216382BDA6",
+    "TX-00E984C7AA",
+    "TX-D5FDF04F87",
+    "TX-E6F718B82F",
+    "TX-57BC3EC211",
+    "TX-73B7365F69",
+    "TX-F787299FA3",
+    "TX-56B336B124"
+   ],
+   "transactions": 24,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-5921AFFED6",
+   "accounts": [
+    "ACC-5921AFFED6"
+   ],
+   "alert_id": "AL-B3FD6C9BC6",
+   "alert_minute": 27721163,
+   "metrics": "{\"counterparties\":7.0,\"transfers\":40.0,\"total_usd\":123235.3525584721}",
+   "scenario_id": "fan_out",
+   "score": 7.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-F36777581A",
+    "TX-27AC902171",
+    "TX-95EAB2FD3A",
+    "TX-BFAB3E2A59",
+    "TX-42A7729E7F",
+    "TX-A648A3903D",
+    "TX-BDE8C21567",
+    "TX-7A6F18389C",
+    "TX-22DBA8BB3E",
+    "TX-79E10E5703",
+    "TX-92CE05EDF7",
+    "TX-DB8584F001",
+    "TX-796DC56378",
+    "TX-FB9F536C7B",
+    "TX-5EC73776FC",
+    "TX-E540D6347F",
+    "TX-0562F105FB",
+    "TX-A0BFDED04C",
+    "TX-525F9ACB9A",
+    "TX-64F84B9CF7",
+    "TX-7109D901E6",
+    "TX-AEC3B64EEC",
+    "TX-1728F8ECAA",
+    "TX-E69E52F402",
+    "TX-6907FFED1C",
+    "TX-B0FD25D328",
+    "TX-67BAB56F7B",
+    "TX-F9B7CAE055",
+    "TX-B17645E7D8",
+    "TX-80720C77C8",
+    "TX-F6DE38F8A0",
+    "TX-C03D48BAA9",
+    "TX-E4DA2B472B",
+    "TX-28B37EFE75",
+    "TX-D9524CE240",
+    "TX-C92C012676",
+    "TX-B14D778A27",
+    "TX-705DBB9300",
+    "TX-AD26E2AA1F",
+    "TX-31E2809F4D"
+   ],
+   "transactions": 40,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-EADD116D3A",
+   "accounts": [
+    "ACC-EADD116D3A"
+   ],
+   "alert_id": "AL-B5436932A1",
+   "alert_minute": 27719378,
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1805.2312055169607,\"total_usd\":52226.46952236284,\"span_hours\":97.81666666666666}",
+   "scenario_id": "cycle",
+   "score": 1805.2312055169607,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-3E6FD40A87",
+    "TX-225B8B7F2E",
+    "TX-86412F819A",
+    "TX-67BAB56F7B",
+    "TX-B8CFD180F0",
+    "TX-57BC3EC211"
+   ],
+   "transactions": 6,
+   "unit": "account",
+   "window_end": 27719379,
+   "window_start": 27713509
+  },
+  {
+   "account_key": "ACC-27AC030A40",
+   "accounts": [
+    "ACC-27AC030A40"
+   ],
+   "alert_id": "AL-B7A57A64E2",
+   "alert_minute": 27721241,
+   "metrics": "{\"hops\":4.0,\"min_hop_usd\":8921.91939745644,\"total_usd\":46799.72872536065,\"span_hours\":115.96666666666667}",
+   "scenario_id": "cycle",
+   "score": 8921.91939745644,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-B281C26B0C",
+    "TX-D084593844",
+    "TX-71A91153BC",
+    "TX-BDC7A655CE"
+   ],
+   "transactions": 4,
+   "unit": "account",
+   "window_end": 27721242,
+   "window_start": 27714283
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-B880EF1A91",
+   "alert_minute": 27721314,
+   "metrics": "{\"in_usd\":68603.98406566482,\"out_other_currency_usd\":25951.42080948632,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":4.0}",
+   "scenario_id": "currency_conversion",
+   "score": 25951.42080948632,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-B596C971AE",
+    "TX-87BDC3A14E",
+    "TX-2A693262B9",
+    "TX-0BC9407850",
+    "TX-A25C282103",
+    "TX-A49E1C389F",
+    "TX-E509063BC6",
+    "TX-A3009BD098",
+    "TX-69FF9743A8",
+    "TX-615A3B4A1D",
+    "TX-2F15F7C23E",
+    "TX-CD7E74579E",
+    "TX-A64A6EA06A"
+   ],
+   "transactions": 14,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27717120
+  },
+  {
+   "account_key": "ACC-B4ED703FFA",
+   "accounts": [
+    "ACC-B4ED703FFA"
+   ],
+   "alert_id": "AL-BE8826493E",
+   "alert_minute": 27719229,
+   "metrics": "{\"in_usd\":5389.278181441634,\"out_other_currency_usd\":8243.99554077669,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":2.0}",
+   "scenario_id": "currency_conversion",
+   "score": 5389.278181441634,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-99B2071500",
+    "TX-4AE3205A06",
+    "TX-3E8D2540F4",
+    "TX-75CA1339DE",
+    "TX-A840B4250A",
+    "TX-4869FAEA9B",
+    "TX-411E787353",
+    "TX-9675EFAC96"
+   ],
+   "transactions": 8,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-77B5ECCD29",
+   "accounts": [
+    "ACC-77B5ECCD29"
+   ],
+   "alert_id": "AL-C03C616378",
+   "alert_minute": 27719930,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":48.0,\"total_usd\":4441698.344198334}",
+   "scenario_id": "fan_out",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-9157209F6E",
+    "TX-70D802C1C2",
+    "TX-92D9CCBFC4",
+    "TX-E6EDFEFD54",
+    "TX-E2D47C1ACE",
+    "TX-09BF3FAE68",
+    "TX-8EE7DCA29C",
+    "TX-DC278640AD",
+    "TX-EFCD5B59EF",
+    "TX-EB428EF139",
+    "TX-E367141134",
+    "TX-0DAFACFE92",
+    "TX-38A2FB701A",
+    "TX-798624D7CA",
+    "TX-8F81A2F450",
+    "TX-43BBAFF940",
+    "TX-B70D096CE7",
+    "TX-1787D867CF",
+    "TX-9EA3C31817",
+    "TX-CC28037603",
+    "TX-924605B66B",
+    "TX-409464C48E",
+    "TX-C315A12DC9",
+    "TX-5E3891D055",
+    "TX-D190160EC6",
+    "TX-DC6F506278",
+    "TX-39E93A0308",
+    "TX-E59867130F",
+    "TX-724FB11303",
+    "TX-444EE85333",
+    "TX-45302F78E1",
+    "TX-0C3DB7DC3D",
+    "TX-1EFF4176C0",
+    "TX-26F6C9208E",
+    "TX-CC0870B7AA",
+    "TX-D2F50BAE67",
+    "TX-9604699993",
+    "TX-4DDCFEB524",
+    "TX-CEF53C8CE0",
+    "TX-D95AA1C4B1",
+    "TX-369AE12AD6",
+    "TX-74170AD57B",
+    "TX-80E53990A7",
+    "TX-69BDA288BE",
+    "TX-F6B4390366",
+    "TX-FDA417F456",
+    "TX-BDC8A5FD80",
+    "TX-D87B267B38"
+   ],
+   "transactions": 48,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-B0AC652982",
+   "accounts": [
+    "ACC-B0AC652982"
+   ],
+   "alert_id": "AL-CC2EAD578C",
+   "alert_minute": 27720419,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7411.495734864615,\"total_usd\":20062.855007128775,\"span_hours\":91.75}",
+   "scenario_id": "cycle",
+   "score": 7411.495734864615,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-00E984C7AA",
+    "TX-C68419960A"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27720420,
+   "window_start": 27714914
+  },
+  {
+   "account_key": "ACC-910E9C9B18",
+   "accounts": [
+    "ACC-910E9C9B18"
+   ],
+   "alert_id": "AL-D4665BFEA4",
+   "alert_minute": 27720796,
+   "metrics": "{\"hops\":5.0,\"min_hop_usd\":7636.196392993582,\"total_usd\":61559.497794604344,\"span_hours\":114.81666666666666}",
+   "scenario_id": "cycle",
+   "score": 7636.196392993582,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-8043DDF474",
+    "TX-71A91153BC",
+    "TX-562D5DE9E9",
+    "TX-AE072BF80F",
+    "TX-EC529D64FC"
+   ],
+   "transactions": 5,
+   "unit": "account",
+   "window_end": 27720797,
+   "window_start": 27713907
+  },
+  {
+   "account_key": null,
+   "accounts": [
+    "ACC-25155C0AE7",
+    "ACC-B4ED703FFA"
+   ],
+   "alert_id": "AL-D654966374",
+   "alert_minute": 27720556,
+   "metrics": "{\"amount_usd\":7954.35,\"cross_bank\":1.0}",
+   "scenario_id": "ach_new_payee",
+   "score": 7954.35,
+   "score_parameter": "min_amount_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": "TX-03EB025B65",
+   "transaction_ids": [
+    "TX-03EB025B65"
+   ],
+   "transactions": 1,
+   "unit": "transaction",
+   "window_end": 27720557,
+   "window_start": 27720556
+  },
+  {
+   "account_key": "ACC-38DAF7AD7A",
+   "accounts": [
+    "ACC-38DAF7AD7A"
+   ],
+   "alert_id": "AL-D6C345A721",
+   "alert_minute": 27719736,
+   "metrics": "{\"in_usd\":38078.55848897253,\"out_other_currency_usd\":10765.467541883843,\"in_currencies\":1.0,\"in_transfers\":4.0,\"out_transfers\":1.0}",
+   "scenario_id": "currency_conversion",
+   "score": 10765.467541883843,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-058046A7BC",
+    "TX-3E6FD40A87",
+    "TX-E6CDAA65D4",
+    "TX-0A33C5DE05"
+   ],
+   "transactions": 5,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-4906EAF24B",
+   "accounts": [
+    "ACC-4906EAF24B"
+   ],
+   "alert_id": "AL-DFF1467D69",
+   "alert_minute": 27719499,
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":5921.24,\"total_usd\":72662.84054923247,\"span_hours\":107.78333333333333}",
+   "scenario_id": "cycle",
+   "score": 5921.24,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-1E709B3675",
+    "TX-2297062529",
+    "TX-BDB5BF29F3",
+    "TX-285F93ACA1",
+    "TX-812BAC7494",
+    "TX-6A05912E43"
+   ],
+   "transactions": 6,
+   "unit": "account",
+   "window_end": 27719500,
+   "window_start": 27713032
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-E253344D41",
+   "alert_minute": 27719492,
+   "metrics": "{\"counterparties\":7.0,\"transfers\":12.0,\"total_usd\":871139.1231633826}",
+   "scenario_id": "fan_out",
+   "score": 7.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-B8E7B2EC19",
+    "TX-6DFBEE985D",
+    "TX-0E4ACAA8CD",
+    "TX-B596C971AE",
+    "TX-82001E1AA3",
+    "TX-8AD62A08D1",
+    "TX-98BB57FA47",
+    "TX-812BAC7494",
+    "TX-9233CE5265",
+    "TX-8E98B0B0E4",
+    "TX-1E01593C63",
+    "TX-615A3B4A1D"
+   ],
+   "transactions": 12,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-78F7EFEF56",
+   "accounts": [
+    "ACC-78F7EFEF56"
+   ],
+   "alert_id": "AL-E50F171F6A",
+   "alert_minute": 27719993,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":24.0,\"total_usd\":319147.32609283004}",
+   "scenario_id": "fan_in",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-ABAAF5B3FA",
+    "TX-9D2BFF5321",
+    "TX-69D8C6BE94",
+    "TX-48E8EE7348",
+    "TX-E942FBEA35",
+    "TX-479AA9766A",
+    "TX-17518801D9",
+    "TX-BA20573757",
+    "TX-C464410919",
+    "TX-621B3F2B55",
+    "TX-FCBD8BB979",
+    "TX-393EEF9921",
+    "TX-0699A2CF36",
+    "TX-E4DE59E90C",
+    "TX-94579D26C1",
+    "TX-1877F3E9F6",
+    "TX-9F9BE2E335",
+    "TX-C462FA50BE",
+    "TX-D5FDF04F87",
+    "TX-D6882DD706",
+    "TX-50B900A8FA",
+    "TX-CCEA13DD07",
+    "TX-3AF623981F",
+    "TX-E7B6790BEE"
+   ],
+   "transactions": 24,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27714240
+  },
+  {
+   "account_key": "ACC-B0AC652982",
+   "accounts": [
+    "ACC-B0AC652982"
+   ],
+   "alert_id": "AL-E52E81C605",
+   "alert_minute": 27720419,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":13.0,\"total_usd\":50961.83154360402}",
+   "scenario_id": "fan_in",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-6F829859DD",
+    "TX-F91C8CAD88",
+    "TX-463A98BE11",
+    "TX-4CC574B432",
+    "TX-8B961C5AAA",
+    "TX-7DAD9F05A0",
+    "TX-E018200EDE",
+    "TX-00E984C7AA",
+    "TX-67BAB56F7B",
+    "TX-FD9191639A",
+    "TX-3ED8E4DBAD",
+    "TX-625101CAEA",
+    "TX-62FA75258D"
+   ],
+   "transactions": 13,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-A7F6E50E94",
+   "accounts": [
+    "ACC-A7F6E50E94"
+   ],
+   "alert_id": "AL-E5B60D6147",
+   "alert_minute": 27720328,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":2252.2603970183636,\"total_usd\":4591.617151123188,\"span_hours\":73.91666666666667}",
+   "scenario_id": "cycle",
+   "score": 2252.2603970183636,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-E62C8125E3",
+    "TX-48937CC69A"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27720329,
+   "window_start": 27715893
+  },
+  {
+   "account_key": null,
+   "accounts": [
+    "ACC-38DAF7AD7A",
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-EC1073F23A",
+   "alert_minute": 27719736,
+   "metrics": "{\"amount_usd\":10765.467541883843,\"cross_bank\":1.0}",
+   "scenario_id": "ach_new_payee",
+   "score": 10765.467541883843,
+   "score_parameter": "min_amount_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": "TX-927E9D8BBD",
+   "transaction_ids": [
+    "TX-927E9D8BBD"
+   ],
+   "transactions": 1,
+   "unit": "transaction",
+   "window_end": 27719737,
+   "window_start": 27719736
+  },
+  {
+   "account_key": "ACC-78F7EFEF56",
+   "accounts": [
+    "ACC-78F7EFEF56"
+   ],
+   "alert_id": "AL-F2C228CB1F",
+   "alert_minute": 27720197,
+   "metrics": "{\"counterparties\":8.0,\"transfers\":30.0,\"total_usd\":407938.9302974633}",
+   "scenario_id": "fan_in",
+   "score": 8.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-ABAAF5B3FA",
+    "TX-9D2BFF5321",
+    "TX-E00833D992",
+    "TX-69D8C6BE94",
+    "TX-48E8EE7348",
+    "TX-E942FBEA35",
+    "TX-479AA9766A",
+    "TX-17518801D9",
+    "TX-BA20573757",
+    "TX-C464410919",
+    "TX-929A1B6093",
+    "TX-5AB5BDB6C4",
+    "TX-621B3F2B55",
+    "TX-15F3A50D4F",
+    "TX-FCBD8BB979",
+    "TX-FFAC093371",
+    "TX-393EEF9921",
+    "TX-0699A2CF36",
+    "TX-E4DE59E90C",
+    "TX-94579D26C1",
+    "TX-1877F3E9F6",
+    "TX-9F9BE2E335",
+    "TX-9B19E7DDEE",
+    "TX-C462FA50BE",
+    "TX-D5FDF04F87",
+    "TX-D6882DD706",
+    "TX-50B900A8FA",
+    "TX-CCEA13DD07",
+    "TX-3AF623981F",
+    "TX-E7B6790BEE"
+   ],
+   "transactions": 30,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-138109A9FB",
+   "accounts": [
+    "ACC-138109A9FB"
+   ],
+   "alert_id": "AL-F51376D7C3",
+   "alert_minute": 27719897,
+   "metrics": "{\"current_usd\":6405001.993466311,\"baseline_daily_usd\":29321.63582576993,\"ratio\":218.43944967890033,\"history_days\":7.0,\"transfers\":15.0}",
+   "scenario_id": "activity_spike",
+   "score": 218.43944967890033,
+   "score_parameter": "min_ratio",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-F2FE008935",
+    "TX-F1A5ED5587",
+    "TX-56DCFB9DD2",
+    "TX-8043DDF474",
+    "TX-6CA1E6C364",
+    "TX-3E6FD40A87",
+    "TX-1749820947",
+    "TX-43C44D8165",
+    "TX-3200719F92",
+    "TX-99EFFC26FD",
+    "TX-D5FDF04F87",
+    "TX-E6F718B82F",
+    "TX-73B7365F69",
+    "TX-F787299FA3",
+    "TX-F46B2A27AA"
+   ],
+   "transactions": 15,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27718560
+  },
+  {
+   "account_key": "ACC-A7F6E50E94",
+   "accounts": [
+    "ACC-A7F6E50E94"
+   ],
+   "alert_id": "AL-F8358CF8BE",
+   "alert_minute": 27720328,
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":2078.1322644491065,\"total_usd\":65411.23736863422,\"span_hours\":101.28333333333333}",
+   "scenario_id": "cycle",
+   "score": 2078.1322644491065,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-E62C8125E3",
+    "TX-9D59382951",
+    "TX-B72D32338F",
+    "TX-D9C40EA9DD",
+    "TX-78DF43D040",
+    "TX-997D327CC4",
+    "TX-7DD2EF1C1D"
+   ],
+   "transactions": 7,
+   "unit": "account",
+   "window_end": 27720329,
+   "window_start": 27714251
+  },
+  {
+   "account_key": "ACC-38DAF7AD7A",
+   "accounts": [
+    "ACC-38DAF7AD7A"
+   ],
+   "alert_id": "AL-F8DBB2610E",
+   "alert_minute": 27721279,
+   "metrics": "{\"counterparties\":13.0,\"transfers\":46.0,\"total_usd\":115794.2535381368}",
+   "scenario_id": "fan_out",
+   "score": 13.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-EDDE458F77",
+    "TX-927E9D8BBD",
+    "TX-57DB4DED56",
+    "TX-751CCB36FB",
+    "TX-3C2A805892",
+    "TX-9D5DC7919B",
+    "TX-1FC48F1966",
+    "TX-509FAF7B99",
+    "TX-DE521E7BFA",
+    "TX-C12A502DEE",
+    "TX-6527EB69C5",
+    "TX-61EFA1FDA7",
+    "TX-3E664CA121",
+    "TX-E942FBEA35",
+    "TX-4AEB6CEBC5",
+    "TX-EC6B755E84",
+    "TX-6F0D48614E",
+    "TX-C0A0CF7C6B",
+    "TX-EF1FAB3D26",
+    "TX-219E45823C",
+    "TX-E6E9DAE0B1",
+    "TX-C887726288",
+    "TX-0ECB3449F2",
+    "TX-7030F87D44",
+    "TX-EC343D969D",
+    "TX-C4DCEC9F24",
+    "TX-50BE59C747",
+    "TX-3FD2ECE4E8",
+    "TX-F27107DDE4",
+    "TX-18FE98E6A6",
+    "TX-86412F819A",
+    "TX-080A732EE8",
+    "TX-5E2999B0BF",
+    "TX-57F840D4B7",
+    "TX-96A9DF7518",
+    "TX-5083178642",
+    "TX-3C81B6C147",
+    "TX-2330B21EF0",
+    "TX-82388FF13B",
+    "TX-1FFCB3E9A8",
+    "TX-56F7FBEADC",
+    "TX-96D73DAE58",
+    "TX-16049391F9",
+    "TX-62FA75258D",
+    "TX-4C24ABEA70",
+    "TX-D9C1EFC682"
+   ],
+   "transactions": 46,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-77B5ECCD29",
+   "accounts": [
+    "ACC-77B5ECCD29"
+   ],
+   "alert_id": "AL-F8EDCA8A9E",
+   "alert_minute": 27719410,
+   "metrics": "{\"transfers\":3.0,\"total_usd\":29677.098924260077,\"counterparties\":1.0}",
+   "scenario_id": "structuring",
+   "score": 3.0,
+   "score_parameter": "min_transfers",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-92D9CCBFC4",
+    "TX-9EA3C31817",
+    "TX-444EE85333"
+   ],
+   "transactions": 3,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-F99225CCE1",
+   "alert_minute": 27719736,
+   "metrics": "{\"hops\":5.0,\"min_hop_usd\":10765.467541883843,\"total_usd\":64457.927786629545,\"span_hours\":55.61666666666667}",
+   "scenario_id": "cycle",
+   "score": 10765.467541883843,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-927E9D8BBD",
+    "TX-F91C8CAD88",
+    "TX-3E6FD40A87",
+    "TX-812BAC7494",
+    "TX-57BC3EC211"
+   ],
+   "transactions": 5,
+   "unit": "account",
+   "window_end": 27719737,
+   "window_start": 27716399
+  },
+  {
+   "account_key": "ACC-B0AC652982",
+   "accounts": [
+    "ACC-B0AC652982"
+   ],
+   "alert_id": "AL-FB893998C8",
+   "alert_minute": 27720419,
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7411.495734864615,\"total_usd\":19474.97124467013,\"span_hours\":40.96666666666667}",
+   "scenario_id": "cycle",
+   "score": 7411.495734864615,
+   "score_parameter": "min_hop_usd",
+   "severity": "high",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-00E984C7AA",
+    "TX-57BC3EC211"
+   ],
+   "transactions": 2,
+   "unit": "account",
+   "window_end": 27720420,
+   "window_start": 27717961
+  },
+  {
+   "account_key": "ACC-96B840C4BC",
+   "accounts": [
+    "ACC-96B840C4BC"
+   ],
+   "alert_id": "AL-FC395335C2",
+   "alert_minute": 27719499,
+   "metrics": "{\"in_usd\":36963.57,\"out_other_currency_usd\":26763.562372505694,\"in_currencies\":1.0,\"in_transfers\":14.0,\"out_transfers\":2.0}",
+   "scenario_id": "currency_conversion",
+   "score": 26763.562372505694,
+   "score_parameter": "min_converted_usd",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-15B2CA16D1",
+    "TX-3DFD769AB5",
+    "TX-7751F03B5D",
+    "TX-12CE9DA518",
+    "TX-F2AA614043",
+    "TX-C576A457BE",
+    "TX-7D386ECFF4",
+    "TX-279E9F9F6C",
+    "TX-BDB5BF29F3",
+    "TX-672B8744A8",
+    "TX-2E30ADA5F8",
+    "TX-57F840D4B7",
+    "TX-4FD49E090E",
+    "TX-E2F7935EC9",
+    "TX-92A2B1F461",
+    "TX-6A05912E43"
+   ],
+   "transactions": 16,
+   "unit": "account",
+   "window_end": 27720000,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "accounts": [
+    "ACC-A90C5584DD"
+   ],
+   "alert_id": "AL-FC9378AFE5",
+   "alert_minute": 27721070,
+   "metrics": "{\"counterparties\":7.0,\"transfers\":14.0,\"total_usd\":1163757.7226577685}",
+   "scenario_id": "fan_out",
+   "score": 7.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-B8E7B2EC19",
+    "TX-6DFBEE985D",
+    "TX-0E4ACAA8CD",
+    "TX-B596C971AE",
+    "TX-0BC9407850",
+    "TX-82001E1AA3",
+    "TX-70EFD81140",
+    "TX-A49E1C389F",
+    "TX-45FEA53F13",
+    "TX-98BB57FA47",
+    "TX-812BAC7494",
+    "TX-8E98B0B0E4",
+    "TX-1E01593C63",
+    "TX-615A3B4A1D"
+   ],
+   "transactions": 14,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  },
+  {
+   "account_key": "ACC-77B5ECCD29",
+   "accounts": [
+    "ACC-77B5ECCD29"
+   ],
+   "alert_id": "AL-FFFB182807",
+   "alert_minute": 27721166,
+   "metrics": "{\"counterparties\":6.0,\"transfers\":56.0,\"total_usd\":5907014.721869701}",
+   "scenario_id": "fan_out",
+   "score": 6.0,
+   "score_parameter": "min_counterparties",
+   "severity": "medium",
+   "source": "rules",
+   "split": "test",
+   "transaction_id": null,
+   "transaction_ids": [
+    "TX-9157209F6E",
+    "TX-2198E475F6",
+    "TX-70D802C1C2",
+    "TX-92D9CCBFC4",
+    "TX-AF9068560A",
+    "TX-E6EDFEFD54",
+    "TX-E2D47C1ACE",
+    "TX-09BF3FAE68",
+    "TX-8EE7DCA29C",
+    "TX-2C3B7A0DB6",
+    "TX-EFCD5B59EF",
+    "TX-EB428EF139",
+    "TX-E367141134",
+    "TX-0DAFACFE92",
+    "TX-38A2FB701A",
+    "TX-798624D7CA",
+    "TX-E5921CD80C",
+    "TX-43BBAFF940",
+    "TX-B70D096CE7",
+    "TX-1787D867CF",
+    "TX-9EA3C31817",
+    "TX-320A41A4E6",
+    "TX-CC28037603",
+    "TX-924605B66B",
+    "TX-45FC0F50BC",
+    "TX-780D908C29",
+    "TX-C315A12DC9",
+    "TX-5E3891D055",
+    "TX-D190160EC6",
+    "TX-DC6F506278",
+    "TX-39E93A0308",
+    "TX-87F6E02117",
+    "TX-E59867130F",
+    "TX-724FB11303",
+    "TX-F8C4123161",
+    "TX-444EE85333",
+    "TX-45302F78E1",
+    "TX-0C3DB7DC3D",
+    "TX-1EFF4176C0",
+    "TX-0C6A73156C",
+    "TX-70D63B636B",
+    "TX-26F6C9208E",
+    "TX-A5E5C20D26",
+    "TX-D2F50BAE67",
+    "TX-58124917D2",
+    "TX-9604699993",
+    "TX-4DDCFEB524",
+    "TX-514579D61C",
+    "TX-CEF53C8CE0",
+    "TX-D95AA1C4B1"
+   ],
+   "transactions": 56,
+   "unit": "account",
+   "window_end": 27721440,
+   "window_start": 27715680
+  }
+ ],
+ "attempts": [
+  {
+   "accounts": [
+    "ACC-FBCBD4A8F5",
+    "ACC-0059E9D332",
+    "ACC-25155C0AE7",
+    "ACC-210E86040A",
+    "ACC-E3261FE55B",
+    "ACC-B4ED703FFA",
+    "ACC-62267C2CE4",
+    "ACC-FB60D5111C",
+    "ACC-333BD92CFD",
+    "ACC-9917231886"
+   ],
+   "attempt_id": 967,
+   "detail": "Max 2-degree Fan-In",
+   "first_minute": 27707948,
+   "last_minute": 27721783,
+   "transactions": 9,
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "accounts": [
+    "ACC-27AC030A40",
+    "ACC-0E8C7ABD69",
+    "ACC-138109A9FB",
+    "ACC-A90C5584DD",
+    "ACC-96B840C4BC",
+    "ACC-4906EAF24B",
+    "ACC-B084A27E64",
+    "ACC-78F7EFEF56",
+    "ACC-EADD116D3A",
+    "ACC-38DAF7AD7A",
+    "ACC-910E9C9B18"
+   ],
+   "attempt_id": 1361,
+   "detail": "Max 10-degree Fan-Out",
+   "first_minute": 27711322,
+   "last_minute": 27719736,
+   "transactions": 10,
+   "typology": "FAN-OUT"
+  },
+  {
+   "accounts": [
+    "ACC-B0AC652982",
+    "ACC-5921AFFED6",
+    "ACC-138109A9FB",
+    "ACC-A90C5584DD",
+    "ACC-96B840C4BC",
+    "ACC-78565BE71F",
+    "ACC-B084A27E64",
+    "ACC-38DAF7AD7A",
+    "ACC-D3C90154ED",
+    "ACC-910E9C9B18"
+   ],
+   "attempt_id": 2130,
+   "detail": null,
+   "first_minute": 27717991,
+   "last_minute": 27721844,
+   "transactions": 5,
+   "typology": "BIPARTITE"
+  }
+ ],
+ "banks": {
+  "BANK-01129F88B6": {
+   "bank_id": "BANK-01129F88B6",
+   "country": "Netherlands",
+   "crypto": false
+  },
+  "BANK-0696F936E7": {
+   "bank_id": "BANK-0696F936E7",
+   "country": "Greece",
+   "crypto": false
+  },
+  "BANK-06A87643FF": {
+   "bank_id": "BANK-06A87643FF",
+   "country": "Portugal",
+   "crypto": false
+  },
+  "BANK-06BAD7C14A": {
+   "bank_id": "BANK-06BAD7C14A",
+   "country": null,
+   "crypto": false
+  },
+  "BANK-0CA6159835": {
+   "bank_id": "BANK-0CA6159835",
+   "country": null,
+   "crypto": false
+  },
+  "BANK-0E757BF617": {
+   "bank_id": "BANK-0E757BF617",
+   "country": "Germany",
+   "crypto": false
+  },
+  "BANK-11C46CDC3A": {
+   "bank_id": "BANK-11C46CDC3A",
+   "country": "Germany",
+   "crypto": false
+  },
+  "BANK-1C8DB22052": {
+   "bank_id": "BANK-1C8DB22052",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-4430F3122A": {
+   "bank_id": "BANK-4430F3122A",
+   "country": "India",
+   "crypto": false
+  },
+  "BANK-450ADA7017": {
+   "bank_id": "BANK-450ADA7017",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-457332F82F": {
+   "bank_id": "BANK-457332F82F",
+   "country": "Portugal",
+   "crypto": false
+  },
+  "BANK-4871231105": {
+   "bank_id": "BANK-4871231105",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-4E35DC0ACD": {
+   "bank_id": "BANK-4E35DC0ACD",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-5A2AF96B50": {
+   "bank_id": "BANK-5A2AF96B50",
+   "country": "Germany",
+   "crypto": false
+  },
+  "BANK-5ACA2CAD57": {
+   "bank_id": "BANK-5ACA2CAD57",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-7F8D6E1C4F": {
+   "bank_id": "BANK-7F8D6E1C4F",
+   "country": "India",
+   "crypto": false
+  },
+  "BANK-7FF5BED4F0": {
+   "bank_id": "BANK-7FF5BED4F0",
+   "country": null,
+   "crypto": false
+  },
+  "BANK-84667CFE68": {
+   "bank_id": "BANK-84667CFE68",
+   "country": null,
+   "crypto": false
+  },
+  "BANK-855FC53B17": {
+   "bank_id": "BANK-855FC53B17",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-92FBF9732E": {
+   "bank_id": "BANK-92FBF9732E",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-9956CF1879": {
+   "bank_id": "BANK-9956CF1879",
+   "country": "Lithuania",
+   "crypto": false
+  },
+  "BANK-D03143C56B": {
+   "bank_id": "BANK-D03143C56B",
+   "country": null,
+   "crypto": false
+  },
+  "BANK-D1A0E292DD": {
+   "bank_id": "BANK-D1A0E292DD",
+   "country": "Germany",
+   "crypto": false
+  },
+  "BANK-EB59F72426": {
+   "bank_id": "BANK-EB59F72426",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-F06C549444": {
+   "bank_id": "BANK-F06C549444",
+   "country": "Spain",
+   "crypto": false
+  },
+  "BANK-F06CDA3D23": {
+   "bank_id": "BANK-F06CDA3D23",
+   "country": "UK",
+   "crypto": false
+  },
+  "BANK-F1F143DC29": {
+   "bank_id": "BANK-F1F143DC29",
+   "country": "Japan",
+   "crypto": false
+  },
+  "BANK-FB5C8E2F68": {
+   "bank_id": "BANK-FB5C8E2F68",
+   "country": "UK",
+   "crypto": false
+  }
+ },
+ "cases": [
+  {
+   "account_key": "ACC-B4ED703FFA",
+   "case_id": "CASE-583CCEA517",
+   "counterparties": 4,
+   "explained": true,
+   "label_laundering": true,
+   "label_laundering_transactions": 1,
+   "label_laundering_usd": 6659.6,
+   "label_typologies": [
+    "GATHER-SCATTER"
+   ],
+   "minutes": 24.0,
+   "model_max": 0.9999972581863403,
+   "priority": 0.9994824528028374,
+   "rank": 29,
+   "reasons": [
+    {
+     "code": "model_max",
+     "contribution": 14.103920076990125,
+     "kind": "priority",
+     "text": "highest LightGBM score (logit) (+14.10)",
+     "transaction_id": null,
+     "value": null
+    },
+    {
+     "code": "rule_currency_conversion",
+     "contribution": 1.0291394989365865,
+     "kind": "priority",
+     "text": "Received in one currency, paid out in another (rule strength) (+1.03)",
+     "transaction_id": null,
+     "value": null
+    },
+    {
+     "code": "rule_ach_new_payee",
+     "contribution": 0.36194257255796547,
+     "kind": "priority",
+     "text": "First ACH payment to a payee at another bank (rule strength) (+0.36)",
+     "transaction_id": null,
+     "value": null
+    },
+    {
+     "code": "ach_new_payee",
+     "contribution": null,
+     "kind": "rule",
+     "text": "First ACH payment to a payee at another bank: min_amount_usd 6,660 (alert threshold: at least 5,000, window 2022-09-14 11:09 to 2022-09-14 11:10)",
+     "transaction_id": null,
+     "value": 6659.6
+    },
+    {
+     "code": "currency_conversion",
+     "contribution": null,
+     "kind": "rule",
+     "text": "Received in one currency, paid out in another: min_converted_usd 5,389 (alert threshold: at least 5,000, window 2022-09-12 00:00 to 2022-09-15 00:00)",
+     "transaction_id": null,
+     "value": 5389.278181441634
+    },
+    {
+     "code": "fan_out",
+     "contribution": null,
+     "kind": "rule",
+     "text": "Fan-out to many counterparties: min_counterparties 6 (alert threshold: at least 6, window 2022-09-11 00:00 to 2022-09-15 00:00)",
+     "transaction_id": null,
+     "value": 6.0
+    },
+    {
+     "code": "rule_ach_new_payee",
+     "contribution": 6.080702304840088,
+     "kind": "model",
+     "text": "transaction is a candidate of the ach_new_payee rule = yes",
+     "transaction_id": "TX-9675EFAC96",
+     "value": 1.0
+    },
+    {
+     "code": "payment_format",
+     "contribution": 2.503284215927124,
+     "kind": "model",
+     "text": "payment format = ACH",
+     "transaction_id": "TX-9675EFAC96",
+     "value": 0.0
+    },
+    {
+     "code": "pair_gap_min",
+     "contribution": 2.0167641639709473,
+     "kind": "model",
+     "text": "minutes since the sender last paid the receiver = none earlier",
+     "transaction_id": "TX-9675EFAC96",
+     "value": null
+    },
+    {
+     "code": "score",
+     "contribution": null,
+     "kind": "model",
+     "text": "Transaction TX-9675EFAC96 ($6,660 sent to ACC-9917231886) scored 1.000: transaction is a candidate of the ach_new_payee rule = yes (+6.08); payment format = ACH (+2.50); minutes since the sender last paid the receiver = none earlier (+2.02)",
+     "transaction_id": "TX-9675EFAC96",
+     "value": 0.9999972581863403
+    },
+    {
+     "code": "s_ccys_3d",
+     "contribution": 1.1224145889282227,
+     "kind": "model",
+     "text": "sender's distinct currencies in the last 3 days = 3",
+     "transaction_id": "TX-E183B79172",
+     "value": 3.0
+    },
+    {
+     "code": "s_ccys_7d",
+     "contribution": 0.8718438744544983,
+     "kind": "model",
+     "text": "sender's distinct currencies in the last 7 days = 4",
+     "transaction_id": "TX-E183B79172",
+     "value": 4.0
+    },
+    {
+     "code": "s_ach_share_24h",
+     "contribution": 0.5681864619255066,
+     "kind": "model",
+     "text": "sender's share of ACH transfers in the last 24 hours = 0.5",
+     "transaction_id": "TX-E183B79172",
+     "value": 0.5
+    },
+    {
+     "code": "score",
+     "contribution": null,
+     "kind": "model",
+     "text": "Transaction TX-E183B79172 ($3,178 sent to ACC-895E197F6C) scored 0.000: sender's distinct currencies in the last 3 days = 3 (+1.12); sender's distinct currencies in the last 7 days = 4 (+0.87); sender's share of ACH transfers in the last 24 hours = 0.5 (+0.57)",
+     "transaction_id": "TX-E183B79172",
+     "value": 0.00028483817004598677
+    },
+    {
+     "code": "s_ccys_3d",
+     "contribution": 1.189786434173584,
+     "kind": "model",
+     "text": "sender's distinct currencies in the last 3 days = 3",
+     "transaction_id": "TX-8FC8134252",
+     "value": 3.0
+    },
+    {
+     "code": "s_ccys_7d",
+     "contribution": 0.8265096545219421,
+     "kind": "model",
+     "text": "sender's distinct currencies in the last 7 days = 4",
+     "transaction_id": "TX-8FC8134252",
+     "value": 4.0
+    },
+    {
+     "code": "s_ach_share_24h",
+     "contribution": 0.41739633679389954,
+     "kind": "model",
+     "text": "sender's share of ACH transfers in the last 24 hours = 0.4",
+     "transaction_id": "TX-8FC8134252",
+     "value": 0.4000000059604645
+    },
+    {
+     "code": "score",
+     "contribution": null,
+     "kind": "model",
+     "text": "Transaction TX-8FC8134252 ($426 sent to ACC-807B0FFF60) scored 0.000: sender's distinct currencies in the last 3 days = 3 (+1.19); sender's distinct currencies in the last 7 days = 4 (+0.83); sender's share of ACH transfers in the last 24 hours = 0.4 (+0.42)",
+     "transaction_id": "TX-8FC8134252",
+     "value": 0.00024823503918014467
+    }
+   ],
+   "review_day": "2022-09-14",
+   "rule_alerts": 3,
+   "score_combined": 0.9994859627289014,
+   "score_model": 0.9999972581863403,
+   "score_rules": 0.246934263229984,
+   "split": "test",
+   "transactions": 6,
+   "trigger_model": true,
+   "trigger_rules": true,
+   "trigger_screening": false,
+   "usd_received": 0.0,
+   "usd_sent": 19366.208859019927,
+   "window_end": 27720000,
+   "window_start": 27718902,
+   "within_capacity": true
+  },
+  {
+   "account_key": "ACC-A90C5584DD",
+   "case_id": "CASE-C5AA7EFA0A",
+   "counterparties": 6,
+   "explained": true,
+   "label_laundering": true,
+   "label_laundering_transactions": 2,
+   "label_laundering_usd": 12344.930212006773,
+   "label_typologies": [
+    "BIPARTITE",
+    "FAN-OUT"
+   ],
+   "minutes": 27.0,
+   "model_max": 0.9999999403953552,
+   "priority": 0.9994902495193887,
+   "rank": 28,
+   "reasons": [
+    {
+     "code": "model_max",
+     "contribution": 14.754150621595961,
+     "kind": "priority",
+     "text": "highest LightGBM score (logit) (+14.75)",
+     "transaction_id": null,
+     "value": null
+    },
+    {
+     "code": "rule_currency_conversion",
+     "contribution": 1.7478023242735599,
+     "kind": "priority",
+     "text": "Received in one currency, paid out in another (rule strength) (+1.75)",
+     "transaction_id": null,
+     "value": null
+    },
+    {
+     "code": "rule_severity",
+     "contribution": 0.6459098473459547,
+     "kind": "priority",
+     "text": "highest rule severity (+0.65)",
+     "transaction_id": null,
+     "value": null
+    },
+    {
+     "code": "ach_cross_bank_large",
+     "contribution": null,
+     "kind": "rule",
+     "text": "Large cross-bank ACH transfer: min_amount_usd 43,869 (alert threshold: at least 20,000, window 2022-09-14 12:31 to 2022-09-14 12:32)",
+     "transaction_id": null,
+     "value": 43868.73681859967
+    },
+    {
+     "code": "ach_new_payee",
+     "contribution": null,
+     "kind": "rule",
+     "text": "First ACH payment to a payee at another bank: min_amount_usd 10,765 (alert threshold: at least 5,000, window 2022-09-14 19:36 to 2022-09-14 19:37)",
+     "transaction_id": null,
+     "value": 10765.467541883843
+    },
+    {
+     "code": "currency_conversion",
+     "contribution": null,
+     "kind": "rule",
+     "text": "Received in one currency, paid out in another: min_converted_usd 34,728 (alert threshold: at least 5,000, window 2022-09-12 00:00 to 2022-09-15 00:00)",
+     "transaction_id": null,
+     "value": 34727.848081607226
+    },
+    {
+     "code": "cycle",
+     "contribution": null,
+     "kind": "rule",
+     "text": "Funds return to the origin: min_hop_usd 10,765 (alert threshold: at least 1,000, window 2022-09-12 11:59 to 2022-09-14 19:37)",
+     "transaction_id": null,
+     "value": 10765.467541883843
+    },
+    {
+     "code": "fan_in",
+     "contribution": null,
+     "kind": "rule",
+     "text": "Fan-in from many counterparties: min_counterparties 6 (alert threshold: at least 6, window 2022-09-11 00:00 to 2022-09-15 00:00)",
+     "transaction_id": null,
+     "value": 6.0
+    },
+    {
+     "code": "fan_out",
+     "contribution": null,
+     "kind": "rule",
+     "text": "Fan-out to many counterparties: min_counterparties 7 (alert threshold: at least 6, window 2022-09-11 00:00 to 2022-09-15 00:00)",
+     "transaction_id": null,
+     "value": 7.0
+    },
+    {
+     "code": "rule_ach_new_payee",
+     "contribution": 4.657649993896484,
+     "kind": "model",
+     "text": "transaction is a candidate of the ach_new_payee rule = yes",
+     "transaction_id": "TX-927E9D8BBD",
+     "value": 1.0
+    },
+    {
+     "code": "pair_gap_min",
+     "contribution": 2.508986711502075,
+     "kind": "model",
+     "text": "minutes since the sender last paid the receiver = none earlier",
+     "transaction_id": "TX-927E9D8BBD",
+     "value": null
+    },
+    {
+     "code": "payment_format",
+     "contribution": 2.3662211894989014,
+     "kind": "model",
+     "text": "payment format = ACH",
+     "transaction_id": "TX-927E9D8BBD",
+     "value": 0.0
+    },
+    {
+     "code": "score",
+     "contribution": null,
+     "kind": "model",
+     "text": "Transaction TX-927E9D8BBD ($10,765 received from ACC-38DAF7AD7A) scored 1.000: transaction is a candidate of the ach_new_payee rule = yes (+4.66); minutes since the sender last paid the receiver = none earlier (+2.51); payment format = ACH (+2.37)",
+     "transaction_id": "TX-927E9D8BBD",
+     "value": 0.9999999403953552
+    },
+    {
+     "code": "pair_reverse_n",
+     "contribution": 2.926131248474121,
+     "kind": "model",
+     "text": "earlier transfers from receiver to sender = 2",
+     "transaction_id": "TX-B596C971AE",
+     "value": 2.0
+    },
+    {
+     "code": "payment_format",
+     "contribution": 2.477947950363159,
+     "kind": "model",
+     "text": "payment format = ACH",
+     "transaction_id": "TX-B596C971AE",
+     "value": 0.0
+    },
+    {
+     "code": "pair_gap_min",
+     "contribution": 2.293898582458496,
+     "kind": "model",
+     "text": "minutes since the sender last paid the receiver = none earlier",
+     "transaction_id": "TX-B596C971AE",
+     "value": null
+    },
+    {
+     "code": "score",
+     "contribution": null,
+     "kind": "model",
+     "text": "Transaction TX-B596C971AE ($1,579 sent to ACC-5921AFFED6) scored 1.000: earlier transfers from receiver to sender = 2 (+2.93); payment format = ACH (+2.48); minutes since the sender last paid the receiver = none earlier (+2.29)",
+     "transaction_id": "TX-B596C971AE",
+     "value": 0.9999930262565613
+    },
+    {
+     "code": "s_rule_cycle_score",
+     "contribution": 5.310454845428467,
+     "kind": "model",
+     "text": "score of the latest cycle candidate on the sender = 7,018",
+     "transaction_id": "TX-FC7F184261",
+     "value": 7018.134765625
+    },
+    {
+     "code": "payment_format",
+     "contribution": 2.422556161880493,
+     "kind": "model",
+     "text": "payment format = ACH",
+     "transaction_id": "TX-FC7F184261",
+     "value": 0.0
+    },
+    {
+     "code": "r_rule_cycle_score",
+     "contribution": 1.3390142917633057,
+     "kind": "model",
+     "text": "score of the latest cycle candidate on the receiver = 7,018",
+     "transaction_id": "TX-FC7F184261",
+     "value": 7018.134765625
+    },
+    {
+     "code": "score",
+     "contribution": null,
+     "kind": "model",
+     "text": "Transaction TX-FC7F184261 ($1,579 sent to ACC-A90C5584DD) scored 0.147: score of the latest cycle candidate on the sender = 7,018 (+5.31); payment format = ACH (+2.42); score of the latest cycle candidate on the receiver = 7,018 (+1.34)",
+     "transaction_id": "TX-FC7F184261",
+     "value": 0.14691516757011414
+    }
+   ],
+   "review_day": "2022-09-14",
+   "rule_alerts": 8,
+   "score_combined": 0.9994947378867008,
+   "score_model": 0.9999999403953552,
+   "score_rules": 0.36575232839364114,
+   "split": "test",
+   "transactions": 8,
+   "trigger_model": true,
+   "trigger_rules": true,
+   "trigger_screening": false,
+   "usd_received": 30044.97304977743,
+   "usd_sent": 281246.1723096005,
+   "window_end": 27720000,
+   "window_start": 27718902,
+   "within_capacity": true
+  },
+  {
+   "account_key": "ACC-A7F6E50E94",
+   "case_id": "CASE-0FD1E7073D",
+   "counterparties": 2,
+   "explained": false,
+   "label_laundering": false,
+   "label_laundering_transactions": 0,
+   "label_laundering_usd": 0.0,
+   "label_typologies": [],
+   "minutes": 19.5,
+   "model_max": 0.9998976588249207,
+   "priority": 0.9854133234628882,
+   "rank": 543,
+   "reasons": [],
+   "review_day": "2022-09-15",
+   "rule_alerts": 3,
+   "score_combined": 0.9854638237442456,
+   "score_model": 0.9998976588249207,
+   "score_rules": 0.26629153078046525,
+   "split": "test",
+   "transactions": 3,
+   "trigger_model": true,
+   "trigger_rules": true,
+   "trigger_screening": false,
+   "usd_received": 5953.487468792264,
+   "usd_sent": 0.0,
+   "window_end": 27721440,
+   "window_start": 27720000,
+   "within_capacity": false
+  }
+ ],
+ "dataset": "HI-Medium",
+ "entities": {
+  "ENT-0BA2F15298": {
+   "entity_id": "ENT-0BA2F15298",
+   "type": "Corporation"
+  },
+  "ENT-12BEF78070": {
+   "entity_id": "ENT-12BEF78070",
+   "type": "Corporation"
+  },
+  "ENT-17DD4BFC48": {
+   "entity_id": "ENT-17DD4BFC48",
+   "type": "Corporation"
+  },
+  "ENT-1BEBBBB528": {
+   "entity_id": "ENT-1BEBBBB528",
+   "type": "Partnership"
+  },
+  "ENT-31439396FD": {
+   "entity_id": "ENT-31439396FD",
+   "type": "Corporation"
+  },
+  "ENT-3E1093898A": {
+   "entity_id": "ENT-3E1093898A",
+   "type": "Partnership"
+  },
+  "ENT-3F91A2A659": {
+   "entity_id": "ENT-3F91A2A659",
+   "type": "Partnership"
+  },
+  "ENT-40E0C17DF7": {
+   "entity_id": "ENT-40E0C17DF7",
+   "type": "Corporation"
+  },
+  "ENT-5187D3305C": {
+   "entity_id": "ENT-5187D3305C",
+   "type": "Sole Proprietorship"
+  },
+  "ENT-5547314199": {
+   "entity_id": "ENT-5547314199",
+   "type": "Corporation"
+  },
+  "ENT-59540E7762": {
+   "entity_id": "ENT-59540E7762",
+   "type": "Partnership"
+  },
+  "ENT-60F13EDBA0": {
+   "entity_id": "ENT-60F13EDBA0",
+   "type": "Corporation"
+  },
+  "ENT-61FC43023E": {
+   "entity_id": "ENT-61FC43023E",
+   "type": "Partnership"
+  },
+  "ENT-6379AD98DF": {
+   "entity_id": "ENT-6379AD98DF",
+   "type": "Partnership"
+  },
+  "ENT-6CF3D6F895": {
+   "entity_id": "ENT-6CF3D6F895",
+   "type": "Sole Proprietorship"
+  },
+  "ENT-78B62EE01D": {
+   "entity_id": "ENT-78B62EE01D",
+   "type": "Sole Proprietorship"
+  },
+  "ENT-84BCD379F9": {
+   "entity_id": "ENT-84BCD379F9",
+   "type": "Partnership"
+  },
+  "ENT-8676DCF5FD": {
+   "entity_id": "ENT-8676DCF5FD",
+   "type": "Corporation"
+  },
+  "ENT-8AB38A5CCE": {
+   "entity_id": "ENT-8AB38A5CCE",
+   "type": "Partnership"
+  },
+  "ENT-9F6D460A9B": {
+   "entity_id": "ENT-9F6D460A9B",
+   "type": "Partnership"
+  },
+  "ENT-BA66662A82": {
+   "entity_id": "ENT-BA66662A82",
+   "type": "Sole Proprietorship"
+  },
+  "ENT-C58AE214F1": {
+   "entity_id": "ENT-C58AE214F1",
+   "type": "Corporation"
+  },
+  "ENT-C6B112B5B3": {
+   "entity_id": "ENT-C6B112B5B3",
+   "type": "Partnership"
+  },
+  "ENT-CA88CE7C73": {
+   "entity_id": "ENT-CA88CE7C73",
+   "type": "Corporation"
+  },
+  "ENT-D789476820": {
+   "entity_id": "ENT-D789476820",
+   "type": "Corporation"
+  },
+  "ENT-DED8AEE61B": {
+   "entity_id": "ENT-DED8AEE61B",
+   "type": "Partnership"
+  },
+  "ENT-E0808AAB7B": {
+   "entity_id": "ENT-E0808AAB7B",
+   "type": "Sole Proprietorship"
+  },
+  "ENT-EA21885624": {
+   "entity_id": "ENT-EA21885624",
+   "type": "Corporation"
+  },
+  "ENT-F3D815609A": {
+   "entity_id": "ENT-F3D815609A",
+   "type": "Partnership"
+  },
+  "ENT-FC82FA1B2F": {
+   "entity_id": "ENT-FC82FA1B2F",
+   "type": "Corporation"
+  },
+  "ENT-FE56553196": {
+   "entity_id": "ENT-FE56553196",
+   "type": "Partnership"
+  },
+  "ENT-FF065D2C9E": {
+   "entity_id": "ENT-FF065D2C9E",
+   "type": "Partnership"
+  },
+  "ENT-FFCD9DDD50": {
+   "entity_id": "ENT-FFCD9DDD50",
+   "type": "Sole Proprietorship"
+  }
+ },
+ "includes": {
+  "CASE-0FD1E7073D": [
+   "AL-F8358CF8BE"
+  ],
+  "CASE-583CCEA517": [
+   "AL-104E0D66E5",
+   "AL-5511ED2729",
+   "AL-BE8826493E"
+  ],
+  "CASE-C5AA7EFA0A": [
+   "AL-1927AD7BEC",
+   "AL-982A948F78",
+   "AL-9B423B2794",
+   "AL-E253344D41",
+   "AL-EC1073F23A",
+   "AL-F99225CCE1"
+  ]
+ },
+ "queue_days": {
+  "tail": [
+   {
+    "cases": 1864,
+    "minutes": 1938.0,
+    "review_day": "2022-09-17",
+    "within_capacity": 100
+   },
+   {
+    "cases": 1460,
+    "minutes": 1897.5,
+    "review_day": "2022-09-18",
+    "within_capacity": 100
+   },
+   {
+    "cases": 1084,
+    "minutes": 1840.5,
+    "review_day": "2022-09-19",
+    "within_capacity": 100
+   },
+   {
+    "cases": 763,
+    "minutes": 1825.5,
+    "review_day": "2022-09-20",
+    "within_capacity": 100
+   },
+   {
+    "cases": 516,
+    "minutes": 1858.5,
+    "review_day": "2022-09-21",
+    "within_capacity": 100
+   },
+   {
+    "cases": 283,
+    "minutes": 1810.5,
+    "review_day": "2022-09-22",
+    "within_capacity": 100
+   },
+   {
+    "cases": 125,
+    "minutes": 1786.5,
+    "review_day": "2022-09-23",
+    "within_capacity": 100
+   },
+   {
+    "cases": 95,
+    "minutes": 1671.0,
+    "review_day": "2022-09-24",
+    "within_capacity": 95
+   },
+   {
+    "cases": 84,
+    "minutes": 1500.0,
+    "review_day": "2022-09-25",
+    "within_capacity": 84
+   },
+   {
+    "cases": 55,
+    "minutes": 969.0,
+    "review_day": "2022-09-26",
+    "within_capacity": 55
+   },
+   {
+    "cases": 22,
+    "minutes": 388.5,
+    "review_day": "2022-09-27",
+    "within_capacity": 22
+   },
+   {
+    "cases": 4,
+    "minutes": 76.5,
+    "review_day": "2022-09-28",
+    "within_capacity": 4
+   }
+  ],
+  "test": [
+   {
+    "cases": 104516,
+    "minutes": 1809.0,
+    "review_day": "2022-09-14",
+    "within_capacity": 77
+   },
+   {
+    "cases": 124159,
+    "minutes": 2742.0,
+    "review_day": "2022-09-15",
+    "within_capacity": 100
+   },
+   {
+    "cases": 238723,
+    "minutes": 2887.5,
+    "review_day": "2022-09-16",
+    "within_capacity": 100
+   }
+  ],
+  "validation": [
+   {
+    "cases": 36921,
+    "minutes": 262.5,
+    "review_day": "2022-09-09",
+    "within_capacity": 14
+   },
+   {
+    "cases": 88001,
+    "minutes": 2232.0,
+    "review_day": "2022-09-10",
+    "within_capacity": 100
+   },
+   {
+    "cases": 84745,
+    "minutes": 2293.5,
+    "review_day": "2022-09-11",
+    "within_capacity": 100
+   },
+   {
+    "cases": 126146,
+    "minutes": 2587.5,
+    "review_day": "2022-09-12",
+    "within_capacity": 100
+   },
+   {
+    "cases": 118258,
+    "minutes": 2749.5,
+    "review_day": "2022-09-13",
+    "within_capacity": 100
+   },
+   {
+    "cases": 47532,
+    "minutes": 453.0,
+    "review_day": "2022-09-14",
+    "within_capacity": 24
+   }
+  ]
+ },
+ "sources": {
+  "prioritisation_run": "queue-20261126"
+ },
+ "summary": {
+  "dataset": "HI-Medium",
+  "findings": [
+   {
+    "component": "LightGBM champion; case queue",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-01",
+    "recommendation": "Report untyped laundering as a separate coverage line in every model report, and give it its own detector (hub-account behaviour, cash and cheque corridors) instead of expecting the transaction model to find it.",
+    "severity": "high",
+    "status": "open",
+    "title": "Laundering outside the listed attempts is almost never flagged"
+   },
+   {
+    "component": "LightGBM champion",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-02",
+    "recommendation": "Quote test, not validation, as the expected performance; validation is where the thresholds were chosen and is optimistic. Re-measure the loss on each new period.",
+    "severity": "medium",
+    "status": "open",
+    "title": "Out-of-time loss from validation to test: significant for HI-Medium recall at 100 per 10k"
+   },
+   {
+    "component": "features (history windows, graph snapshots)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-04",
+    "recommendation": "Start the training rows after the longest window (7 days) is full, or express the windowed and graph features relative to what the window could hold; monitor the PSI of the score in the alert bins, which is what decides alerts.",
+    "severity": "medium",
+    "status": "open",
+    "title": "Features drift from train to test; train starts before their windows are full"
+   },
+   {
+    "component": "LightGBM champion; GNN stacking; ablations",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-06",
+    "recommendation": "Report the champion as a mean and spread over seeds, and decide champion against challenger on differences larger than that spread.",
+    "severity": "medium",
+    "status": "open",
+    "title": "Run-to-run spread of the champion is as large as some reported differences"
+   },
+   {
+    "component": "GNN challenger (stacking)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-08",
+    "recommendation": "Fit the combination where both inputs are out of sample, as the validation-fitted blend does, or use forward-chaining folds that start after a burn-in; compare it with the champion over seeds.",
+    "severity": "medium",
+    "status": "open",
+    "title": "The stacked model learns from a GNN score far weaker than the one it meets"
+   },
+   {
+    "component": "rules engine (activity_spike)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-09",
+    "recommendation": "Compare a day with the same weekday of earlier weeks (or a 28-day baseline), or leave out payments that repeat a counterparty and amount; then re-tune its threshold.",
+    "severity": "medium",
+    "status": "open",
+    "title": "activity_spike fires on weekly and fortnightly payers: its 7-day baseline is one cycle"
+   },
+   {
+    "component": "rules engine (configured thresholds)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-13",
+    "recommendation": "Treat the scenarios file's values as the below-the-line floor and put the tuned values in the file as the operating thresholds, so that the case queue's rule trigger works within the budget.",
+    "severity": "medium",
+    "status": "open",
+    "title": "The thresholds of the scenarios file are far looser than the alert budget"
+   },
+   {
+    "component": "LightGBM champion; case queue (dollar coverage)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-14",
+    "recommendation": "Report dollar recall next to transaction recall, and add a value-weighted ranking or case label to the queue so that the largest transfers are reviewed first.",
+    "severity": "medium",
+    "status": "open",
+    "title": "Laundered dollars sit in a few transfers that the transaction ranking does not favour"
+   },
+   {
+    "component": "case queue (prioritisation)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-15",
+    "recommendation": "Track recall per typology for the queue, not only overall; consider a per-typology floor (a share of capacity for cycle and bipartite signals).",
+    "severity": "medium",
+    "status": "open",
+    "title": "Some typologies are rarely reached at the queue's capacity"
+   },
+   {
+    "component": "features (history windows)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-19",
+    "recommendation": "Compute each account's window sums from its own transfers (or in exact arithmetic) instead of differences of cumulative sums over a bucket of accounts, so that no row can move another account's earlier value (the streaming state already does), and keep rule scores off the exact grid values (round the ratio before comparing it).",
+    "severity": "medium",
+    "status": "open",
+    "title": "Through floating-point rounding, later rows move earlier transactions' dollar sums and rule candidates that sit on a threshold"
+   },
+   {
+    "component": "evaluation design",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-03",
+    "recommendation": "Keep reporting the tail apart and never as evidence of performance: it measures how the simulation's attempts wind down, at a prevalence no bank sees.",
+    "severity": "low",
+    "status": "open",
+    "title": "The tail after the documented period is not an out-of-time test of monitoring"
+   },
+   {
+    "component": "LightGBM champion (calendar features)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-05",
+    "recommendation": "Drop `weekday` or replace it with features of the account's own weekly rhythm: a test period of a few days cannot show that a weekly pattern learnt in train holds; keep `hour` under watch.",
+    "severity": "low",
+    "status": "open",
+    "title": "Calendar features: weekday and hour"
+   },
+   {
+    "component": "LightGBM shuffled-label control",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-07",
+    "recommendation": "Judge the control by its PR-AUC against the prevalence, over several permutations; its ROC-AUC moves far from 0.5 between permutations and is not a test of leakage on its own.",
+    "severity": "low",
+    "status": "open",
+    "title": "Shuffled-label controls: mean ROC-AUC HI-Small 0.407 (0.451 within leaf density), HI-Medium 0.374 (0.498 within leaf density)"
+   },
+   {
+    "component": "case queue (prioritisation)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-10",
+    "recommendation": "Fix grids before reading test; where a value lands on a grid edge, widen on validation only and say so, as the queue's write-up does.",
+    "severity": "low",
+    "status": "open",
+    "title": "The widened penalty grid changes the chosen penalty of 2 strategies and the queue's test recall by at most 0.3 points"
+   },
+   {
+    "component": "LightGBM champion (hyperparameters)",
+    "datasets": [
+     "HI-Medium"
+    ],
+    "id": "VAL-11",
+    "recommendation": "Run the dataset's own search when it is the reported model; until then state that its hyperparameters come from another dataset.",
+    "severity": "low",
+    "status": "open",
+    "title": "Borrowed hyperparameters: no draw does clearly better"
+   },
+   {
+    "component": "LightGBM champion (operating thresholds)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-12",
+    "recommendation": "Keep a periodic below-the-line sample (100 alerts per band is enough to see rates of a few percent) and move a threshold only on validation evidence.",
+    "severity": "low",
+    "status": "open",
+    "title": "Below the best-F1 threshold a band of the same size is 14.6% laundering on HI-Small's test, 12.4% laundering on HI-Medium's test"
+   },
+   {
+    "component": "LightGBM champion (identity)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-17",
+    "recommendation": "Report recall for laundering by accounts new since train apart; that is the harder and more realistic number.",
+    "severity": "low",
+    "status": "open",
+    "title": "Laundering by accounts that laundered in train: PR-AUC 0.548 against 0.551 (HI-Small), 0.520 against 0.650 (HI-Medium)"
+   },
+   {
+    "component": "features (dollar rates, high-degree segment)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-18",
+    "recommendation": "Price each day with the previous day's rates and build the segment from the rows before each training day; neither changes a decision today, but both would on data whose rates or hubs move.",
+    "severity": "low",
+    "status": "open",
+    "title": "The two non-causal inputs, quantified"
+   },
+   {
+    "component": "LightGBM champion (stored scores)",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-20",
+    "recommendation": "Store scores as float64 (or the raw margin) so that every reported metric can be recomputed exactly from the artefacts.",
+    "severity": "low",
+    "status": "open",
+    "title": "Metrics recomputed from the stored scores differ slightly where scores tie"
+   },
+   {
+    "component": "evaluation design",
+    "datasets": [
+     "HI-Small",
+     "HI-Medium"
+    ],
+    "id": "VAL-21",
+    "recommendation": "Keep the temporal split; quote random-split results only as an upper bound.",
+    "severity": "low",
+    "status": "open",
+    "title": "A random split would not overstate the model"
+   }
+  ],
+  "graph": {
+   "counts": {
+    "Account": 2087786,
+    "Alert": 855897,
+    "Attempt": 2756,
+    "Bank": 122333,
+    "CONCERNS": 975356,
+    "Case": 975356,
+    "Entity": 668138,
+    "HELD_AT": 2087786,
+    "HOLDS": 2087786,
+    "INCLUDES": 989296,
+    "INVOLVES": 26424,
+    "RAISED_ON": 1248144,
+    "TRANSFER": 31898238
+   },
+   "database": "hi-medium"
+  },
+  "model": {
+   "run": "lgbm-20261125",
+   "test": {
+    "laundering": 6559,
+    "points": {
+     "best_f1": {
+      "attempt_recall": 0.9345,
+      "f1": 0.6577,
+      "flagged_per_10k": 6.2351,
+      "precision": 0.8713,
+      "recall": 0.5283,
+      "threshold": 0.8464
+     },
+     "budget_10": {
+      "attempt_recall": 0.9449,
+      "f1": 0.6561,
+      "flagged_per_10k": 6.6772,
+      "precision": 0.8333,
+      "recall": 0.5411,
+      "threshold": 0.786
+     },
+     "budget_100": {
+      "attempt_recall": 0.9983,
+      "f1": 0.2024,
+      "flagged_per_10k": 64.2107,
+      "precision": 0.1174,
+      "recall": 0.733,
+      "threshold": 0.0301
+     }
+    },
+    "pr_auc": 0.6114,
+    "roc_auc": 0.9853,
+    "transactions": 6378375
+   },
+   "validation": {
+    "laundering": 9056,
+    "points": {
+     "best_f1": {
+      "attempt_recall": 0.9402,
+      "f1": 0.6765,
+      "flagged_per_10k": 9.2824,
+      "precision": 0.8556,
+      "recall": 0.5594,
+      "threshold": 0.8464
+     },
+     "budget_10": {
+      "attempt_recall": 0.9529,
+      "f1": 0.6725,
+      "flagged_per_10k": 10.0005,
+      "precision": 0.8136,
+      "recall": 0.5731,
+      "threshold": 0.786
+     },
+     "budget_100": {
+      "attempt_recall": 0.9986,
+      "f1": 0.1921,
+      "flagged_per_10k": 99.9999,
+      "precision": 0.1097,
+      "recall": 0.7725,
+      "threshold": 0.0301
+     }
+    },
+    "pr_auc": 0.6369,
+    "roc_auc": 0.9861,
+    "transactions": 6378707
+   }
+  },
+  "model_cards": {
+   "gnn_challenger": "# Model card: graph neural network (challenger)\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from the GNN run's `metrics.json` and `stack.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\nAn edge classifier in PyTorch Geometric in the Multi-GNN style (Egressy et al. 2024): PNA layers with reverse message passing, ego ids, ports and edge updates, on a temporal neighbourhood sampled from earlier transactions only (`docs/gnn.md`). A stacked variant feeds its out-of-fold score to LightGBM with the champion's settings.\n\n| dataset | run | MLflow run | stacked MLflow run | architecture | parameters | best epoch | neighbourhood |\n| --- | --- | --- | --- | --- | --- | ---: | --- |\n| HI-Small | `pna-20261125` | `a8d22c4b79124e04936d84825991c6d0` | `c4e88e689394403ba2469bf9a43a868a` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |\n| HI-Medium | `pna-20261125` | `cf448b5f9eb24b38a5222e65d2587f39` | `b070190d702242d9a8a771194a00deb5` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |\n\n## Intended use\n\nA challenger: it is measured against the champion on the same splits and is **not** used to open cases; the champion-challenger decision and its rule are in `docs/gnn.md`. The numbers it rests on:\n\n- HI-Small: validation PR-AUC GNN 0.590, stacked 0.632, champion 0.594; test PR-AUC GNN 0.420, stacked 0.575, champion 0.555.\n- HI-Medium: validation PR-AUC GNN 0.626, stacked 0.622, champion 0.637; test PR-AUC GNN 0.535, stacked 0.584, champion 0.611.\n\n## Data\n\nThe same splits, rows and labels as the champion (see its card); the neighbourhood of a transaction is made of transactions strictly before its minute, within the window.\n\n## Metrics\n\nGNN alone:\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.590 [0.554, 0.627] | 0.620 [0.583, 0.653] | 56.3% [52.8%, 59.8%] | 89.3% [83.7%, 93.1%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.420 [0.365, 0.474] | 0.468 [0.426, 0.512] | 48.6% [44.4%, 52.7%] | 78.1% [71.6%, 83.5%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.947 [0.930, 0.966] | 0.831 [0.808, 0.856] | 88.4% [86.2%, 90.4%] | 83.5% [75.4%, 89.3%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.626 [0.601, 0.653] | 0.665 [0.646, 0.684] | 56.2% [54.0%, 58.7%] | 94.0% [92.6%, 95.1%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.535 [0.498, 0.571] | 0.565 [0.531, 0.597] | 53.0% [50.1%, 55.5%] | 92.0% [90.3%, 93.4%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.960 [0.953, 0.967] | 0.924 [0.917, 0.930] | 93.0% [92.0%, 94.0%] | 97.8% [96.5%, 98.7%] |\n\nLightGBM with the GNN score (stacked):\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.632 [0.598, 0.664] | 0.669 [0.639, 0.696] | 60.3% [56.8%, 63.6%] | 96.4% [92.4%, 98.4%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.575 [0.527, 0.619] | 0.620 [0.574, 0.661] | 54.0% [49.3%, 58.3%] | 92.9% [88.2%, 95.8%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.969 [0.950, 0.984] | 0.933 [0.921, 0.946] | 95.1% [93.3%, 96.7%] | 99.1% [95.0%, 99.8%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.622 [0.599, 0.647] | 0.646 [0.626, 0.665] | 55.0% [52.6%, 57.4%] | 93.3% [91.9%, 94.5%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.584 [0.552, 0.611] | 0.625 [0.600, 0.645] | 51.7% [48.8%, 54.2%] | 89.9% [88.1%, 91.5%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.965 [0.959, 0.970] | 0.901 [0.894, 0.908] | 89.3% [88.1%, 90.4%] | 94.4% [92.5%, 95.9%] |\n\nCoverage by typology at the best-F1 threshold:\n\n- HI-Small (attempts detected / present on test): BIPARTITE 13/17, CYCLE 19/25, FAN-IN 13/19, FAN-OUT 16/20, GATHER-SCATTER 34/39, RANDOM 10/17, SCATTER-GATHER 18/23, STACK 20/23; untyped laundering transactions 3/459.\n- HI-Medium (attempts detected / present on test): BIPARTITE 86/100, CYCLE 150/164, FAN-IN 133/145, FAN-OUT 111/126, GATHER-SCATTER 194/203, RANDOM 119/128, SCATTER-GATHER 139/150, STACK 136/145; untyped laundering transactions 10/2498.\n\n## Limits\n\nOpen findings of the validation register on this component:\n\n- **VAL-06** (medium): Run-to-run spread of the champion is as large as some reported differences.\n- **VAL-08** (medium): The stacked model learns from a GNN score far weaker than the one it meets.\n- One seed and one configuration per dataset; no hyperparameter search.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n",
+   "lightgbm_champion": "# Model card: LightGBM transaction model (champion)\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from the run's `metrics.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\nA gradient-boosted tree classifier (LightGBM, binary objective) scoring each transaction from features of the transaction, of its two accounts' past, of the pair, of short temporal patterns, of a daily graph snapshot and of the rules engine, each computed from rows strictly before the transaction's minute (`docs/model.md`). Licit train rows are sampled; the score ranks, it is not a probability.\n\n| dataset | run | MLflow run | features | rounds | hyperparameters | key values |\n| --- | --- | --- | ---: | ---: | --- | --- |\n| HI-Small | `lgbm-20261125` | `6698f43beafc46fb80624c8bea5bb100` | 172 | 2000 | own search, 20 trials | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |\n| HI-Medium | `lgbm-20261125` | `9a4fecaec1394575994d2586d87a4717` | 172 | 1996 | HI-Small | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |\n\n## Intended use\n\n- Rank the transactions of a monitoring day so that analysts review the riskiest first, and open cases at a volume fixed on a validation period (`docs/prioritisation.md` uses 100 per 10,000).\n- Out of scope: automatic decisions about customers; reading the score as a probability; use on another population (bank, product, period) without re-fixing thresholds and validating again; finding laundering outside the simulated typologies (see Limits).\n\n## Data\n\nTemporal split 60/20/20 by transaction count over the documented period (Altman et al. 2023); the rows after it (the tail) are a separate set, never trained or tuned on.\n\n| dataset | train | train rows kept | validation | test |\n| --- | --- | --- | --- | --- |\n| HI-Small | 2022-09-01T00:00 to 2022-09-06T13:34 | 762,133 (2,296 laundering) | 2022-09-06T13:34 to 2022-09-08T16:10 | 2022-09-08T16:10 to 2022-09-11T00:00 |\n| HI-Medium | 2022-09-01T00:00 to 2022-09-09T20:41 | 4,793,090 (15,531 laundering) | 2022-09-09T20:41 to 2022-09-14T05:42 | 2022-09-14T05:42 to 2022-09-17T00:00 |\n\n## Metrics\n\nThresholds fixed on validation; test and the tail read once. Intervals: block bootstrap over hours for PR-AUC, F1 and recall; Wilson for attempts (`docs/validation.md`).\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.594 [0.556, 0.628] | 0.625 [0.591, 0.655] | 57.5% [53.8%, 60.9%] | 89.9% [84.4%, 93.6%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.555 [0.508, 0.599] | 0.602 [0.563, 0.638] | 52.5% [47.9%, 56.8%] | 90.2% [85.0%, 93.7%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.975 [0.958, 0.988] | 0.923 [0.907, 0.937] | 93.1% [91.0%, 94.9%] | 95.4% [89.7%, 98.0%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.637 [0.613, 0.663] | 0.677 [0.658, 0.697] | 57.3% [55.0%, 59.8%] | 94.0% [92.7%, 95.1%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.611 [0.580, 0.638] | 0.658 [0.630, 0.680] | 54.1% [51.1%, 56.6%] | 93.5% [91.9%, 94.7%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.974 [0.969, 0.979] | 0.911 [0.904, 0.918] | 88.8% [87.8%, 89.8%] | 95.5% [93.8%, 96.8%] |\n\nSpread over seeds (LightGBM's seed and the licit-row sample both changed, the champion included):\n\n| dataset | runs | test PR-AUC mean ± sd | range | test F1 mean ± sd |\n| --- | ---: | ---: | ---: | ---: |\n| HI-Small | 5 | 0.548 ± 0.017 | 0.521 to 0.564 | 0.594 ± 0.018 |\n| HI-Medium | 5 | 0.602 ± 0.008 | 0.591 to 0.611 | 0.646 ± 0.008 |\n\nCoverage by typology at the best-F1 threshold:\n\n- HI-Small (attempts detected / present on test): BIPARTITE 17/17, CYCLE 20/25, FAN-IN 16/19, FAN-OUT 20/20, GATHER-SCATTER 35/39, RANDOM 14/17, SCATTER-GATHER 22/23, STACK 21/23; untyped laundering transactions 4/459.\n- HI-Medium (attempts detected / present on test): BIPARTITE 93/100, CYCLE 151/164, FAN-IN 139/145, FAN-OUT 111/126, GATHER-SCATTER 194/203, RANDOM 117/128, SCATTER-GATHER 142/150, STACK 138/145; untyped laundering transactions 15/2498.\n\nRobustness:\n\n- Scored unchanged on **LI-Small** (prevalence 0.057% on test): test PR-AUC 0.205; F1 0.275 at a threshold fixed again on LI-Small's validation split; at HI-Small's own 10-per-10k threshold it flags 4.8 per 10,000.\n\n## Limits\n\nOpen findings of the validation register (`docs/validation_findings.yaml`):\n\n- **VAL-01** (high): Laundering outside the listed attempts is almost never flagged.\n- **VAL-02** (medium): Out-of-time loss from validation to test: significant for HI-Medium recall at 100 per 10k.\n- **VAL-04** (medium): Features drift from train to test; train starts before their windows are full.\n- **VAL-06** (medium): Run-to-run spread of the champion is as large as some reported differences.\n- **VAL-14** (medium): Laundered dollars sit in a few transfers that the transaction ranking does not favour.\n- **VAL-16** (medium): Transferred to a lower prevalence, the champion keeps 37% of its test PR-AUC (LI-Small).\n- **VAL-19** (medium): Through floating-point rounding, later rows move earlier transactions' dollar sums and rule candidates that sit on a threshold.\n- **VAL-03** (low): The tail after the documented period is not an out-of-time test of monitoring.\n- **VAL-05** (low): Calendar features: weekday and hour.\n- **VAL-11** (low): Borrowed hyperparameters: no draw does clearly better.\n- **VAL-12** (low): Below the best-F1 threshold a band of the same size is 14.6% laundering on HI-Small's test, 12.4% laundering on HI-Medium's test.\n- **VAL-17** (low): Laundering by accounts that laundered in train: PR-AUC 0.548 against 0.551 (HI-Small), 0.520 against 0.650 (HI-Medium).\n- **VAL-18** (low): The two non-causal inputs, quantified.\n- **VAL-20** (low): Metrics recomputed from the stored scores differ slightly where scores tie.\n- **VAL-21** (low): A random split would not overstate the model.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n",
+   "rules_engine": "# Model card: rules engine\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from `gold/rules/evaluation.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\n11 declarative scenarios (`config/scenarios.yaml`) run by Spark as a daily batch (`docs/rules.md`): `structuring`, `rapid_pass_through`, `fan_out`, `fan_in`, `cycle`, `round_amount`, `ach_cross_bank_large`, `ach_new_payee`, `activity_spike`, `currency_conversion`, `high_degree_large_transfer`. A shared alert budget of 10 alerts per 10,000 validation transactions is allocated greedily across scenarios on validation. Chosen thresholds:\n\n- HI-Small: `rapid_pass_through` 12, `fan_in` 30, `cycle` 3,000, `activity_spike` 3,000, `currency_conversion` 1,000,000; every other scenario off.\n- HI-Medium: `rapid_pass_through` 8, `fan_out` 20, `cycle` 5,000, `ach_cross_bank_large` 100,000,000, `ach_new_payee` 50,000, `currency_conversion` 1,000,000; every other scenario off.\n\n## Intended use\n\nThe baseline of transaction monitoring: explainable alerts that analysts and auditors can read, and signals for the model and the case queue. Not a detector to rely on alone at this budget (see Metrics).\n\n## Data\n\nThe same splits as the models; rules read no label. Thresholds are chosen on validation; test and the tail are scored once.\n\n## Metrics\n\nAll scenarios together at the chosen thresholds; Wilson intervals.\n\n| dataset | split | alerts per 10k | alert precision | transaction recall | attempt recall | untyped recall |\n| --- | --- | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 10.0 | 26.8% [24.2%, 29.6%] | 10.9% [9.2%, 12.9%] | 38.1% [31.1%, 45.6%] | 3.1% |\n| HI-Small | test | 11.1 | 22.5% [20.2%, 25.1%] | 11.5% [9.8%, 13.5%] | 38.3% [31.5%, 45.5%] | 3.9% |\n| HI-Small | tail | 1128.2 | 100.0% [97.0%, 100.0%] | 12.4% [10.1%, 15.1%] | 33.0% [24.9%, 42.3%] | - |\n| HI-Medium | validation | 9.5 | 22.8% [21.7%, 23.8%] | 10.4% [9.7%, 11.0%] | 38.3% [35.8%, 40.8%] | 0.8% |\n| HI-Medium | test | 5.9 | 28.5% [27.1%, 30.0%] | 9.9% [9.2%, 10.6%] | 33.2% [30.6%, 36.0%] | 0.9% |\n| HI-Medium | tail | 1175.0 | 97.3% [96.0%, 98.2%] | 12.8% [11.8%, 13.8%] | 35.5% [32.1%, 39.0%] | - |\n\nCoverage by typology, chosen and configured thresholds:\n\n- HI-Small, chosen thresholds (attempts detected / present on test): BIPARTITE 8/17, CYCLE 16/25, FAN-IN 4/19, FAN-OUT 5/20, GATHER-SCATTER 12/39, RANDOM 10/17, SCATTER-GATHER 7/23, STACK 8/23; untyped laundering transactions 18/459.\n- HI-Small, configured thresholds (attempts detected / present on test): BIPARTITE 17/17, CYCLE 22/25, FAN-IN 17/19, FAN-OUT 19/20, GATHER-SCATTER 37/39, RANDOM 13/17, SCATTER-GATHER 23/23, STACK 23/23; untyped laundering transactions 154/459.\n- HI-Medium, chosen thresholds (attempts detected / present on test): BIPARTITE 35/100, CYCLE 77/164, FAN-IN 38/145, FAN-OUT 29/126, GATHER-SCATTER 47/203, RANDOM 53/128, SCATTER-GATHER 64/150, STACK 43/145; untyped laundering transactions 23/2498.\n- HI-Medium, configured thresholds (attempts detected / present on test): BIPARTITE 97/100, CYCLE 149/164, FAN-IN 137/145, FAN-OUT 117/126, GATHER-SCATTER 196/203, RANDOM 111/128, SCATTER-GATHER 144/150, STACK 140/145; untyped laundering transactions 784/2498.\n\n## Limits\n\nOpen findings of the validation register on this component:\n\n- **VAL-09** (medium): activity_spike fires on weekly and fortnightly payers: its 7-day baseline is one cycle.\n- **VAL-13** (medium): The thresholds of the scenarios file are far looser than the alert budget.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n"
+  },
+  "queue": {
+   "cases": {
+    "tail": {
+     "cases": 6355,
+     "within_capacity": 960
+    },
+    "test": {
+     "cases": 467398,
+     "within_capacity": 277
+    },
+    "validation": {
+     "cases": 501603,
+     "within_capacity": 438
+    }
+   },
+   "cases_per_day": 100,
+   "minutes": {
+    "base": 15.0,
+    "max": 90.0,
+    "per_transaction": 1.5
+   },
+   "run": "queue-20261126",
+   "splits": {
+    "tail": {
+     "analysts": 4.1817,
+     "hours": 292.7,
+     "precision": 1.0,
+     "recall_accounts": 0.1525,
+     "recall_attempts": 0.2263,
+     "recall_transactions": 0.2272,
+     "recall_usd": 0.0361,
+     "reviewed": 960.0,
+     "transactions_per_hour": 3.1705,
+     "typology_recall": {
+      "BIPARTITE": 0.024390243902439025,
+      "CYCLE": 0.07476635514018691,
+      "FAN-IN": 0.058823529411764705,
+      "FAN-OUT": 0.3684210526315789,
+      "GATHER-SCATTER": 0.6012269938650306,
+      "RANDOM": 0.034482758620689655,
+      "SCATTER-GATHER": 0.25,
+      "STACK": 0.008928571428571428,
+      "untyped": null
+     }
+    },
+    "test": {
+     "analysts": 7.4796,
+     "hours": 123.975,
+     "precision": 1.0,
+     "recall_accounts": 0.0265,
+     "recall_attempts": 0.118,
+     "recall_transactions": 0.0567,
+     "recall_usd": 0.0417,
+     "reviewed": 277.0,
+     "transactions_per_hour": 3.0006,
+     "typology_recall": {
+      "BIPARTITE": 0.04,
+      "CYCLE": 0.042682926829268296,
+      "FAN-IN": 0.0896551724137931,
+      "FAN-OUT": 0.23015873015873015,
+      "GATHER-SCATTER": 0.22660098522167488,
+      "RANDOM": 0.0390625,
+      "SCATTER-GATHER": 0.2,
+      "STACK": 0.020689655172413793,
+      "untyped": 0.0
+     }
+    },
+    "validation": {
+     "analysts": 6.7151,
+     "hours": 176.3,
+     "precision": 1.0,
+     "recall_accounts": 0.0299,
+     "recall_attempts": 0.1442,
+     "recall_transactions": 0.0705,
+     "recall_usd": 0.0511,
+     "reviewed": 438.0,
+     "transactions_per_hour": 3.6188,
+     "typology_recall": {
+      "BIPARTITE": 0.0364963503649635,
+      "CYCLE": 0.05365853658536585,
+      "FAN-IN": 0.03932584269662921,
+      "FAN-OUT": 0.2934131736526946,
+      "GATHER-SCATTER": 0.26956521739130435,
+      "RANDOM": 0.05333333333333334,
+      "SCATTER-GATHER": 0.29015544041450775,
+      "STACK": 0.043209876543209874,
+      "untyped": 0.0003189792663476874
+     }
+    }
+   },
+   "strategies": {
+    "combined": {
+     "recall_attempts": 0.118,
+     "recall_transactions": 0.057,
+     "transactions_per_hour": 3.0155
+    },
+    "combined_gnn": {
+     "recall_attempts": 0.1387,
+     "recall_transactions": 0.061,
+     "transactions_per_hour": 2.989
+    },
+    "combined_screening": {
+     "recall_attempts": 0.118,
+     "recall_transactions": 0.0567,
+     "transactions_per_hour": 3.0006
+    },
+    "model": {
+     "recall_attempts": 0.0999,
+     "recall_transactions": 0.0593,
+     "transactions_per_hour": 3.3362
+    },
+    "random": {
+     "recall_attempts": 0.0041,
+     "recall_transactions": 0.0012,
+     "transactions_per_hour": 0.0636
+    },
+    "rules": {
+     "recall_attempts": 0.118,
+     "recall_transactions": 0.037,
+     "transactions_per_hour": 2.0876
+    }
+   },
+   "strategy": "combined_screening"
+  },
+  "streaming": {
+   "latency_ms": {
+    "p50": 19.4,
+    "p90": 67.7,
+    "p95": 83.3,
+    "p99": 113.6,
+    "p99.9": 653.1
+   },
+   "parity": {
+    "decision_flips": 0,
+    "features_all_exact": 147,
+    "features_compared": 178,
+    "score_max_abs_diff": 0.013847708702087402,
+    "values_compared": 1135350750,
+    "values_exact": 1134900683
+   },
+   "throughput": {
+    "run": "final",
+    "transactions": 6378375,
+    "transactions_per_second": 3676.9
+   }
+  }
+ },
+ "transfers": [
+  {
+   "amount_paid": 13475.09,
+   "amount_received": 13475.09,
+   "amount_usd": 15789.887508509446,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27707948,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": null,
+   "source": "ACC-E3261FE55B",
+   "split": "train",
+   "target": "ACC-B4ED703FFA",
+   "transaction_id": "TX-0D8D27585A",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 9846.81,
+   "amount_received": 9846.81,
+   "amount_usd": 12718.690252720231,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27711322,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": null,
+   "source": "ACC-38DAF7AD7A",
+   "split": "train",
+   "target": "ACC-910E9C9B18",
+   "transaction_id": "TX-6668D7B841",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 1626.98,
+   "amount_received": 1626.98,
+   "amount_usd": 1906.4682447728578,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27711488,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": null,
+   "source": "ACC-38DAF7AD7A",
+   "split": "train",
+   "target": "ACC-138109A9FB",
+   "transaction_id": "TX-FD39021484",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 10959.57,
+   "amount_received": 10959.57,
+   "amount_usd": 14155.993278252268,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27712558,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": null,
+   "source": "ACC-38DAF7AD7A",
+   "split": "train",
+   "target": "ACC-27AC030A40",
+   "transaction_id": "TX-012F42FBA7",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 169.28,
+   "amount_received": 169.28,
+   "amount_usd": 198.35950317666183,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27712870,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.007680497132241726,
+   "source": "ACC-FBCBD4A8F5",
+   "split": "validation",
+   "target": "ACC-B4ED703FFA",
+   "transaction_id": "TX-B2A0886A7E",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 8728.41,
+   "amount_received": 8728.41,
+   "amount_usd": 8728.41,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27714140,
+   "payment_currency": "US Dollar",
+   "payment_format": "ACH",
+   "receiving_currency": "US Dollar",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9989277720451355,
+   "source": "ACC-B4ED703FFA",
+   "split": "validation",
+   "target": "ACC-62267C2CE4",
+   "transaction_id": "TX-9ED8AA4D4B",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 1061062.71,
+   "amount_received": 1061062.71,
+   "amount_usd": 14447.234764618273,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27714399,
+   "payment_currency": "Rupee",
+   "payment_format": "ACH",
+   "receiving_currency": "Rupee",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9992160797119141,
+   "source": "ACC-B4ED703FFA",
+   "split": "validation",
+   "target": "ACC-FB60D5111C",
+   "transaction_id": "TX-32548CC571",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 2792.18,
+   "amount_received": 2792.18,
+   "amount_usd": 3606.535776755059,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27715068,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.9990628361701965,
+   "source": "ACC-38DAF7AD7A",
+   "split": "validation",
+   "target": "ACC-B084A27E64",
+   "transaction_id": "TX-497EB46BB9",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 10454.18,
+   "amount_received": 10454.18,
+   "amount_usd": 10454.18,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27716254,
+   "payment_currency": "US Dollar",
+   "payment_format": "ACH",
+   "receiving_currency": "US Dollar",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9991092681884766,
+   "source": "ACC-38DAF7AD7A",
+   "split": "validation",
+   "target": "ACC-96B840C4BC",
+   "transaction_id": "TX-57F840D4B7",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 9723.15,
+   "amount_received": 9723.15,
+   "amount_usd": 12558.96408522542,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27716330,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999970197677612,
+   "source": "ACC-38DAF7AD7A",
+   "split": "validation",
+   "target": "ACC-78F7EFEF56",
+   "transaction_id": "TX-E942FBEA35",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 9597.03,
+   "amount_received": 9597.03,
+   "amount_usd": 12396.060442843203,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27716691,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999989867210388,
+   "source": "ACC-38DAF7AD7A",
+   "split": "validation",
+   "target": "ACC-0E8C7ABD69",
+   "transaction_id": "TX-3C81B6C147",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 1457.21,
+   "amount_received": 1457.21,
+   "amount_usd": 1707.5345676231884,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27717300,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.999873161315918,
+   "source": "ACC-B4ED703FFA",
+   "split": "validation",
+   "target": "ACC-210E86040A",
+   "transaction_id": "TX-8936D3E5C6",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 166995.29,
+   "amount_received": 166995.29,
+   "amount_usd": 1584.39554077669,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27717916,
+   "payment_currency": "Yen",
+   "payment_format": "ACH",
+   "receiving_currency": "Yen",
+   "rule_alerts": [],
+   "score": 0.9990599751472473,
+   "source": "ACC-B4ED703FFA",
+   "split": "validation",
+   "target": "ACC-0059E9D332",
+   "transaction_id": "TX-A840B4250A",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 6949.0,
+   "amount_received": 6949.0,
+   "amount_usd": 8975.716864602686,
+   "attempt_id": 2130,
+   "laundering": true,
+   "minute": 27717991,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999985098838806,
+   "source": "ACC-38DAF7AD7A",
+   "split": "validation",
+   "target": "ACC-B0AC652982",
+   "transaction_id": "TX-62FA75258D",
+   "typology": "BIPARTITE"
+  },
+  {
+   "amount_paid": 563.3,
+   "amount_received": 563.3,
+   "amount_usd": 727.589769726679,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27718218,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.9999678730964661,
+   "source": "ACC-38DAF7AD7A",
+   "split": "validation",
+   "target": "ACC-4906EAF24B",
+   "transaction_id": "TX-509FAF7B99",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 16203.3,
+   "amount_received": 16203.3,
+   "amount_usd": 18986.758847468664,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719102,
+   "payment_currency": "Euro",
+   "payment_format": "Cheque",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.0011454751947894692,
+   "source": "ACC-076BDCD1D6",
+   "split": "test",
+   "target": "ACC-A90C5584DD",
+   "transaction_id": "TX-87BDC3A14E",
+   "typology": null
+  },
+  {
+   "amount_paid": 5683.3,
+   "amount_received": 6659.6,
+   "amount_usd": 6659.596906668312,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719229,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "US Dollar",
+   "rule_alerts": [],
+   "score": 7.054823799990118e-05,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-B4ED703FFA",
+   "transaction_id": "TX-E5199AC48D",
+   "typology": null
+  },
+  {
+   "amount_paid": 6659.6,
+   "amount_received": 6659.6,
+   "amount_usd": 6659.599999999999,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27719229,
+   "payment_currency": "US Dollar",
+   "payment_format": "ACH",
+   "receiving_currency": "US Dollar",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999972581863403,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-9917231886",
+   "transaction_id": "TX-9675EFAC96",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 208.51,
+   "amount_received": 208.51,
+   "amount_usd": 244.328568087099,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719233,
+   "payment_currency": "Euro",
+   "payment_format": "Cheque",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 9.788620809558779e-05,
+   "source": "ACC-55515BB1DF",
+   "split": "test",
+   "target": "ACC-A90C5584DD",
+   "transaction_id": "TX-A64A6EA06A",
+   "typology": null
+  },
+  {
+   "amount_paid": 41.32,
+   "amount_received": 41.32,
+   "amount_usd": 48.4180923378204,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719247,
+   "payment_currency": "Euro",
+   "payment_format": "Credit Card",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 2.047591351583833e-06,
+   "source": "ACC-55515BB1DF",
+   "split": "test",
+   "target": "ACC-A90C5584DD",
+   "transaction_id": "TX-69FF9743A8",
+   "typology": null
+  },
+  {
+   "amount_paid": 37437.58,
+   "amount_received": 37437.58,
+   "amount_usd": 43868.73681859967,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719311,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [
+    "ach_cross_bank_large"
+   ],
+   "score": 0.022052127867937088,
+   "source": "ACC-A90C5584DD",
+   "split": "test",
+   "target": "ACC-047A509428",
+   "transaction_id": "TX-0E4ACAA8CD",
+   "typology": null
+  },
+  {
+   "amount_paid": 199882.08,
+   "amount_received": 199882.08,
+   "amount_usd": 234218.51418479194,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719322,
+   "payment_currency": "Euro",
+   "payment_format": "Cheque",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.0024709294084459543,
+   "source": "ACC-A90C5584DD",
+   "split": "test",
+   "target": "ACC-047A509428",
+   "transaction_id": "TX-B8E7B2EC19",
+   "typology": null
+  },
+  {
+   "amount_paid": 2712.47,
+   "amount_received": 2712.47,
+   "amount_usd": 3178.427466688472,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719346,
+   "payment_currency": "Euro",
+   "payment_format": "Cheque",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.00028483817004598677,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-895E197F6C",
+   "transaction_id": "TX-E183B79172",
+   "typology": null
+  },
+  {
+   "amount_paid": 1981.98,
+   "amount_received": 1981.98,
+   "amount_usd": 2322.4513710482397,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719364,
+   "payment_currency": "Euro",
+   "payment_format": "Cash",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 3.7174704630160704e-05,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-895E197F6C",
+   "transaction_id": "TX-02C8EF0F7F",
+   "typology": null
+  },
+  {
+   "amount_paid": 6066.68,
+   "amount_received": 6066.68,
+   "amount_usd": 7836.063027740285,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27719378,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.9999686479568481,
+   "source": "ACC-38DAF7AD7A",
+   "split": "test",
+   "target": "ACC-EADD116D3A",
+   "transaction_id": "TX-86412F819A",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 1222.82,
+   "amount_received": 1222.82,
+   "amount_usd": 1579.4626701229297,
+   "attempt_id": 2130,
+   "laundering": true,
+   "minute": 27719492,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.9999930262565613,
+   "source": "ACC-A90C5584DD",
+   "split": "test",
+   "target": "ACC-5921AFFED6",
+   "transaction_id": "TX-B596C971AE",
+   "typology": "BIPARTITE"
+  },
+  {
+   "amount_paid": 1347.91,
+   "amount_received": 1222.82,
+   "amount_usd": 1579.4586360859507,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719492,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.14691516757011414,
+   "source": "ACC-A90C5584DD",
+   "split": "test",
+   "target": "ACC-A90C5584DD",
+   "transaction_id": "TX-FC7F184261",
+   "typology": null
+  },
+  {
+   "amount_paid": 363.58,
+   "amount_received": 363.58,
+   "amount_usd": 426.0370283684593,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719733,
+   "payment_currency": "Euro",
+   "payment_format": "Cheque",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.00024823503918014467,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-807B0FFF60",
+   "transaction_id": "TX-8FC8134252",
+   "typology": null
+  },
+  {
+   "amount_paid": 9187.25,
+   "amount_received": 9187.25,
+   "amount_usd": 10765.467541883843,
+   "attempt_id": 1361,
+   "laundering": true,
+   "minute": 27719736,
+   "payment_currency": "Euro",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999999403953552,
+   "source": "ACC-38DAF7AD7A",
+   "split": "test",
+   "target": "ACC-A90C5584DD",
+   "transaction_id": "TX-927E9D8BBD",
+   "typology": "FAN-OUT"
+  },
+  {
+   "amount_paid": 8334.63,
+   "amount_received": 9187.25,
+   "amount_usd": 10765.474030754056,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719736,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.8568313121795654,
+   "source": "ACC-38DAF7AD7A",
+   "split": "test",
+   "target": "ACC-38DAF7AD7A",
+   "transaction_id": "TX-AABF4D263A",
+   "typology": null
+  },
+  {
+   "amount_paid": 102.49,
+   "amount_received": 102.49,
+   "amount_usd": 120.09608624644753,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27719740,
+   "payment_currency": "Euro",
+   "payment_format": "Credit Card",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 1.2848508958995808e-05,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-807B0FFF60",
+   "transaction_id": "TX-DCA5902D0B",
+   "typology": null
+  },
+  {
+   "amount_paid": 1743.7,
+   "amount_received": 1743.7,
+   "amount_usd": 2252.260397018363,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27720328,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.9998976588249207,
+   "source": "ACC-4135C2F379",
+   "split": "test",
+   "target": "ACC-A7F6E50E94",
+   "transaction_id": "TX-E62C8125E3",
+   "typology": null
+  },
+  {
+   "amount_paid": 1067.12,
+   "amount_received": 1176.28,
+   "amount_usd": 1378.3518465712198,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27720521,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "Euro",
+   "rule_alerts": [],
+   "score": 0.0006724398117512465,
+   "source": "ACC-4135C2F379",
+   "split": "test",
+   "target": "ACC-4135C2F379",
+   "transaction_id": "TX-90732CAE56",
+   "typology": null
+  },
+  {
+   "amount_paid": 7954.35,
+   "amount_received": 7954.35,
+   "amount_usd": 7954.349999999999,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27720556,
+   "payment_currency": "US Dollar",
+   "payment_format": "ACH",
+   "receiving_currency": "US Dollar",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999930262565613,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-25155C0AE7",
+   "transaction_id": "TX-03EB025B65",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 12469.35,
+   "amount_received": 12469.35,
+   "amount_usd": 16106.109526616348,
+   "attempt_id": 2130,
+   "laundering": true,
+   "minute": 27720796,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999532699584961,
+   "source": "ACC-D3C90154ED",
+   "split": "test",
+   "target": "ACC-910E9C9B18",
+   "transaction_id": "TX-AE072BF80F",
+   "typology": "BIPARTITE"
+  },
+  {
+   "amount_paid": 1005.23,
+   "amount_received": 1005.23,
+   "amount_usd": 1298.4112627715601,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27721093,
+   "payment_currency": "UK Pound",
+   "payment_format": "Credit Card",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.0002970660279970616,
+   "source": "ACC-77B5ECCD29",
+   "split": "test",
+   "target": "ACC-A7F6E50E94",
+   "transaction_id": "TX-E5921CD80C",
+   "typology": null
+  },
+  {
+   "amount_paid": 1860.26,
+   "amount_received": 1860.26,
+   "amount_usd": 2402.8158090023403,
+   "attempt_id": null,
+   "laundering": false,
+   "minute": 27721099,
+   "payment_currency": "UK Pound",
+   "payment_format": "Cheque",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 1.6999545550788753e-05,
+   "source": "ACC-77B5ECCD29",
+   "split": "test",
+   "target": "ACC-A7F6E50E94",
+   "transaction_id": "TX-0C6A73156C",
+   "typology": null
+  },
+  {
+   "amount_paid": 7927.99,
+   "amount_received": 7927.99,
+   "amount_usd": 7927.99,
+   "attempt_id": 2130,
+   "laundering": true,
+   "minute": 27721164,
+   "payment_currency": "US Dollar",
+   "payment_format": "ACH",
+   "receiving_currency": "US Dollar",
+   "rule_alerts": [],
+   "score": 0.9968077540397644,
+   "source": "ACC-138109A9FB",
+   "split": "test",
+   "target": "ACC-96B840C4BC",
+   "transaction_id": "TX-81CD367D1B",
+   "typology": "BIPARTITE"
+  },
+  {
+   "amount_paid": 886962.16,
+   "amount_received": 886962.16,
+   "amount_usd": 11399.95578635351,
+   "attempt_id": 967,
+   "laundering": true,
+   "minute": 27721783,
+   "payment_currency": "Ruble",
+   "payment_format": "ACH",
+   "receiving_currency": "Ruble",
+   "rule_alerts": [
+    "ach_new_payee"
+   ],
+   "score": 0.9999706149101257,
+   "source": "ACC-B4ED703FFA",
+   "split": "test",
+   "target": "ACC-333BD92CFD",
+   "transaction_id": "TX-85843DF0C7",
+   "typology": "GATHER-SCATTER"
+  },
+  {
+   "amount_paid": 8000.86,
+   "amount_received": 8000.86,
+   "amount_usd": 10334.358041620655,
+   "attempt_id": 2130,
+   "laundering": true,
+   "minute": 27721844,
+   "payment_currency": "UK Pound",
+   "payment_format": "ACH",
+   "receiving_currency": "UK Pound",
+   "rule_alerts": [],
+   "score": 0.9939199686050415,
+   "source": "ACC-78565BE71F",
+   "split": "test",
+   "target": "ACC-B084A27E64",
+   "transaction_id": "TX-8D7A6F4AB7",
+   "typology": "BIPARTITE"
+  }
+ ]
+}

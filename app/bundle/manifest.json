@@ -1,0 +1,57 @@
+{
+ "datasets": {
+  "HI-Medium": {
+   "accounts": 33,
+   "alerts": 75,
+   "bytes": 149750,
+   "cases": 3,
+   "file": "hi-medium.json",
+   "sources": {
+    "prioritisation_run": "queue-20261126"
+   },
+   "transfers": 40
+  },
+  "HI-Small": {
+   "accounts": 16,
+   "alerts": 22,
+   "bytes": 87613,
+   "cases": 3,
+   "file": "hi-small.json",
+   "sources": {
+    "prioritisation_run": "queue-20261126"
+   },
+   "transfers": 22
+  }
+ },
+ "format": 1,
+ "licence": "CDLA-Sharing-1.0",
+ "order": [
+  "HI-Small",
+  "HI-Medium"
+ ],
+ "settings": {
+  "laundering_cases": 2,
+  "max_alert_transactions": 50,
+  "max_among": 10,
+  "max_attempt_transactions": 10,
+  "max_case_transactions": 8,
+  "max_transfers": 150,
+  "other_cases": 1,
+  "split": "test",
+  "typologies": [
+   "CYCLE",
+   "FAN-OUT",
+   "SCATTER-GATHER",
+   "FAN-IN",
+   "GATHER-SCATTER",
+   "STACK",
+   "BIPARTITE",
+   "RANDOM"
+  ]
+ },
+ "source": "IBM AMLworld (IBM Transactions for Anti Money Laundering), synthetic",
+ "totals": {
+  "cases": 6,
+  "transfers": 62
+ }
+}

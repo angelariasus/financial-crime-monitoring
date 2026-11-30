@@ -1,0 +1,26 @@
+Example cases of the investigator desk
+======================================
+
+The files of this folder other than this notice (manifest.json, hi-small.json, hi-medium.json) hold a small pseudonymised subset of
+IBM's AMLworld synthetic transaction data, together with aggregates computed from them.
+
+Source: IBM, "IBM Transactions for Anti Money Laundering (AML)" (AMLworld), published on Kaggle
+(https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml) and
+described in E. Altman, J. Blanusa, L. von Niederhausern, B. Egressy, A. Anghel and K. Atasu,
+"Realistic Synthetic Financial Transactions for Anti-Money Laundering Models", NeurIPS 2023
+Datasets and Benchmarks track (arXiv:2306.16424). The data are synthetic: no real person,
+account or bank appears in them.
+
+Licence: the data are made available under the Community Data License Agreement - Sharing,
+version 1.0 (CDLA-Sharing-1.0, https://cdla.dev/sharing-1-0/), and so is this subset, which is
+published under the same agreement.
+
+Modifications, made by `fincrime desk-bundle` from the datasets HI-Small, HI-Medium:
+- only a subset is kept: 6 example cases and the 62 transfers that explain them
+  (out of the millions of transfers of the datasets), selected by fixed rules;
+- every identifier (accounts, transactions, cases, alerts, account holders, banks) is replaced
+  by a stable pseudonym, a hash of the original identifier, including inside the texts of the
+  reason codes; entity and bank names are removed;
+- amounts in US dollars, the split, model scores, rule alerts, case ranks and reason codes are
+  added: they are results of this project's models and rules, not part of the source data;
+- the laundering labels, attempts and typologies are the source's labels, kept as published.
