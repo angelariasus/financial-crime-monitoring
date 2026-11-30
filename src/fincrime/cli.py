@@ -443,6 +443,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     _add_stream_commands(commands, add_command)
     _add_validation_commands(commands, add_command)
+    _add_investigation_commands(commands, add_command)
 
     report = commands.add_parser(
         "report",
@@ -549,6 +550,29 @@ def _add_stream_commands(commands: Any, add_command: Callable[..., Any]) -> None
     )
     score.add_argument("--no-features", action="store_true", help="write scores and latencies only")
     score.add_argument("--max-messages", type=int, help="stop after this many transfers")
+    score.add_argument(
+        "--reset",
+        action="store_true",
+        help="forget the run first: its committed offsets and its directory (a fresh run)",
+    )
+    score.add_argument(
+        "--first-message-timeout",
+        type=float,
+        default=900.0,
+        help="stop if no message arrives in this many seconds after the start (default 900)",
+    )
+    topics = add_command(
+        "stream-topics",
+        "create the transactions and alerts topics of a dataset",
+        "Create transactions.<dataset>[.<tag>] (one partition) and alerts.<dataset>[.<tag>]"
+        " (three) if they do not exist; with --recreate, delete them first. Needs no Spark.",
+    )
+    topics.add_argument(
+        "--bootstrap",
+        help="Kafka bootstrap servers (default: $FINCRIME_KAFKA_BOOTSTRAP or localhost:9094)",
+    )
+    topics.add_argument("--tag", help="suffix of the topic names")
+    topics.add_argument("--recreate", action="store_true", help="delete the topics first")
     score.add_argument(
         "--role",
         choices=("throughput", "latency", "restart"),
@@ -710,6 +734,291 @@ def _add_validation_commands(commands: Any, add_command: Callable[..., Any]) -> 
     )
 
 
+INVESTIGATION_COMMANDS = (
+    "graph-export",
+    "graph-index",
+    "graph-sync",
+    "serve",
+    "api-parity",
+    "api-bench",
+    "desk-bundle",
+    "investigation-report",
+    "investigation-pipeline",
+)
+DEFAULT_BUNDLE_DIR = Path("app/bundle")
+SCORE_FROM_HELP = (
+    "build the scorer's state up to the start of this split, or to a YYYY-MM-DD[THH:MM] time,"
+    " or 'none' for no scorer (default: test)"
+)
+
+
+def _add_investigation_commands(commands: Any, add_command: Callable[..., Any]) -> None:
+    """The investigation graph, the service, the desk's bundle and their write-up."""
+    add_command(
+        "graph-export",
+        "write the investigation graph's bulk import files from the lake",
+        "Write <data dir>/neo4j/import/<dataset>: CSV files of accounts, entities, banks,"
+        " attempts, cases and alerts, the transfers one file a day, and import.args for"
+        " neo4j-admin database import full; record counts and timings in gold/graph/export.json."
+        " Needs no Spark.",
+    )
+    add_command(
+        "graph-index",
+        "create the graph's constraints and indexes after the bulk import",
+        "Create the constraints and indexes of the investigation graph in the dataset's Neo4j"
+        " database, wait until they are online and write gold/graph/index.json with their"
+        " timings and the graph's counts.",
+    )
+    sync = add_command(
+        "graph-sync",
+        "add the streaming scorer's alerts to the graph as they arrive",
+        "Consume alerts.<dataset>[.<tag>] and add each batch of alerts to the graph (an Alert"
+        " node on both ends of the transfer, the streaming score on the transfer), committing"
+        " offsets after each batch.",
+    )
+    sync.add_argument(
+        "--bootstrap",
+        help="Kafka bootstrap servers (default: $FINCRIME_KAFKA_BOOTSTRAP or localhost:9094)",
+    )
+    sync.add_argument("--tag", help="suffix of the topic names")
+    sync.add_argument("--run", default="sync", help="name of the synchronisation (its group)")
+    sync.add_argument(
+        "--idle-timeout",
+        type=float,
+        help="stop after this many seconds without an alert (default: run until stopped)",
+    )
+    sync.add_argument(
+        "--reset", action="store_true", help="read the topic from the start (forget offsets)"
+    )
+    serve = add_command(
+        "serve",
+        "run the investigation service (FastAPI)",
+        "Serve the case queue, case and account views, the investigation queries and the"
+        " scoring endpoint over HTTP; the OpenAPI documentation is at /docs. The graph is the"
+        " dataset's Neo4j database ($FINCRIME_NEO4J_URI, $FINCRIME_NEO4J_PASSWORD), or the"
+        " desk's bundle with --bundle.",
+    )
+    serve.add_argument("--host", default="127.0.0.1", help="interface (default: 127.0.0.1)")
+    serve.add_argument("--port", type=int, default=8000, help="port (default: 8000)")
+    serve.add_argument(
+        "--bundle", type=Path, help="answer from this bundle directory instead of Neo4j"
+    )
+    serve.add_argument("--score-from", default="test", help=SCORE_FROM_HELP)
+    serve.add_argument(
+        "--operating-point",
+        default="budget_100",
+        help="the champion's operating point that raises alerts (default: budget_100)",
+    )
+    serve.add_argument("--config", type=Path, default=DEFAULT_RULES_FILE, help=RULES_CONFIG_HELP)
+    serve.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="the findings and model cards"
+    )
+    parity = add_command(
+        "api-parity",
+        "score a split through the service and compare with the batch scores",
+        "Send the split's silver transfers in event-time order to a running service (started"
+        " with --score-from <split>), the first ones one request each and the rest in batches,"
+        " and compare each score with the champion's batch score; write"
+        " gold/service/parity.json.",
+    )
+    parity.add_argument("--url", default="http://localhost:8000", help="the service")
+    parity.add_argument("--split", choices=STREAM_SPLITS, default="test")
+    parity.add_argument(
+        "--single", type=int, default=2000, help="transfers sent one per request (default 2000)"
+    )
+    parity.add_argument("--batch", type=int, default=1000, help="transfers per batch request")
+    parity.add_argument("--limit", type=int, help="stop after this many transfers")
+    bench = add_command(
+        "api-bench",
+        "time the service's read endpoints",
+        "Time the queue, case, account and investigation endpoints of a running service on a"
+        " sample of the queue's cases; write gold/service/bench.json.",
+    )
+    bench.add_argument("--url", default="http://localhost:8000", help="the service")
+    bench.add_argument("--cases", type=int, default=30, help="cases sampled (default 30)")
+    for name, help_text, description in (
+        (
+            "desk-bundle",
+            "build the investigator desk's bundle from the lake",
+            "Write the bundle directory (default app/bundle): the monitoring results of each"
+            " dataset as aggregates and a few example cases with their transfers, pseudonymised,"
+            " in the shape of the graph, a manifest and a NOTICE (CDLA-Sharing-1.0). Needs no"
+            " Spark.",
+        ),
+        (
+            "investigation-report",
+            "render docs/investigation.md from the graph and service measurements",
+            "Read gold/graph, gold/service and the bulk import's records of the given datasets"
+            " and the bundle's manifest, and write PNG charts to <docs dir>/figures and the"
+            " write-up to <docs dir>/investigation.md. Needs no Spark.",
+        ),
+        (
+            "investigation-pipeline",
+            "export the graphs, build the bundle and render the write-up as one Prefect flow",
+            "Run the fincrime-investigation flow: graph-export of each dataset, desk-bundle"
+            " and investigation-report.",
+        ),
+    ):
+        command = commands.add_parser(name, help=help_text, description=description)
+        command.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+        command.add_argument(
+            "--docs-dir", type=Path, default=Path("docs"), help="where docs are (default: docs)"
+        )
+        command.add_argument(
+            "--bundle-dir",
+            type=Path,
+            default=DEFAULT_BUNDLE_DIR,
+            help=f"the bundle directory (default: {DEFAULT_BUNDLE_DIR})",
+        )
+
+
+def _score_start(paths: DatasetPaths, value: str) -> datetime | None:
+    from fincrime.stream_kafka import split_bounds
+
+    if value == "none":
+        return None
+    if value in STREAM_SPLITS:
+        return split_bounds(paths, value)[0]
+    return _minute(value)
+
+
+def _run_investigation(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
+    """The investigation commands: none needs Spark."""
+    if args.command == "desk-bundle":
+        from fincrime.bundle_build import BundleBuildError, build_bundle
+
+        try:
+            manifest = build_bundle(args.data_dir, args.dataset, args.bundle_dir, args.docs_dir)
+        except BundleBuildError as error:
+            log.error("%s", error)
+            return 1
+        log.info("bundle written to %s: %s", args.bundle_dir, json.dumps(manifest["totals"]))
+    elif args.command == "investigation-report":
+        from fincrime.investigation_report import render_investigation_report
+
+        written = render_investigation_report(
+            args.data_dir, args.dataset, args.docs_dir, args.bundle_dir
+        )
+        log.info("wrote %d files to %s", len(written), args.docs_dir)
+    elif args.command == "investigation-pipeline":
+        from fincrime.flow import investigation_flow
+
+        result = investigation_flow(
+            args.dataset,
+            str(args.data_dir),
+            bundle_dir=str(args.bundle_dir),
+            docs_dir=str(args.docs_dir),
+        )
+        log.info("flow result: %s", json.dumps(result, default=str)[:2000])
+    else:
+        return _run_dataset_investigation(args, DatasetPaths(args.data_dir, args.dataset), log)
+    log.info("%s done in %.1f s", args.command, time.perf_counter() - started)
+    return 0
+
+
+def _run_dataset_investigation(
+    args: argparse.Namespace, paths: DatasetPaths, log: logging.Logger
+) -> int:
+    started = time.perf_counter()
+    if args.command == "graph-export":
+        from fincrime.graph_export import GraphExportError, export_graph
+
+        try:
+            document = export_graph(paths)
+        except GraphExportError as error:
+            log.error("%s", error)
+            return 1
+        log.info("graph files written: %s", json.dumps(document["counts"]))
+    elif args.command in ("graph-index", "graph-sync"):
+        from fincrime.graph_store import Connection, GraphStore, GraphStoreError
+
+        try:
+            with GraphStore(Connection.from_env(paths.graph_database)) as store:
+                if args.command == "graph-index":
+                    from fincrime.graph_store import write_index_record
+
+                    document = write_index_record(paths, store)
+                    log.info("indexes online in %.1f s", document["schema"]["online_s"])
+                else:
+                    from fincrime import stream_kafka as sk
+                    from fincrime.graph_store import sync_stream_alerts
+
+                    _, alerts = sk.topic_names(paths.dataset, args.tag)
+                    result = sync_stream_alerts(
+                        store,
+                        sk.bootstrap_servers(args.bootstrap),
+                        alerts,
+                        group=f"fincrime-graph-{paths.dataset}-{args.run}",
+                        run=args.run,
+                        idle_timeout_s=args.idle_timeout,
+                        reset=args.reset,
+                    )
+                    log.info("synchronised: %s", json.dumps(result))
+        except GraphStoreError as error:
+            log.error("%s", error)
+            return 1
+    elif args.command == "serve":
+        import uvicorn
+
+        from fincrime.service import create_app
+
+        app = create_app(*_service_parts(args, paths, log))
+        uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    elif args.command in ("api-parity", "api-bench"):
+        from fincrime.service_bench import ServiceBenchError, api_bench, api_parity
+
+        try:
+            if args.command == "api-parity":
+                document = api_parity(
+                    paths,
+                    args.url,
+                    split=args.split,
+                    single=args.single,
+                    batch=args.batch,
+                    limit=args.limit,
+                )
+                log.info(
+                    "%d transfers, %d exact, max difference %s, flips %s",
+                    document["transfers"],
+                    document["scores_exact_float32"],
+                    document["score_max_abs_diff"],
+                    json.dumps(document["decision_flips"]),
+                )
+            else:
+                document = api_bench(paths, args.url, cases=args.cases)
+                log.info("endpoints: %s", json.dumps(document["endpoints"]))
+        except ServiceBenchError as error:
+            log.error("%s", error)
+            return 1
+    log.info("%s %s done in %.1f s", args.command, args.dataset, time.perf_counter() - started)
+    return 0
+
+
+def _service_parts(args: argparse.Namespace, paths: DatasetPaths, log: logging.Logger):
+    """The backend and the scorer ``serve`` was asked for."""
+    if args.bundle:
+        from fincrime.desk.bundle import BundleBackend
+
+        backend: Any = BundleBackend(args.bundle, paths.dataset)
+    else:
+        from fincrime.graph_store import Connection, GraphStore
+        from fincrime.investigation import GraphBackend
+
+        store = GraphStore(Connection.from_env(paths.graph_database))
+        backend = GraphBackend(paths, store, args.docs_dir)
+    start = _score_start(paths, args.score_from)
+    scorer = None
+    if start is not None:
+        from fincrime.scenarios import load_rules
+        from fincrime.service_scoring import OnlineScorer
+
+        scorer = OnlineScorer(
+            paths, load_rules(args.config), start, operating_point=args.operating_point
+        )
+        log.info("the scorer's state is built up to %s in the background", start.isoformat())
+    return backend, scorer
+
+
 STREAM_SPLITS = ("validation", "test", "tail")
 
 
@@ -855,6 +1164,8 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
         log.info("wrote %d files to %s", len(written), args.docs_dir)
         log.info("validation-report done in %.1f s", time.perf_counter() - started)
         return 0
+    if args.command in INVESTIGATION_COMMANDS:
+        return _run_investigation(args, log, started)
     paths = DatasetPaths(args.data_dir, args.dataset)
     if args.command in VALIDATION_COMMANDS:
         return _run_validation(args, paths, log, started)
@@ -1071,7 +1382,13 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
     return 0
 
 
-STREAM_COMMANDS = ("stream-prepare", "stream-produce", "stream-score", "stream-parity")
+STREAM_COMMANDS = (
+    "stream-prepare",
+    "stream-produce",
+    "stream-score",
+    "stream-parity",
+    "stream-topics",
+)
 VALIDATION_COMMANDS = (
     "validate",
     "validate-spark",
@@ -1161,6 +1478,20 @@ def _run_stream(
     else:
         from fincrime import stream_kafka as sk
 
+        if args.command == "stream-topics":
+            bootstrap = sk.bootstrap_servers(args.bootstrap)
+            transactions, alerts = sk.topic_names(paths.dataset, args.tag)
+            try:
+                sk.ensure_topics(
+                    bootstrap,
+                    {transactions: sk.TRANSACTION_PARTITIONS, alerts: sk.ALERT_PARTITIONS},
+                    recreate=args.recreate,
+                )
+            except sk.StreamError as error:
+                log.error("%s", error)
+                return 1
+            log.info("topics %s and %s ready", transactions, alerts)
+            return 0
         low, high = sk.split_bounds(paths, args.split)
         start = args.start or low
         bootstrap = sk.bootstrap_servers(args.bootstrap)
@@ -1179,6 +1510,8 @@ def _run_stream(
             else:
                 from fincrime.scenarios import load_rules
 
+                if args.reset:
+                    sk.reset_run(paths, bootstrap, args.run)
                 settings = sk.ScoreSettings(
                     run=args.run,
                     start=start,
@@ -1189,6 +1522,7 @@ def _run_stream(
                     features=not args.no_features,
                     max_messages=args.max_messages,
                     role=args.role,
+                    first_message_timeout_s=args.first_message_timeout,
                 )
                 document = sk.Scorer(paths, bootstrap, settings, load_rules(args.config)).run()
                 log.info("run %s: %s", args.run, json.dumps(document["counts"]))

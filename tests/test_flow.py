@@ -260,3 +260,27 @@ def test_screening_flow_downloads_builds_the_bench_and_screens(monkeypatch, tmp_
     calls.clear()
     flow.screening_flow(str(tmp_path), download=False)
     assert calls == ["ofac-ingest", "bench:1"]
+
+
+def test_investigation_flow_exports_each_graph_then_bundles_and_reports(monkeypatch, tmp_path):
+    from fincrime import bundle_build, graph_export, investigation_report
+
+    calls: list[str] = []
+    monkeypatch.setattr(
+        graph_export,
+        "export_graph",
+        lambda paths: calls.append(f"export {paths.dataset}") or {"counts": {}, "timings_s": {}},
+    )
+    monkeypatch.setattr(
+        bundle_build,
+        "build_bundle",
+        lambda data_dir, datasets, out, docs: calls.append("bundle") or {"totals": {"cases": 6}},
+    )
+    monkeypatch.setattr(
+        investigation_report,
+        "render_investigation_report",
+        lambda data_dir, datasets, docs, bundle: calls.append("report") or [docs / "x.md"],
+    )
+    result = flow.investigation_flow(["HI-Small", "HI-Medium"], str(tmp_path))
+    assert calls == ["export HI-Small", "export HI-Medium", "bundle", "report"]
+    assert result["bundle"] == {"cases": 6}

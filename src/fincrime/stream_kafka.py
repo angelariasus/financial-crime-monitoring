@@ -385,6 +385,30 @@ def _part_range(path: Path) -> tuple[int, int]:
     return int(first), int(last)
 
 
+def score_group(dataset: str, run: str) -> str:
+    """The consumer group of a scoring run (its committed offsets)."""
+    return f"fincrime-score-{dataset}-{run}"
+
+
+def reset_run(paths: DatasetPaths, bootstrap: str, run: str) -> None:
+    """Forget a run: delete its consumer group (its committed offsets) and its directory, so
+    that the next ``stream-score`` of that run starts afresh."""
+    import shutil
+
+    from confluent_kafka import KafkaException
+    from confluent_kafka.admin import AdminClient
+
+    admin = AdminClient({"bootstrap.servers": bootstrap})
+    for future in admin.delete_consumer_groups(
+        [score_group(paths.dataset, run)], request_timeout=15
+    ).values():
+        try:
+            future.result()
+        except KafkaException as error:
+            log.info("no committed offsets to forget (%s)", error.args[0].str())
+    shutil.rmtree(paths.stream_run_dir(run), ignore_errors=True)
+
+
 def remove_stale_parts(run_dir: Path, committed: int) -> int:
     """Delete the parts of offsets at or after ``committed`` (written, never committed)."""
     removed = 0
@@ -512,7 +536,7 @@ class Scorer:
         consumer = Consumer(
             {
                 "bootstrap.servers": self.bootstrap,
-                "group.id": f"fincrime-score-{self.paths.dataset}-{s.run}",
+                "group.id": score_group(self.paths.dataset, s.run),
                 "enable.auto.commit": False,
                 "auto.offset.reset": "earliest",
                 "enable.partition.eof": False,

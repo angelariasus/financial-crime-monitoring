@@ -17,6 +17,9 @@ screening of a dataset's entities under synthetic names. It needs neither Spark 
 ``validation_flow`` is the independent validation (``fincrime validation-pipeline``): the Spark
 facts and the prefix check of the features, the retrainings around the champion, the parts of
 ``fincrime validate``, the transfer of a champion to another dataset and the report.
+``investigation_flow`` builds the investigation layer's files (``fincrime
+investigation-pipeline``): the graph's bulk import files of each dataset, the desk's bundle and
+the write-up. It needs neither Spark nor a database.
 """
 
 import importlib
@@ -376,4 +379,53 @@ def validation_flow(
 
         names = [*datasets, *(transfer or [])]
         result["report"] = [str(p) for p in render_validation_report(root, names, Path(docs_dir))]
+    return result
+
+
+@task(name="graph-export", cache_policy=NO_CACHE)
+def graph_export_task(paths: DatasetPaths) -> dict:
+    from fincrime import graph_export
+
+    document = graph_export.export_graph(paths)
+    return {"counts": document["counts"], "timings_s": document["timings_s"]}
+
+
+@task(name="desk-bundle", cache_policy=NO_CACHE)
+def desk_bundle_task(data_dir: Path, datasets: list[str], bundle_dir: Path, docs_dir: Path) -> dict:
+    from fincrime import bundle_build
+
+    return bundle_build.build_bundle(data_dir, datasets, bundle_dir, docs_dir)["totals"]
+
+
+@task(name="investigation-report", cache_policy=NO_CACHE)
+def investigation_report_task(
+    data_dir: Path, datasets: list[str], docs_dir: Path, bundle_dir: Path
+) -> list[str]:
+    from fincrime import investigation_report
+
+    written = investigation_report.render_investigation_report(
+        data_dir, datasets, docs_dir, bundle_dir
+    )
+    return [str(p) for p in written]
+
+
+@flow(name="fincrime-investigation")
+def investigation_flow(
+    datasets: list[str],
+    data_dir: str = "data",
+    *,
+    bundle_dir: str = "app/bundle",
+    docs_dir: str = "docs",
+) -> dict:
+    """The investigation layer's files from the lake: each dataset's bulk import files for the
+    graph, the desk's bundle and the write-up. The bulk import itself runs in the Neo4j image
+    (the ``neo4j-import`` compose service), between the export and the write-up's numbers."""
+    root = Path(data_dir)
+    logger = get_run_logger()
+    result: dict = {"graph": {}}
+    for dataset in datasets:
+        result["graph"][dataset] = graph_export_task(DatasetPaths(root, dataset))
+        logger.info("%s: graph files written", dataset)
+    result["bundle"] = desk_bundle_task(root, datasets, Path(bundle_dir), Path(docs_dir))
+    result["report"] = investigation_report_task(root, datasets, Path(docs_dir), Path(bundle_dir))
     return result

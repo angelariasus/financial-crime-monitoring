@@ -38,6 +38,16 @@ def test_without_a_command_prints_help(capsys):
         "stream-score",
         "stream-parity",
         "stream-report",
+        "stream-topics",
+        "graph-export",
+        "graph-index",
+        "graph-sync",
+        "serve",
+        "api-parity",
+        "api-bench",
+        "desk-bundle",
+        "investigation-report",
+        "investigation-pipeline",
     ],
 )
 def test_every_command_requires_a_known_dataset(command, capsys):
@@ -199,6 +209,46 @@ def test_building_the_parser_imports_no_kafka_client():
 
     code = (
         "import sys; from fincrime import cli; cli.build_parser();"
-        " assert 'confluent_kafka' not in sys.modules and 'pyspark' not in sys.modules"
+        " assert 'confluent_kafka' not in sys.modules and 'pyspark' not in sys.modules;"
+        " assert not {'neo4j', 'fastapi', 'streamlit', 'uvicorn'} & set(sys.modules)"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_investigation_commands_parse_with_their_defaults():
+    parser = cli.build_parser()
+    args = parser.parse_args(["serve", "--dataset", "HI-Small"])
+    assert (args.host, args.port, args.score_from, args.bundle) == ("127.0.0.1", 8000, "test", None)
+    args = parser.parse_args(["desk-bundle", "--dataset", "HI-Small", "HI-Medium"])
+    assert args.dataset == ["HI-Small", "HI-Medium"] and args.bundle_dir == Path("app/bundle")
+    args = parser.parse_args(["api-parity", "--dataset", "HI-Small"])
+    assert (args.url, args.single, args.batch) == ("http://localhost:8000", 2000, 1000)
+    args = parser.parse_args(["graph-sync", "--dataset", "HI-Small", "--tag", "demo", "--reset"])
+    assert (args.run, args.reset, args.idle_timeout) == ("sync", True, None)
+    args = parser.parse_args(["stream-score", "--dataset", "HI-Small", "--run", "d", "--reset"])
+    assert args.reset and args.first_message_timeout == 900.0
+
+
+def test_graph_export_and_the_bundle_run_on_a_made_up_lake(tmp_path, caplog):
+    from .investigation_lake import made_up_lake
+    from .test_bundle import made_up_docs
+
+    paths = made_up_lake(tmp_path / "data")
+    base = ["--data-dir", str(paths.data_dir)]
+    assert cli.main([*base, "graph-export", "--dataset", "HI-Small"]) == 0
+    assert (paths.graph_import_dir / "import.args").exists()
+    docs = made_up_docs(tmp_path)
+    out = tmp_path / "bundle"
+    command = ["desk-bundle", "--dataset", "HI-Small", "--bundle-dir", str(out)]
+    assert cli.main([*base, *command, "--docs-dir", str(docs)]) == 0
+    assert (out / "NOTICE").exists() and (out / "hi-small.json").exists()
+    report = ["investigation-report", "--dataset", "HI-Small", "--bundle-dir", str(out)]
+    assert cli.main([*base, *report, "--docs-dir", str(docs)]) == 0
+    text = (docs / "investigation.md").read_text(encoding="utf-8")
+    assert "neighbourhood_hop.cypher" in text and "/score/batch" in text
+    assert "10:0000A0001" not in text  # no account of the lake in the write-up
+
+
+def test_a_missing_lake_is_reported_without_a_traceback(tmp_path, caplog):
+    assert cli.main(["--data-dir", str(tmp_path), "graph-export", "--dataset", "HI-Small"]) == 1
+    assert "not found" in caplog.text
