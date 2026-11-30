@@ -59,13 +59,14 @@ services:
 
   # Online scoring (profile `streaming`): an Apache Kafka broker in KRaft mode, one node that is
   # broker and controller at once, and the producer and scorer in a Python image without Spark.
-  # `docker compose up spark` and the other services are unaffected by the profile.
+  # `docker compose up spark` and the other services are unaffected by the profile. The broker
+  # is part of the `demo` profile too.
   #   docker compose --profile streaming up -d kafka
   #   docker compose run --rm stream fincrime stream-produce --dataset HI-Small
   #   docker compose run --rm stream fincrime stream-score --dataset HI-Small --run small
   #   docker compose --profile streaming down          (the topics stay in the kafka-data volume)
   kafka:
-    profiles: [streaming]
+    profiles: [streaming, demo]
     image: apache/kafka:4.4.0
     hostname: kafka
     environment:
@@ -117,5 +118,300 @@ services:
       kafka:
         condition: service_healthy
 
+  # The investigation graph (profile `graph`): Neo4j Community, one database per dataset in the
+  # neo4j-data volume (hi-small, hi-medium). Community serves one database at a time:
+  # FINCRIME_NEO4J_DATABASE picks it, and FINCRIME_GRAPH_DATASET names its dataset. Starting the
+  # server first runs neo4j-import, which bulk-loads that database from the files of
+  # `fincrime graph-export` unless it was loaded already (FINCRIME_GRAPH_REIMPORT=1 loads again).
+  #   docker compose run --rm spark fincrime graph-export --dataset HI-Small
+  #   docker compose --profile graph up -d neo4j
+  #   docker compose --profile graph --profile service run --rm graph-index
+  #   (another dataset, with the server stopped:)
+  #   docker compose --profile graph run --rm neo4j-import import HI-Medium hi-medium
+  # The password comes from FINCRIME_NEO4J_PASSWORD; the default is for a local machine only.
+  neo4j:
+    profiles: [graph, service, demo]
+    image: neo4j:2026.10.2-community
+    hostname: neo4j
+    environment:
+      NEO4J_AUTH: neo4j/${FINCRIME_NEO4J_PASSWORD:-fincrime-local}
+      NEO4J_initial_dbms_default__database: ${FINCRIME_NEO4J_DATABASE:-hi-small}
+      NEO4J_server_memory_heap_initial__size: ${FINCRIME_NEO4J_HEAP:-2g}
+      NEO4J_server_memory_heap_max__size: ${FINCRIME_NEO4J_HEAP:-2g}
+      NEO4J_server_memory_pagecache_size: ${FINCRIME_NEO4J_PAGECACHE:-2g}
+      # Long investigation queries are cut off rather than left to run.
+      NEO4J_db_transaction_timeout: 60s
+    volumes:
+      - neo4j-data:/data
+    ports:
+      - "127.0.0.1:${FINCRIME_NEO4J_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${FINCRIME_NEO4J_BOLT_PORT:-7687}:7687"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 20s
+    depends_on:
+      neo4j-import:
+        condition: service_completed_successfully
+
+  neo4j-import:
+    profiles: [graph, service, demo]
+    image: neo4j:2026.10.2-community
+    entrypoint: ["bash", "/scripts/import.sh"]
+    command:
+      - import
+      - ${FINCRIME_GRAPH_DATASET:-HI-Small}
+      - ${FINCRIME_NEO4J_DATABASE:-hi-small}
+    environment:
+      FINCRIME_GRAPH_REIMPORT: ${FINCRIME_GRAPH_REIMPORT:-0}
+    volumes:
+      - neo4j-data:/data
+      - ${FINCRIME_HOST_DATA_DIR:-./data}/neo4j/import:/import
+      - ./docker/neo4j/import.sh:/scripts/import.sh:ro
+
+  # A throwaway Neo4j for the graph's integration tests (profile `test`): its store is in
+  # memory and every start is empty.
+  #   docker compose --profile test up -d neo4j-test
+  #   docker compose run --rm -e FINCRIME_NEO4J_TEST_URI=bolt://neo4j-test:7687 spark \
+  #       pytest tests/test_graph_store.py
+  neo4j-test:
+    profiles: [test]
+    image: neo4j:2026.10.2-community
+    hostname: neo4j-test
+    environment:
+      NEO4J_AUTH: neo4j/fincrime-test
+      NEO4J_server_memory_heap_max__size: 512m
+      NEO4J_server_memory_pagecache_size: 128m
+    tmpfs:
+      - /data
+    ports:
+      - "127.0.0.1:${FINCRIME_NEO4J_TEST_PORT:-7688}:7687"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:7474 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # The investigation service and the investigator desk (profile `service`), in the stream
+  # image (Python without Spark). The service reads the graph and scores transfers with the
+  # streaming scorer's state, which it builds up to the test split at start-up (/health tells
+  # when it is ready); the desk talks to it. OpenAPI documentation: http://localhost:8000/docs.
+  #   docker compose --profile service up -d api desk        (after the graph, see above)
+  #   docker compose --profile desk up desk-bundle             (the desk on app/bundle only)
+  api:
+    profiles: [service, demo]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command:
+      - fincrime
+      - serve
+      - --dataset
+      - ${FINCRIME_GRAPH_DATASET:-HI-Small}
+      - --host
+      - 0.0.0.0
+      - --score-from
+      - ${FINCRIME_SCORE_FROM:-test}
+    environment:
+      FINCRIME_DATA_DIR: /workspace/data
+      FINCRIME_NEO4J_URI: bolt://neo4j:7687
+      FINCRIME_NEO4J_PASSWORD: ${FINCRIME_NEO4J_PASSWORD:-fincrime-local}
+      FINCRIME_NEO4J_DATABASE: ${FINCRIME_NEO4J_DATABASE:-hi-small}
+    volumes:
+      - .:/workspace
+      - ${FINCRIME_HOST_DATA_DIR:-./data}:/workspace/data
+    ports:
+      - "127.0.0.1:${FINCRIME_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+    depends_on:
+      graph-index:
+        condition: service_completed_successfully
+
+  # Creates the graph's constraints and indexes (idempotent) before the service starts.
+  graph-index:
+    profiles: [service, demo]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command: ["fincrime", "graph-index", "--dataset", "${FINCRIME_GRAPH_DATASET:-HI-Small}"]
+    environment:
+      FINCRIME_DATA_DIR: /workspace/data
+      FINCRIME_NEO4J_URI: bolt://neo4j:7687
+      FINCRIME_NEO4J_PASSWORD: ${FINCRIME_NEO4J_PASSWORD:-fincrime-local}
+      FINCRIME_NEO4J_DATABASE: ${FINCRIME_NEO4J_DATABASE:-hi-small}
+    volumes:
+      - .:/workspace
+      - ${FINCRIME_HOST_DATA_DIR:-./data}:/workspace/data
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+  desk:
+    profiles: [service, demo]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command: &desk-command
+      - streamlit
+      - run
+      - app/streamlit_app.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+    environment:
+      FINCRIME_DESK_MODE: live
+      FINCRIME_API_URL: http://api:8000
+    volumes:
+      - .:/workspace
+    ports:
+      - "127.0.0.1:${FINCRIME_DESK_PORT:-8501}:8501"
+    depends_on:
+      api:
+        condition: service_started
+
+  desk-bundle:
+    profiles: [desk]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command: *desk-command
+    environment:
+      FINCRIME_DESK_MODE: bundle
+    volumes:
+      - .:/workspace
+    ports:
+      - "127.0.0.1:${FINCRIME_DESK_BUNDLE_PORT:-8502}:8501"
+
+  # The full demo (profile `demo`): Kafka, a paced replay of the test split, the streaming
+  # scorer, the synchronisation of its alerts into the graph, Neo4j, the service and the desk.
+  #   docker compose --profile demo up -d desk graph-sync demo-produce demo-score
+  #   then http://localhost:8501 (the desk, live) and http://localhost:8000/docs (the service)
+  # (naming the services keeps `up` from starting spark and gnn, which have no profile).
+  # Needs the lake of the dataset (through stream-prepare and the case queue) and the graph's
+  # files (fincrime graph-export). Every `up` starts the replay again from the test split's start.
+  demo-topics:
+    profiles: [demo]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command:
+      - fincrime
+      - stream-topics
+      - --dataset
+      - ${FINCRIME_GRAPH_DATASET:-HI-Small}
+      - --tag
+      - demo
+      - --recreate
+    environment: &demo-environment
+      FINCRIME_DATA_DIR: /workspace/data
+      FINCRIME_KAFKA_BOOTSTRAP: kafka:9092
+      FINCRIME_NEO4J_URI: bolt://neo4j:7687
+      FINCRIME_NEO4J_PASSWORD: ${FINCRIME_NEO4J_PASSWORD:-fincrime-local}
+      FINCRIME_NEO4J_DATABASE: ${FINCRIME_NEO4J_DATABASE:-hi-small}
+    volumes: &demo-volumes
+      - .:/workspace
+      - ${FINCRIME_HOST_DATA_DIR:-./data}:/workspace/data
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  demo-produce:
+    profiles: [demo]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command:
+      - fincrime
+      - stream-produce
+      - --dataset
+      - ${FINCRIME_GRAPH_DATASET:-HI-Small}
+      - --tag
+      - demo
+      - --speedup
+      - ${FINCRIME_DEMO_SPEEDUP:-60}
+    environment: *demo-environment
+    volumes: *demo-volumes
+    depends_on:
+      demo-topics:
+        condition: service_completed_successfully
+
+  demo-score:
+    profiles: [demo]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command:
+      - fincrime
+      - stream-score
+      - --dataset
+      - ${FINCRIME_GRAPH_DATASET:-HI-Small}
+      - --tag
+      - demo
+      - --run
+      - demo
+      - --reset
+      - --no-features
+      - --idle-timeout
+      - "600"
+      - --first-message-timeout
+      - "3600"
+    environment: *demo-environment
+    volumes: *demo-volumes
+    depends_on:
+      demo-topics:
+        condition: service_completed_successfully
+
+  graph-sync:
+    profiles: [demo]
+    image: fincrime-stream:latest
+    working_dir: /workspace
+    user: "${FINCRIME_UID:-185}:${FINCRIME_GID:-185}"
+    command:
+      - fincrime
+      - graph-sync
+      - --dataset
+      - ${FINCRIME_GRAPH_DATASET:-HI-Small}
+      - --tag
+      - demo
+      - --run
+      - demo
+      - --reset
+    environment: *demo-environment
+    volumes: *demo-volumes
+    restart: on-failure
+    depends_on:
+      demo-topics:
+        condition: service_completed_successfully
+      graph-index:
+        condition: service_completed_successfully
+
+  # Headless captures of the desk for the README (profile `screenshots`), with Playwright's
+  # image (its browsers; the Python package of the same version goes into a throwaway folder
+  # of the container): the desk in bundle mode must be up (desk-bundle).
+  #   docker compose --profile desk up -d desk-bundle
+  #   docker compose --profile screenshots run --rm screenshots
+  screenshots:
+    profiles: [screenshots]
+    image: mcr.microsoft.com/playwright/python:v1.65.2-noble
+    working_dir: /workspace
+    command:
+      - bash
+      - -c
+      - >-
+        pip install -q --target /tmp/capture playwright==1.65.2 &&
+        PYTHONPATH=/tmp/capture python docker/screenshots/capture.py --url http://desk-bundle:8501
+    volumes:
+      - .:/workspace
+    shm_size: 1gb
+
 volumes:
   kafka-data:
+  neo4j-data:

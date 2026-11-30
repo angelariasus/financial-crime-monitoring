@@ -1,5 +1,6 @@
-# The streaming producer and scorer (fincrime stream-produce, stream-score, stream-parity): the
-# project's Python 3.12 environment without Spark. Nothing this image runs starts a JVM, so it
+# The streaming producer and scorer (fincrime stream-produce, stream-score, stream-parity), the
+# investigation service (fincrime serve) and the investigator desk (Streamlit): the project's
+# Python 3.12 environment without Spark. Nothing this image runs starts a JVM, so it
 # has none and leaves PySpark out of the environment; the Kafka client (confluent-kafka) ships
 # librdkafka in its wheel. The broker is the apache/kafka image of docker-compose.yml.
 #
@@ -30,6 +31,7 @@ RUN uv python install \
 COPY README.md LICENSE ./
 COPY src ./src
 RUN uv sync --locked --no-install-package pyspark \
+    && /opt/venv/bin/python -c "import fastapi, neo4j, streamlit, uvicorn, fincrime.service" \
     && /opt/venv/bin/python -c "import confluent_kafka, lightgbm, igraph, fincrime.stream_kafka; \
 print('confluent-kafka', confluent_kafka.version(), 'librdkafka', confluent_kafka.libversion()[0])"
 
