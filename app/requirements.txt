@@ -1,0 +1,5 @@
+# The investigator desk in bundle mode, as Streamlit Community Cloud installs it: a dependency
+# file next to the entry point takes precedence over the repository's uv.lock. Kept on the
+# versions of uv.lock.
+streamlit==1.67.0
+streamlit-cytoscape==0.2.1
