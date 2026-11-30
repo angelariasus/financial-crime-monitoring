@@ -222,6 +222,28 @@ class DatasetPaths:
         return self.stream_dir / "runs" / run
 
     @property
+    def graph_dir(self) -> Path:
+        """What ``fincrime graph-export`` and ``graph-index`` record about the investigation
+        graph (counts, timings), next to the lake tables it is built from."""
+        return self.gold_dir / "graph"
+
+    @property
+    def graph_import_dir(self) -> Path:
+        """The bulk files of ``neo4j-admin database import``; outside the lake, mounted at
+        ``/import/<dataset>`` in the Neo4j container."""
+        return self.data_dir / "neo4j" / "import" / self.dataset
+
+    @property
+    def graph_database(self) -> str:
+        """The Neo4j database of the dataset: its name in lower case (``hi-small``)."""
+        return self.dataset.lower()
+
+    @property
+    def service_dir(self) -> Path:
+        """Measurements of the investigation service: scoring parity and latencies."""
+        return self.gold_dir / "service"
+
+    @property
     def mlflow_dir(self) -> Path:
         """The local MLflow tracking store, shared by every dataset."""
         return self.data_dir / "mlruns"
