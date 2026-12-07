@@ -26,6 +26,11 @@ when their last transfer happens; transaction scenarios when the transfer happen
 distinct counterparties in the train split. Account scenarios leave them out unless configured
 otherwise; the cycle search never goes through them.
 
+**Exact sums.** Dollar values are summed as decimals with ``USD_DECIMAL``'s places (each
+transfer's dollar amount rounded once to them), which add up exactly in any order: a floating-point
+sum would depend on how the rows are partitioned, and a ratio that lands on a grid value (a weekly
+payer at twice its baseline, say) could fall on either side of it from one run to the next.
+
 Each alert carries ``transaction_ids``, the transactions that caused it, sorted; an account
 alert keeps every transfer of the window that its rule counted.
 """
@@ -43,6 +48,7 @@ from typing import Any
 from pyspark import StorageLevel
 from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
+from pyspark.sql.types import DecimalType
 
 from fincrime import fx, graph
 from fincrime.datasets import DatasetPaths
@@ -103,6 +109,16 @@ _BUILT = (
 _KEY = ["account_key", "split", "eval_day"]
 _SECONDS_PER_DAY = 86_400
 MAX_PRUNE_ROUNDS = 50
+
+
+# Dollar amounts are summed as decimals of this type (28 whole digits, 10 decimal places).
+USD_DECIMAL = DecimalType(38, 10)
+
+
+def usd_sum(column: Column, *, exact: bool = False) -> Column:
+    """The exact sum of a dollar column, as a double (or as a decimal with ``exact``)."""
+    total = F.sum(column.cast(USD_DECIMAL))
+    return total if exact else total.cast("double")
 
 
 class RulesError(RuntimeError):
@@ -341,7 +357,7 @@ def structuring(ctx: Context, scenario: Any) -> DataFrame:
         rows,
         "transfers",
         transfers=F.count(F.lit(1)),
-        total_usd=F.sum("amount_usd"),
+        total_usd=usd_sum(F.col("amount_usd")),
         counterparties=F.count_distinct("receiver_key"),
     )
 
@@ -365,7 +381,7 @@ def fan(ctx: Context, scenario: Any) -> DataFrame:
         "counterparties",
         counterparties=F.count_distinct("counterparty"),
         transfers=F.count(F.lit(1)),
-        total_usd=F.sum("amount_usd"),
+        total_usd=usd_sum(F.col("amount_usd")),
     )
 
 
@@ -414,7 +430,7 @@ def _in_then_out(
         seen.groupBy(*_KEY, "window_start", "window_end")
         .agg(
             F.min(F.when(is_in, F.col("timestamp"))).alias("first_in"),
-            F.sum(F.when(is_in, F.col("amount_usd"))).alias("in_usd"),
+            usd_sum(F.when(is_in, F.col("amount_usd"))).alias("in_usd"),
             F.count(F.when(is_in, F.lit(1))).alias("in_transfers"),
             F.max(F.when(is_in, F.col("is_new"))).alias("_new_in"),
             F.max(F.when(is_in, F.col("timestamp"))).alias("_last_in"),
@@ -428,7 +444,7 @@ def _in_then_out(
         .where(after & out_filter())
         .groupBy(*_KEY)
         .agg(
-            F.sum("amount_usd").alias("out_usd"),
+            usd_sum(F.col("amount_usd")).alias("out_usd"),
             F.count(F.lit(1)).alias("out_transfers"),
             F.max("is_new").alias("_new_out"),
             F.max("timestamp").alias("_last_out"),
@@ -538,14 +554,16 @@ def activity_change(ctx: Context, scenario: Any) -> DataFrame:
         windowed(rows, points, 1)
         .groupBy(*_KEY, "window_start", "window_end")
         .agg(
-            F.sum("amount_usd").alias("current_usd"),
+            usd_sum(F.col("amount_usd")).alias("current_usd"),
             F.count(F.lit(1)).alias("transfers"),
             F.max("is_new").alias("_new"),
             F.max("timestamp").alias("alert_time"),
         )
     )
     current = current.where(F.col("_new") & (F.col("current_usd") >= p.min_current_usd))
-    daily = rows.groupBy("account_key", "transaction_date").agg(F.sum("amount_usd").alias("usd"))
+    daily = rows.groupBy("account_key", "transaction_date").agg(
+        usd_sum(F.col("amount_usd"), exact=True).alias("usd")
+    )
     past = (
         daily.withColumn(
             "eval_day",
@@ -556,7 +574,7 @@ def activity_change(ctx: Context, scenario: Any) -> DataFrame:
             ),
         )
         .groupBy("account_key", "eval_day")
-        .agg(F.sum("usd").alias("history_usd"))
+        .agg(F.sum("usd").cast("double").alias("history_usd"))
     )
     data_start = ctx.cutoffs.start.date()
     history_days = F.least(F.lit(history), F.datediff("eval_day", F.lit(data_start)))
@@ -638,7 +656,7 @@ def cycle(ctx: Context, scenario: Any) -> DataFrame:
         .agg(
             F.min("timestamp").alias("t0"),
             F.max("timestamp").alias("t1"),
-            F.sum("amount_usd").alias("usd"),
+            usd_sum(F.col("amount_usd")).alias("usd"),
             F.collect_list("transaction_id").alias("ids"),
         )
         .where(F.col("usd") >= floor)
