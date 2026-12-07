@@ -10,10 +10,13 @@ from prefect.testing.utilities import prefect_test_harness
 from fincrime import cli, flow
 from fincrime.datasets import DatasetPaths
 from fincrime.validation_findings import (
+    RESOLUTIONS,
     RULES,
+    STATUSES,
     findings,
     g,
     prefix,
+    resolve,
     seed_spread,
     untyped_gap,
     write_register,
@@ -139,6 +142,40 @@ def test_rules_do_not_fail_on_missing_parts_and_the_register_round_trips(tmp_pat
     }
 
 
+def test_the_register_keeps_the_first_findings_and_rechecks_them_on_current_artefacts():
+    leaky = {
+        "prefix": [
+            {
+                "cut": "2030-01-05T12:00",
+                "rates": "full",
+                "rows_compared": 10,
+                "values_compared": 100,
+                "values_different": 3,
+                "features_different": {"x": {"rows_different": 3, "max_relative_difference": 1e-4}},
+            }
+        ]
+    }
+    clean = {"prefix": [{**leaky["prefix"][0], "values_different": 0, "features_different": {}}]}
+    first = findings([made_up(leakage=leaky)])
+    assert [f["id"] for f in first] == ["VAL-19"]
+    register = resolve(first, [made_up(leakage=clean)], first_run=True)
+    entry = register[0]
+    assert entry["severity"] == "medium" and entry["evidence"] == first[0]["evidence"]
+    assert entry["status"] == "fixed"
+    assert entry["resolution"]["recheck"] == {"raised": False}
+    checks = entry["resolution"]["evidence_after"]["prefix_checks"]
+    assert checks["HI-Small cut 2030-01-05T12:00 (full rates)"]["values_different"] == 0
+    assert "src/fincrime/history.py" in entry["resolution"]["files"]
+
+
+def test_every_finding_has_a_resolution_with_a_known_status():
+    assert sorted(RESOLUTIONS) == [f"VAL-{i:02d}" for i in range(1, 22)]
+    for fid, resolution in RESOLUTIONS.items():
+        if not callable(resolution.status):
+            assert resolution.status in STATUSES and resolution.status != "open", fid
+        assert resolution.action, fid
+
+
 @pytest.mark.parametrize(
     "command",
     [
@@ -147,6 +184,7 @@ def test_rules_do_not_fail_on_missing_parts_and_the_register_round_trips(tmp_pat
         "validate-prefix",
         "validate-runs",
         "validate-transfer",
+        "untyped",
         "validation-report",
         "validation-pipeline",
     ],

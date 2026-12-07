@@ -48,6 +48,7 @@ def test_without_a_command_prints_help(capsys):
         "desk-bundle",
         "investigation-report",
         "investigation-pipeline",
+        "untyped",
     ],
 )
 def test_every_command_requires_a_known_dataset(command, capsys):

@@ -202,6 +202,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="try the hyperparameters of this dataset's latest run as the first trial",
     )
     train.add_argument("--run-name", help="name of the run directory (default: lgbm-<time>)")
+    train.add_argument(
+        "--rescore",
+        metavar="RUN",
+        help="fit nothing: score the models of this earlier run on the current feature table,"
+        " fix the operating points again on validation and read test once",
+    )
     train.add_argument("--no-ablations", action="store_true", help="skip the ablation models")
     train.add_argument("--no-mlflow", action="store_true", help="do not log to MLflow")
     cases = add_command(
@@ -443,6 +449,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     _add_stream_commands(commands, add_command)
     _add_validation_commands(commands, add_command)
+    _add_reference_command(commands)
     _add_investigation_commands(commands, add_command)
 
     report = commands.add_parser(
@@ -694,6 +701,16 @@ def _add_validation_commands(commands: Any, add_command: Callable[..., Any]) -> 
         " split; write gold/validation/transfer-<model dataset>.json.",
     )
     transfer.add_argument("--model-from", required=True, choices=DATASETS)
+    untyped = add_command(
+        "untyped",
+        "try detectors aimed at untyped laundering, chosen on validation",
+        "Fit a LightGBM on untyped laundering (in no listed attempt) with the champion's"
+        " hyperparameters, and evaluate it, the champion and two rules (high-degree senders"
+        " paying by cash, cheque, card or bitcoin; accounts with laundering in train) on"
+        " untyped laundering against licit transfers: choose on validation, then read test"
+        " once; write gold/untyped/untyped.json.",
+    )
+    untyped.add_argument("--threads", type=int, default=0, help="LightGBM threads (0: all)")
     pipeline = commands.add_parser(
         "validation-pipeline",
         help="run the whole validation as one Prefect flow",
@@ -731,6 +748,40 @@ def _add_validation_commands(commands: Any, add_command: Callable[..., Any]) -> 
     report.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
     report.add_argument(
         "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
+    )
+    report.add_argument(
+        "--first-run",
+        type=Path,
+        help="where the validation as first run is kept, with the same lake layout (default:"
+        " <data dir>/baseline): the register's findings come from it, their re-check from the"
+        " current artefacts",
+    )
+
+
+def _add_reference_command(commands: Any) -> None:
+    reference = commands.add_parser(
+        "reference-docs",
+        help="render docs/architecture.md, docs/methodology.md and docs/data_dictionary.md",
+        description="Write the architecture (from docker-compose.yml and the command-line"
+        " parser), the methodology (from the splits, the operating points, the queue and the"
+        " validation) and the data dictionary (from the lake's Parquet schemas, no rows read;"
+        " the first --dataset's layout) to --docs-dir.",
+    )
+    reference.add_argument("--dataset", required=True, nargs="+", choices=DATASETS)
+    reference.add_argument(
+        "--docs-dir", type=Path, default=Path("docs"), help="where to write (default: docs)"
+    )
+    reference.add_argument(
+        "--compose-file",
+        type=Path,
+        default=Path("docker-compose.yml"),
+        help="the compose file to describe (default: docker-compose.yml)",
+    )
+    reference.add_argument(
+        "--readme",
+        type=Path,
+        default=Path("README.md"),
+        help="the README whose results block is rewritten (default: README.md)",
     )
 
 
@@ -1157,10 +1208,20 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
         )
         log.info("flow result: %s", json.dumps(result, default=str)[:2000])
         return 0
+    if args.command == "reference-docs":
+        from fincrime.reference_docs import write_reference_docs
+
+        written = write_reference_docs(
+            args.data_dir, args.dataset, args.docs_dir, args.compose_file, args.readme
+        )
+        log.info("wrote %d files to %s", len(written), args.docs_dir)
+        return 0
     if args.command == "validation-report":
         from fincrime.validation_report import render_validation_report
 
-        written = render_validation_report(args.data_dir, args.dataset, args.docs_dir)
+        written = render_validation_report(
+            args.data_dir, args.dataset, args.docs_dir, args.first_run
+        )
         log.info("wrote %d files to %s", len(written), args.docs_dir)
         log.info("validation-report done in %.1f s", time.perf_counter() - started)
         return 0
@@ -1294,6 +1355,7 @@ def _run(args: argparse.Namespace, log: logging.Logger, started: float) -> int:
             search_timeout_min=args.search_timeout_min,
             shap_rows=args.shap,
             ablations=not args.no_ablations,
+            rescore_run=args.rescore,
         )
         document = train_model(
             paths,
@@ -1395,6 +1457,7 @@ VALIDATION_COMMANDS = (
     "validate-prefix",
     "validate-runs",
     "validate-transfer",
+    "untyped",
 )
 
 
@@ -1451,6 +1514,11 @@ def _run_validation(
 
         document = transfer(paths, DatasetPaths(args.data_dir, args.model_from))
         log.info("transfer written (%s rows scored)", document["rows"])
+    elif args.command == "untyped":
+        from fincrime.untyped import evaluate_untyped
+
+        document = evaluate_untyped(paths, threads=args.threads)
+        log.info("untyped detectors: adopted %s", document["adopted"] or "none")
     log.info("%s %s done in %.1f s", args.command, args.dataset, time.perf_counter() - started)
     return 0
 
