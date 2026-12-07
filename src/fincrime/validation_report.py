@@ -496,9 +496,25 @@ FIGURE_BUILDERS = {
 }
 
 
-def render_validation_report(data_dir: Path, datasets: Sequence[str], docs_dir: Path) -> list[Path]:
+def first_run_dir(data_dir: Path) -> Path:
+    """Where the validation as first run is kept: a copy of its ``gold`` JSON files, made
+    before the findings were fixed, so that the register can show what was found."""
+    return data_dir / "baseline"
+
+
+def render_validation_report(
+    data_dir: Path,
+    datasets: Sequence[str],
+    docs_dir: Path,
+    first_run: Path | None = None,
+) -> list[Path]:
+    """The charts, ``validation.md``, the findings register and the model cards.
+
+    The findings and their severity come from the validation as first run (``first_run``,
+    default ``first_run_dir``; the current artefacts when it does not exist); everything else,
+    and the re-check of each finding, from the current artefacts."""
     from fincrime.model_cards import write_model_cards
-    from fincrime.validation_findings import findings, write_register
+    from fincrime.validation_findings import findings, resolve, write_register
     from fincrime.validation_writeup import write_validation_doc
 
     validations = [load_validation(data_dir, d) for d in datasets]
@@ -506,7 +522,12 @@ def render_validation_report(data_dir: Path, datasets: Sequence[str], docs_dir: 
         builder(validations, docs_dir / "figures" / f"{name}.png")
         for name, builder in FIGURE_BUILDERS.items()
     ]
-    register = findings(validations)
+    first = first_run if first_run is not None else first_run_dir(data_dir)
+    found = (first / "lake").exists() and all(
+        (DatasetPaths(first, d).gold_dir / "validation").exists() for d in datasets
+    )
+    originals = [load_validation(first, d) for d in datasets] if found else validations
+    register = resolve(findings(originals), validations, first_run=found)
     written.append(write_register(register, docs_dir / "validation_findings.yaml"))
     written.append(write_validation_doc(validations, register, docs_dir / "validation.md"))
     written += write_model_cards(validations, register, docs_dir / "model_cards")

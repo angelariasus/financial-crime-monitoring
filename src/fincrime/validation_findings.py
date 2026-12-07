@@ -10,12 +10,22 @@ those numbers, so a rerun on other results gives another register. A finding has
   (limited effect, or a point of method, documentation or reproducibility);
 * ``component``: what it is about (the champion, the GNN, the rules, the queue, ...);
 * ``datasets``, ``title``, ``evidence`` (numbers, each computed by code) and a
-  ``recommendation``; ``status`` is ``open``: findings are fixed later, not here.
+  ``recommendation``;
+* ``status`` and ``resolution``: what was done about it (``RESOLUTIONS``: fixed, mitigated or
+  accepted with its rationale, and the files changed), and the same rule run again on the
+  current artefacts (``recheck``), with the numbers that show the outcome
+  (``evidence_after``).
 
-The criteria of each rule are in its docstring and repeated in ``docs/validation.md``.
+The register is built from two sets of artefacts: the findings, their severity and their
+evidence come from the validation as first run (kept under ``<data dir>/baseline``); the
+re-check comes from the artefacts after the fixes. Without a first run, both are the current
+artefacts. The criteria of each rule are in its docstring and repeated in
+``docs/validation.md``.
 """
 
+import json
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +35,9 @@ from fincrime.validation_report import Validation
 from fincrime.validation_stats import PSI_MAJOR, classify_differences
 
 SEVERITIES = ("high", "medium", "low")
+# Features made of dollar sums or of rule candidates compared with a threshold.
+DOLLAR_LIKE = ("_usd", "pass_ratio", "rule_")
+STATUSES = ("open", "fixed", "mitigated", "accepted")
 METRIC_LABELS = {
     "pr_auc": "PR-AUC",
     "best_f1:f1": "F1 at the best-F1 threshold",
@@ -916,6 +929,7 @@ def prefix(vs: Sequence[Validation]) -> Finding | None:
     floating-point sum): medium if it changes a decision of the champion or its effect was not
     measured, low otherwise. No finding when nothing changes."""
     evidence, structural, rounding = {}, False, False
+    moved: set[str] = set()
     for v in _full(vs):
         runs = [p for p in g(v.part("leakage"), "prefix", default=[]) if p.get("rates") == "full"]
         for p in runs:
@@ -938,6 +952,7 @@ def prefix(vs: Sequence[Validation]) -> Finding | None:
                 "score_effect": p.get("score_effect"),
             }
             structural |= bool(kinds["other"])
+            moved |= set(kinds["rounding"]) | set(kinds["threshold_ties"])
             effect = p.get("score_effect")
             changes = (
                 None
@@ -953,8 +968,14 @@ def prefix(vs: Sequence[Validation]) -> Finding | None:
         "features (history windows)",
         "Features of earlier transactions change beyond rounding when later rows are removed"
         if structural
-        else "Through floating-point rounding, later rows move earlier transactions' dollar sums"
-        " and rule candidates that sit on a threshold",
+        else (
+            "Through floating-point rounding, later rows move earlier transactions' dollar sums"
+            " and rule candidates that sit on a threshold"
+            if all(any(k in f for k in DOLLAR_LIKE) for f in moved)
+            else "Through floating-point rounding, later rows move a few values of "
+            + ", ".join(f"`{f}`" for f in sorted(moved))
+            + " in their last bits"
+        ),
         list(dict.fromkeys(k.split(" cut")[0] for k in evidence)),
         evidence,
         "Compute each account's window sums from its own transfers (or in exact arithmetic)"
@@ -1058,12 +1079,388 @@ def findings(validations: Sequence[Validation]) -> list[Finding]:
     return sorted(out, key=lambda f: (order[f["severity"]], f["id"]))
 
 
+# Resolutions ----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Resolution:
+    """What was done about a finding: ``status`` (or a function of the current artefacts that
+    gives it), ``action`` (and, for an accepted finding, why), the files changed, and a function
+    of the current artefacts that gives the numbers showing the outcome."""
+
+    status: str | Callable[[Sequence[Validation]], str]
+    action: str
+    files: tuple[str, ...] = ()
+    after: Callable[[Sequence[Validation]], dict[str, Any]] | None = None
+
+
+def _read_json(path: Path) -> dict[str, Any] | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _untyped(v: Validation) -> dict[str, Any] | None:
+    return _read_json(v.paths.gold_dir / "untyped" / "untyped.json")
+
+
+def untyped_after(vs: Sequence[Validation]) -> dict[str, Any]:
+    """Per dataset: each detector aimed at untyped laundering, its best validation precision
+    within the volume limit against the reference, whether it was adopted, and on test (read
+    once, after the choice) its precision and recall at that volume."""
+    out: dict[str, Any] = {}
+    for v in _full(vs):
+        u = _untyped(v)
+        if not u:
+            continue
+        rows: dict[str, Any] = {}
+        for name, d in u["decisions"].items():
+            test = g(u, "test", "detectors", name, default={})
+            if "volumes" in test:
+                cell = test["volumes"].get(str(int(d["at_volume_per_10k"])), {})
+            else:
+                cell = test
+            rows[name] = {
+                "validation_precision": d["best_validation_precision"],
+                "at_per_10k": d["at_volume_per_10k"],
+                "adopted": d["adopted"],
+                "test_precision": cell.get("precision"),
+                "test_recall": cell.get("recall"),
+            }
+        out[v.dataset] = {
+            "untyped_validation": g(u, "validation", "untyped"),
+            "untyped_test": g(u, "test", "untyped"),
+            "reference_precision": g(u, "validation", "champion_all_laundering", "precision"),
+            "champion_untyped_pr_auc": {
+                "validation": g(u, "validation", "detectors", "champion", "pr_auc"),
+                "test": g(u, "test", "detectors", "champion", "pr_auc"),
+            },
+            "detectors": rows,
+        }
+    return out
+
+
+def untyped_status(vs: Sequence[Validation]) -> str:
+    adopted = [a for v in _full(vs) if (u := _untyped(v)) for a in u.get("adopted", [])]
+    return "mitigated" if adopted else "accepted"
+
+
+def prefix_after(vs: Sequence[Validation]) -> dict[str, Any]:
+    """Every prefix check on the current artefacts: values compared and values that differ."""
+    out = {}
+    for v in _full(vs):
+        for p in g(v.part("leakage"), "prefix", default=[]):
+            out[f"{v.dataset} cut {p['cut']} ({p['rates']} rates)"] = {
+                "values_compared": p["values_compared"],
+                "values_different": p["values_different"],
+                "features_different": sorted(p.get("features_different") or {}),
+            }
+    return out
+
+
+def exact_sums_after(vs: Sequence[Validation]) -> dict[str, Any]:
+    """The prefix checks now, and the champion rescored on the exact sums: the rule that chose
+    rescoring over retraining (on validation) and the effect on test (``fincrime.rescoring``)."""
+    from fincrime.rescoring import rescore_effect
+    from fincrime.validation_report import first_run_dir
+
+    out: dict[str, Any] = {"prefix_checks": prefix_after(vs)}
+    for v in _full(vs):
+        effect = rescore_effect(first_run_dir(v.paths.data_dir), v.paths.data_dir, v.dataset)
+        if effect:
+            out[f"{v.dataset} champion"] = {
+                k: effect[k] for k in ("verdict", "rule", "validation", "test") if k in effect
+            }
+    return out
+
+
+def prefix_status(vs: Sequence[Validation]) -> str:
+    """Fixed when no prefix check with the full data's rates finds a difference any more;
+    mitigated when some values still differ (they are listed in the evidence)."""
+    left = [
+        p["values_different"]
+        for v in _full(vs)
+        for p in g(v.part("leakage"), "prefix", default=[])
+        if p.get("rates") == "full"
+    ]
+    return "fixed" if left and not any(left) else "mitigated"
+
+
+def reproduced_after(vs: Sequence[Validation]) -> dict[str, Any]:
+    """Per dataset and split: the reported PR-AUC against the one recomputed from the scores."""
+    out = {}
+    for v in _full(vs):
+        rep = g(v.part("performance"), "reproduced", default={})
+        out[v.dataset] = {
+            s: {
+                "reported": e.get("reported_pr_auc"),
+                "from_stored_scores": e.get("recomputed_pr_auc"),
+            }
+            for s, e in rep.items()
+        }
+    return out
+
+
+def hyperparameters_after(vs: Sequence[Validation]) -> dict[str, Any]:
+    """Per dataset: the draws (validation PR-AUC, rounds kept) against the champion."""
+    out = {}
+    for v in _full(vs):
+        h = g(v.part("open_items"), "hyperparameters")
+        if not h:
+            continue
+        out[v.dataset] = {
+            "champion_validation_pr_auc": h.get("champion_validation_pr_auc"),
+            "minimum_rounds": max(
+                (
+                    r.get("min_rounds") or 1
+                    for r in v.runs.values()
+                    if r.get("kind") == "hyperparameters"
+                ),
+                default=None,
+            ),
+            "draws": [
+                {
+                    "run": p["run"],
+                    "validation_pr_auc": p["validation_pr_auc"],
+                    "rounds": p["rounds"],
+                }
+                for p in h.get("probes", [])
+            ],
+            "seed_sd_validation_pr_auc": g(
+                v.part("open_items"), "seeds", "spread", "validation_pr_auc", "sd"
+            ),
+        }
+    return out
+
+
+TEST_READ = (
+    " The choice is made after test was read (the finding came from it), so it is reported, not"
+    " made."
+)
+
+RESOLUTIONS: dict[str, Resolution] = {
+    "VAL-01": Resolution(
+        untyped_status,
+        "Four detectors aimed at untyped laundering were fitted or set on train and chosen on"
+        " validation (`fincrime untyped`): the champion's own score, a LightGBM trained on"
+        " untyped laundering alone with the champion's hyperparameters, a rule on high-degree"
+        " senders paying by cash, cheque, card or bitcoin (where the exploratory analysis found"
+        " a third of it), and a watch list of the accounts with laundering confirmed in train."
+        " A detector joins the queue only if, within 10 alerts per 10,000 transactions, its"
+        " validation precision reaches that of the least productive alerts the queue already"
+        " opens (the champion at 100 per 10,000); test was read once after that choice. Untyped"
+        " recall is reported on its own line in the model, prioritisation and validation"
+        " write-ups. In what a transaction monitor sees (the transfer, its accounts' history and"
+        " their graph), this laundering barely differs from licit transfers; a bank would"
+        " reach it through customer due diligence and risk rating of the entities, network"
+        " expansion around confirmed cases, information sharing with law enforcement and other"
+        " banks, and below-the-line sampling, not through a transaction rule.",
+        (
+            "src/fincrime/untyped.py",
+            "src/fincrime/cli.py",
+            "tests/test_untyped.py",
+            "docs/validation.md",
+        ),
+        untyped_after,
+    ),
+    "VAL-02": Resolution(
+        "accepted",
+        "The write-ups and the README quote test, not validation, as the expected performance,"
+        " with its interval; validation is where every threshold was fixed. The loss is measured"
+        " again on each new period by `fincrime validate`.",
+    ),
+    "VAL-03": Resolution(
+        "accepted",
+        "The tail stays a separate set, reported apart and never as evidence of performance: it"
+        " measures how the simulation's attempts wind down, at a prevalence no bank sees.",
+    ),
+    "VAL-04": Resolution(
+        "accepted",
+        "Not fixed: train cannot start after the 7-day window is full, because HI-Small's train"
+        " split is shorter than that window and HI-Medium's only a little longer; relative"
+        " features would be a modelling change chosen after test was read. The decisions are"
+        " stable where it matters: the score's PSI in the alert bins stays small and permuting"
+        " the most drifted features moves test PR-AUC by at most a few hundredths (evidence"
+        " above); `fincrime validate` keeps monitoring both.",
+    ),
+    "VAL-05": Resolution(
+        "accepted",
+        "Kept: permuting `hour` or `weekday` costs under a hundredth of test PR-AUC. Dropping"
+        " them means retraining, a choice that would be made after test was read; flagged for the"
+        " next retraining instead.",
+    ),
+    "VAL-06": Resolution(
+        "mitigated",
+        "The champion is reported with its spread over five runs (its own and four other seeds)"
+        " in the model write-up and its model card, and challengers are compared against that"
+        " spread: the stacked model's gain on HI-Small falls inside it and the champion stays.",
+        ("src/fincrime/model_writeup.py",),
+    ),
+    "VAL-07": Resolution(
+        "accepted",
+        "Explained, nothing to fix: the controls' PR-AUC stays at the prevalence over every"
+        " permutation, and their ROC-AUC away from 0.5 follows leaf density (within its deciles"
+        " it returns close to 0.5).",
+    ),
+    "VAL-08": Resolution(
+        "accepted",
+        "The stacked model is not promoted: the champion stays the plain LightGBM. A"
+        " forward-chaining stack would mean retraining the GNN (GPU) on new folds; the"
+        " validation-fitted blend is reported as the fairer combination.",
+    ),
+    "VAL-09": Resolution(
+        "accepted",
+        "Not changed: HI-Small's validation split (Tuesday afternoon to Thursday afternoon) holds"
+        " no Friday, so a new baseline could only be chosen on test." + TEST_READ + " A bank would"
+        " compare a day with the same weekday of earlier weeks, or a 28-day baseline, which"
+        " needs more history than AMLworld's 10 and 16 days.",
+    ),
+    "VAL-10": Resolution(
+        "accepted",
+        "Already declared in the prioritisation write-up; the effect is at most 0.3 points and"
+        " the capacity grid feeds no choice.",
+    ),
+    "VAL-11": Resolution(
+        "fixed",
+        "The hyperparameter probe now keeps at least 200 trees (early stopping chooses the best"
+        " round from there on), so a draw whose first tree scores best on validation no longer"
+        " stops at one tree; six draws were run again on both datasets. Validation only: test is"
+        " not read by the probe.",
+        (
+            "src/fincrime/validation_runs.py",
+            "tests/test_validation.py",
+        ),
+        hyperparameters_after,
+    ),
+    "VAL-12": Resolution(
+        "accepted",
+        "An operating practice, not a defect: a periodic below-the-line sample of about 100"
+        " alerts per band is what a bank would review; thresholds move only on validation"
+        " evidence.",
+    ),
+    "VAL-13": Resolution(
+        "accepted",
+        "By design: the scenarios file's thresholds generate the candidates of the case queue,"
+        " and the queue's capacity (100 cases a day) is what enforces the budget; the thresholds"
+        " tuned on validation are reported next to them in the rules write-up.",
+    ),
+    "VAL-14": Resolution(
+        "accepted",
+        "Dollar coverage is reported next to transaction recall. A value-weighted ranking was"
+        " not adopted: the queue is built for laundering found per analyst hour, and the"
+        " comparison that favours it was made on test." + TEST_READ,
+    ),
+    "VAL-15": Resolution(
+        "accepted",
+        "Recall per typology is reported for the queue; a per-typology floor of capacity would be"
+        " a choice made after test was read.",
+    ),
+    "VAL-16": Resolution(
+        "accepted",
+        "Expected at a lower prevalence; the operating answer is to fix thresholds again on each"
+        " portfolio's own validation period and to budget alerts by volume.",
+    ),
+    "VAL-17": Resolution(
+        "accepted",
+        "No identity advantage to fix; recall for accounts new since train is reported apart.",
+    ),
+    "VAL-18": Resolution(
+        "accepted",
+        "Quantified with no decision changed; pricing with the previous day's rates and a"
+        " segment built from earlier rows only are noted for data whose rates or hubs move.",
+    ),
+    "VAL-19": Resolution(
+        prefix_status,
+        "Dollar sums are now exact: the batch features sum fixed-point integers per account and"
+        " per pair (no running sum over a bucket of accounts), the online state sums the same"
+        " integers, and the rules engine sums decimals. The features of HI-Small, HI-Medium and"
+        " LI-Small were computed again, the champion rescored on them (decided on validation)"
+        " and every downstream result regenerated; the prefix checks and the batch-to-stream and"
+        " service parity checks were run again. Values that a prefix check still finds"
+        " different, if any, are listed below with their feature: graph metrics computed by"
+        " igraph in the order Spark hands it a snapshot's edges can move in their last bit (a"
+        " floating-point sum in another order), with no effect on any score; sorting the edges"
+        " before igraph would remove it, at the cost of computing every feature table again.",
+        (
+            "src/fincrime/history.py",
+            "src/fincrime/features.py",
+            "src/fincrime/stream_state.py",
+            "src/fincrime/rules.py",
+            "src/fincrime/model.py",
+            "tests/test_features.py",
+            "tests/test_stream.py",
+            "tests/test_model.py",
+        ),
+        exact_sums_after,
+    ),
+    "VAL-20": Resolution(
+        "fixed",
+        "Scores are stored as doubles (model, SHAP and streaming outputs), so every metric is"
+        " recomputed exactly from them; the parity checks compare doubles too.",
+        (
+            "src/fincrime/model.py",
+            "src/fincrime/stream_kafka.py",
+            "src/fincrime/stream_parity.py",
+            "src/fincrime/service_bench.py",
+        ),
+        reproduced_after,
+    ),
+    "VAL-21": Resolution(
+        "accepted",
+        "Nothing to fix: the temporal split stays, and random-split results are only an upper"
+        " bound.",
+    ),
+}
+
+
+def resolve(
+    register: Sequence[Finding], current: Sequence[Validation], *, first_run: bool
+) -> list[Finding]:
+    """The register with each finding's status and resolution, re-checked on ``current``."""
+    rules = {}
+    for rule in RULES:
+        found = rule(current)
+        if found is not None:
+            rules[found["id"]] = found
+    out = []
+    for f in register:
+        entry = dict(f)
+        resolution = RESOLUTIONS.get(f["id"])
+        if resolution is None:
+            entry["status"] = "open"
+            out.append(entry)
+            continue
+        status = resolution.status(current) if callable(resolution.status) else resolution.status
+        if status not in STATUSES:
+            raise ValueError(f"unknown status {status!r}")
+        again = rules.get(f["id"])
+        recheck: dict[str, Any] = {"raised": again is not None}
+        if again is not None:
+            recheck.update({"severity": again["severity"], "title": again["title"]})
+        after: Any
+        if resolution.after is not None:
+            after = r3(resolution.after(current))
+        elif again is not None and first_run:
+            after = again["evidence"]
+        else:
+            after = None
+        entry["status"] = status
+        entry["resolution"] = {
+            "action": resolution.action,
+            "files": list(resolution.files),
+            "recheck": recheck,
+        }
+        if after:
+            entry["resolution"]["evidence_after"] = after
+        out.append(entry)
+    return out
+
+
 def write_register(register: Sequence[Finding], path: Path) -> Path:
     header = (
         "# Findings of the independent validation, generated by `fincrime validation-report`.\n"
         "# Every number is computed from the validation's aggregates of IBM AMLworld synthetic\n"
         "# data (CDLA-Sharing-1.0); no record of the data appears here. Severity: high, medium,\n"
-        "# low (criteria in docs/validation.md). Status open: fixes come after validation.\n"
+        "# low (criteria in docs/validation.md), as the validation first found them; status and\n"
+        "# resolution: what was done, re-checked by the same rule on the current artefacts.\n"
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     body = yaml.safe_dump(

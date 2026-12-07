@@ -82,17 +82,38 @@ def section_scope(vs: Sequence[Validation]) -> str:
     )
 
 
+STATUS_ORDER = ("fixed", "mitigated", "accepted", "open")
+
+
+def _recheck(f: Finding) -> str:
+    again = g(f, "resolution", "recheck")
+    if not again:
+        return "-"
+    if not again.get("raised"):
+        return "not raised"
+    return f"raised ({again['severity']})"
+
+
 def section_summary(register: Sequence[Finding]) -> str:
     counts = {s: sum(f["severity"] == s for f in register) for s in ("high", "medium", "low")}
-    rows = [[f["id"], f["severity"], f["component"], f["title"]] for f in register]
+    statuses = {s: sum(f.get("status") == s for f in register) for s in STATUS_ORDER}
+    rows = [
+        [f["id"], f["severity"], f["component"], f["title"], f.get("status", "open"), _recheck(f)]
+        for f in register
+    ]
+    status_text = ", ".join(f"{k} {v}" for k, v in statuses.items() if v)
     return "\n\n".join(
         [
             "## Findings at a glance",
             f"{len(register)} findings: {counts['high']} high, {counts['medium']} medium,"
-            f" {counts['low']} low. The register with every number is"
-            " `docs/validation_findings.yaml`; each finding is detailed at the end, and the"
-            " severity rules are listed there too.",
-            table(["id", "severity", "component", "finding"], rows, "llll"),
+            f" {counts['low']} low, as the validation first found them. Since then: "
+            + status_text
+            + ". *Re-check* is the same rule run on the current artefacts: *not raised* when"
+            " the finding is gone. The register with every number, before and after, is"
+            " `docs/validation_findings.yaml`; each finding and what was done about it is"
+            " detailed at the end, with the severity rules. The sections in between describe the"
+            " current artefacts.",
+            table(["id", "severity", "component", "finding", "status", "re-check"], rows, "llllll"),
         ]
     )
 
@@ -462,6 +483,123 @@ def section_coverage(vs: Sequence[Validation]) -> str:
         )
         parts.append(f"**{v.dataset}**")
         parts.append(table(["", *(DETECTOR_NAMES[d] for d in dets)], rows, "l" + "r" * len(dets)))
+    return "\n\n".join(parts)
+
+
+UNTYPED_DETECTORS = {
+    "champion": "champion's score",
+    "dedicated": "LightGBM on untyped laundering",
+    "hub_corridor": "rule: high-degree senders, cash/cheque/card/bitcoin",
+    "watch_list": "rule: accounts with laundering in train",
+}
+
+
+def _untyped_doc(v: Validation) -> dict[str, Any] | None:
+    import json
+
+    path = v.paths.gold_dir / "untyped" / "untyped.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _untyped_cells(entry: dict[str, Any], volume: str | None) -> tuple[str, str, str]:
+    """PR-AUC (rankings), precision and recall at a volume (rankings) or of the rule."""
+    if not entry:
+        return "-", "-", "-"
+    if "volumes" in entry:
+        cell = entry["volumes"].get(volume or "", {})
+        return _f(entry.get("pr_auc")), pct(cell.get("precision")), pct(cell.get("recall"))
+    return "-", pct(entry.get("precision")), pct(entry.get("recall"))
+
+
+def section_untyped(vs: Sequence[Validation]) -> str:
+    docs = [(v, u) for v in _full(vs) if (u := _untyped_doc(v))]
+    if not docs:
+        return ""
+    limit = docs[0][1]["adoption_max_volume_per_10k"]
+    parts = [
+        "## Untyped laundering: detectors tried",
+        "Laundering in no listed attempt is a third of the positives and the champion barely"
+        " flags it (VAL-01). `fincrime untyped` tried four detectors aimed at it, each measured"
+        " on untyped laundering against licit transfers (typed laundering left out): the"
+        " champion's own score; a LightGBM trained on untyped laundering alone, with the"
+        " champion's hyperparameters and early stopping on validation; a rule on the"
+        " high-degree senders where the exploratory analysis found a third of it, paying by"
+        " cash, cheque, card or bitcoin; and a watch list of the accounts with laundering"
+        " confirmed in train, as a bank's case history would mark them.",
+        f"**The choice was made on validation, before test was read**: a detector would join"
+        f" the queue if, within {limit} alerts per 10,000 transactions, its validation precision"
+        " on untyped laundering reached the champion's precision on all laundering at 100 per"
+        " 10,000, the least productive alerts the queue already opens. Test was then read once"
+        " for every detector, at the volume each was judged at on validation (a rule at its"
+        " own).",
+    ]
+    rows = []
+    for v, u in docs:
+        for split in ("validation", "test"):
+            part = u.get(split) or {}
+            for name, label in UNTYPED_DETECTORS.items():
+                decision = u["decisions"].get(name, {})
+                volume = (
+                    str(int(decision["at_volume_per_10k"]))
+                    if decision and "volumes" in part.get("detectors", {}).get(name, {})
+                    else ("10" if name == "champion" else None)
+                )
+                entry = part.get("detectors", {}).get(name, {})
+                auc, precision, recall = _untyped_cells(entry, volume)
+                per_10k = _f(entry.get("per_10k"), 1) if "per_10k" in entry else (volume or "-")
+                rows.append(
+                    [
+                        v.dataset,
+                        split,
+                        label,
+                        auc,
+                        per_10k,
+                        precision,
+                        recall,
+                        "-" if name == "champion" else ("yes" if decision.get("adopted") else "no"),
+                    ]
+                )
+    parts.append(
+        table(
+            [
+                "dataset",
+                "split",
+                "detector",
+                "PR-AUC",
+                "alerts per 10k",
+                "precision",
+                "recall",
+                "adopted",
+            ],
+            rows,
+            "lllrrrrl",
+        )
+    )
+    refs = []
+    for v, u in docs:
+        ref = g(u, "validation", "champion_all_laundering", "precision")
+        prev = g(u, "validation", "prevalence")
+        refs.append(
+            f"{v.dataset}: reference precision {pct(ref)}, untyped prevalence among the"
+            f" transactions scored {pct(prev, 3)} on validation"
+        )
+    adopted = [a for _, u in docs for a in u.get("adopted", [])]
+    parts.append(
+        "Rankings are shown at the volume (within the limit) where their validation precision"
+        " was best; the champion at 10 per 10,000. "
+        + "; ".join(refs)
+        + ". "
+        + (
+            "Adopted: " + ", ".join(sorted(set(adopted))) + "."
+            if adopted
+            else "No detector reaches the reference, so none joins the queue: untyped laundering"
+            " barely differs from licit transfers in what a transaction monitor sees (the"
+            " transfer, its accounts' history and their graph). A bank would reach it"
+            " through customer due diligence and risk rating of the entities, network"
+            " expansion around confirmed cases, information sharing with law enforcement and"
+            " other banks, and below-the-line sampling."
+        )
+    )
     return "\n\n".join(parts)
 
 
@@ -1147,7 +1285,19 @@ def section_open_items(vs: Sequence[Validation]) -> str:
             else "Every dataset had its own search. "
         )
         + "A seeded random draw from the same search space, each fitted with early stopping"
-        " and scored on the full validation split only (test not read):",
+        + (
+            f" counted from round {min_rounds} on (every draw keeps at least {min_rounds} trees,"
+            " so a draw whose first tree scores best still says something about its region)"
+            if (
+                min_rounds := max(
+                    (r.get("min_rounds") or 0 for v in _full(vs) for r in v.runs.values()),
+                    default=0,
+                )
+            )
+            > 1
+            else ""
+        )
+        + " and scored on the full validation split only (test not read):",
         table(["dataset", "draw", "validation PR-AUC", "rounds", "parameters"], hp_rows, "llrrl")
         if hp_rows
         else "Not run.",
@@ -1165,18 +1315,42 @@ def section_open_items(vs: Sequence[Validation]) -> str:
 def section_register(register: Sequence[Finding]) -> str:
     parts = [
         "## Findings register",
-        "Generated from the numbers above by the rules of `fincrime.validation_findings`;"
-        " the same entries are in `docs/validation_findings.yaml`. Every finding is open:"
-        " fixes come after the validation.",
+        "Generated by the rules of `fincrime.validation_findings` from the validation as first"
+        " run; the same entries are in `docs/validation_findings.yaml`. Each finding shows the"
+        " evidence as found, what was done about it (*fixed*, *mitigated*, or *accepted* with"
+        " the reason), the files changed, and the same rule run again on the current"
+        " artefacts. Any modelling or threshold choice below was made on validation and test"
+        " read once after it; where a finding could only be acted on with test already read,"
+        " the entry says so and nothing was chosen.",
     ]
     for f in register:
         evidence = yaml.safe_dump(f["evidence"], sort_keys=False, width=100).rstrip()
-        parts.append(
-            f"### {f['id']} ({f['severity']}): {f['title']}\n\n"
+        block = (
+            f"### {f['id']} ({f['severity']}, {f.get('status', 'open')}): {f['title']}\n\n"
             f"*Component:* {f['component']}. *Datasets:* {', '.join(f['datasets'])}.\n\n"
             f"*Recommendation:* {f['recommendation']}\n\n"
-            f"<details><summary>Evidence</summary>\n\n```yaml\n{evidence}\n```\n\n</details>"
+            f"<details><summary>Evidence as found</summary>\n\n```yaml\n{evidence}\n```\n\n"
+            "</details>"
         )
+        res = f.get("resolution")
+        if res:
+            again = res["recheck"]
+            recheck = (
+                "the rule no longer raises it."
+                if not again["raised"]
+                else f"the rule still raises it, {again['severity']}: {again['title']}."
+            )
+            block += f"\n\n*{f['status'].capitalize()}.* {res['action']}"
+            if res.get("files"):
+                block += " Files: " + ", ".join(f"`{x}`" for x in res["files"]) + "."
+            block += f"\n\n*Re-check on the current artefacts:* {recheck}"
+            if res.get("evidence_after"):
+                after = yaml.safe_dump(res["evidence_after"], sort_keys=False, width=100).rstrip()
+                block += (
+                    "\n\n<details><summary>Evidence now</summary>\n\n```yaml\n"
+                    f"{after}\n```\n\n</details>"
+                )
+        parts.append(block)
     criteria = []
     for rule in RULES:
         doc = " ".join((rule.__doc__ or "").split())
@@ -1318,6 +1492,7 @@ def write_validation_doc(
             section_stability(validations),
             section_below_line(validations),
             section_coverage(validations),
+            section_untyped(validations),
             section_dollars(validations),
             section_transfer(validations),
             section_leakage(validations),

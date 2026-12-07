@@ -3,9 +3,9 @@ their artefacts and the validation's aggregates (``fincrime validation-report``)
 
 Each card follows the outline of Mitchell et al. (2019), "Model Cards for Model Reporting":
 model details and version, intended use and what is out of scope, data, metrics with their
-intervals, limits (the open findings of the validation register on that component), and the
-ethical and synthetic-data caveats. Every number comes from ``metrics.json``, ``stack.json``,
-``evaluation.json``, ``gold/validation/*.json`` and the register.
+intervals, limits (the findings of the validation register on that component, with their
+status), and the ethical and synthetic-data caveats. Every number comes from ``metrics.json``,
+``stack.json``, ``evaluation.json``, ``gold/validation/*.json`` and the register.
 """
 
 from collections.abc import Sequence
@@ -57,11 +57,11 @@ def _pct_ci(interval: Any) -> str:
 
 def _limits(register: Sequence[Finding], words: Sequence[str]) -> str:
     rows = [
-        f"- **{f['id']}** ({f['severity']}): {f['title']}."
+        f"- **{f['id']}** ({f['severity']}, {f.get('status', 'open')}): {f['title']}."
         for f in register
         if any(w in f["component"] for w in words)
     ]
-    return "\n".join(rows) or "- No open finding of the validation is about this component."
+    return "\n".join(rows) or "- No finding of the validation is about this component."
 
 
 def _performance_rows(v: Validation, detector: str) -> list[list[str]]:
@@ -239,7 +239,7 @@ def lightgbm_card(validations: Sequence[Validation], register: Sequence[Finding]
             + "\n\nCoverage by typology at the best-F1 threshold:\n\n"
             + "\n".join(_coverage_line(v, "champion_best_f1") for v in full)
             + ("\n\nRobustness:\n\n" + "\n".join(transfer) if transfer else ""),
-            "## Limits\n\nOpen findings of the validation register"
+            "## Limits\n\nFindings of the validation register (severity, status)"
             " (`docs/validation_findings.yaml`):\n\n"
             + _limits(register, ("LightGBM champion", "features", "evaluation design")),
             "## Ethical and synthetic-data caveats\n\n" + CAVEATS,
@@ -313,7 +313,8 @@ def gnn_card(validations: Sequence[Validation], register: Sequence[Finding]) -> 
             + table(PERFORMANCE_HEADER, stack_rows, "llrrrrrr")
             + "\n\nCoverage by typology at the best-F1 threshold:\n\n"
             + "\n".join(_coverage_line(v, "gnn_best_f1") for v in full),
-            "## Limits\n\nOpen findings of the validation register on this component:\n\n"
+            "## Limits\n\nFindings of the validation register on this component (severity,"
+            " status):\n\n"
             + _limits(register, ("GNN",))
             + "\n- One seed and one configuration per dataset; no hyperparameter search.",
             "## Ethical and synthetic-data caveats\n\n" + CAVEATS,
@@ -393,8 +394,8 @@ def rules_card(validations: Sequence[Validation], register: Sequence[Finding]) -
                     ("rules_configured", "configured thresholds"),
                 )
             ),
-            "## Limits\n\nOpen findings of the validation register on this component:\n\n"
-            + _limits(register, ("rules engine",)),
+            "## Limits\n\nFindings of the validation register on this component (severity,"
+            " status):\n\n" + _limits(register, ("rules engine",)),
             "## Ethical and synthetic-data caveats\n\n" + CAVEATS,
         ]
     )
