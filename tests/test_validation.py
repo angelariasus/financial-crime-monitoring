@@ -35,6 +35,7 @@ from fincrime.validation import (
     typology_recall,
     validate,
 )
+from fincrime.validation_runs import fit_early
 
 FEATURES = [
     "amount_usd",
@@ -466,3 +467,22 @@ def test_validate_writes_every_part_and_the_report_renders(lake, rules, tmp_path
     sample = pq.read_table(lake.features_table / "split=test" / "part-0.parquet")
     assert not any(i in every for i in sample["transaction_id"].to_pylist()[:200])
     assert load_validation(lake.data_dir, "HI-Small").full
+
+
+def test_early_stopping_keeps_at_least_the_minimum_rounds():
+    """With ``min_rounds`` 1 the rule is LightGBM's own; with more, the best round is chosen
+    from there on, so a draw whose first tree scores best still keeps a forest."""
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(3000, 5))
+    y = (X[:, 0] + rng.normal(size=3000) > 1.5).astype(int)
+    params = {**BASE_PARAMS, "learning_rate": 0.3, "num_leaves": 63, "seed": 1}
+
+    def data() -> tuple[lgb.Dataset, lgb.Dataset]:
+        train = lgb.Dataset(X[:2000], y[:2000])
+        return train, lgb.Dataset(X[2000:], y[2000:], reference=train)
+
+    train, stop = data()
+    own = lgb.train(params, train, 300, valid_sets=[stop], callbacks=[lgb.early_stopping(20)])
+    assert fit_early(params, *data(), 300, 20).best_iteration == own.best_iteration
+    assert fit_early(params, *data(), 300, 20, min_rounds=50).best_iteration >= 50
+    assert fit_early(params, *data(), 60, 200, min_rounds=50).best_iteration <= 60

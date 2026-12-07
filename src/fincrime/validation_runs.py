@@ -18,6 +18,9 @@ command resumes after an interruption. The kinds:
   format, typed and untyped laundering, amount bands), to see where its ranking comes from.
 * ``hyperparameters``: a seeded random draw of hyperparameter sets from ``model.SPACE``, each
   fitted with early stopping and scored on the full validation split only. Test is not read.
+  Early stopping only counts from ``HP_MIN_ROUNDS`` rounds on: with a high learning rate and
+  positive weight, validation PR-AUC can peak at the first tree and fall for the next
+  ``early_stopping_rounds``, and a one-tree model says nothing about its region of the space.
 * ``random_split``: a time-agnostic control. The rows of the documented period are dealt into
   train, validation and test at random (60/20/20, from another salted draw of the id)
   instead of by time, and the champion's protocol runs on that split.
@@ -71,6 +74,8 @@ DEFAULT_SEEDS = (1, 2, 3, 4)
 DEFAULT_CONTROL_SEEDS = (1, 2, 3, 4)
 DEFAULT_HP_DRAWS = 6
 HP_SEED = 2026
+# A hyperparameter draw keeps at least this many trees (the best round is chosen from here on).
+HP_MIN_ROUNDS = 200
 SUMMARY_POINTS = ("best_f1", "budget_10", "budget_100")
 ADVERSARIAL_ROWS = 250_000  # rows per side
 ADVERSARIAL_PARAMS = {
@@ -279,8 +284,36 @@ def lgb_dataset(
     return data.construct()
 
 
+def early_stopping_from(min_rounds: int, patience: int) -> Callable[[Any], None]:
+    """LightGBM's early stopping on the first metric, with the best round chosen among rounds
+    ``min_rounds`` and later only (``min_rounds`` 1 is LightGBM's own rule)."""
+    best: dict[str, Any] = {"round": -1, "score": None, "results": None}
+
+    def callback(env: Any) -> None:
+        results = env.evaluation_result_list
+        _, _, score, higher_is_better = results[0]
+        done = env.iteration + 1
+        if done >= min_rounds:
+            better = best["score"] is None or (
+                score > best["score"] if higher_is_better else score < best["score"]
+            )
+            if better:
+                best.update({"round": env.iteration, "score": score, "results": results})
+        last = env.iteration == env.end_iteration - 1
+        if best["round"] >= 0 and (env.iteration - best["round"] >= patience or last):
+            raise lgb.callback.EarlyStopException(best["round"], best["results"])
+
+    callback.order = 30  # type: ignore[attr-defined]
+    return callback
+
+
 def fit_early(
-    params: dict[str, Any], train: lgb.Dataset, stop: lgb.Dataset, max_rounds: int, patience: int
+    params: dict[str, Any],
+    train: lgb.Dataset,
+    stop: lgb.Dataset,
+    max_rounds: int,
+    patience: int,
+    min_rounds: int = 1,
 ) -> lgb.Booster:
     return lgb.train(
         params,
@@ -288,7 +321,7 @@ def fit_early(
         num_boost_round=max_rounds,
         valid_sets=[stop],
         valid_names=["validation"],
-        callbacks=[lgb.early_stopping(patience, verbose=False)],
+        callbacks=[early_stopping_from(min_rounds, patience)],
     )
 
 
@@ -379,6 +412,7 @@ def protocol_run(
     stop_rows: Callable[[], Rows],
     evaluate: Callable[[lgb.Booster], dict[str, Any]],
     extra: dict[str, Any],
+    min_rounds: int = 1,
 ) -> dict[str, Any]:
     """Fit with early stopping (or read the saved model), then ``evaluate`` it."""
     path = runs_dir(champion.paths) / f"{name}.json"
@@ -400,6 +434,7 @@ def protocol_run(
             stop,
             champion.config["max_rounds"],
             champion.config["early_stopping_rounds"],
+            min_rounds,
         )
         fit_s = round(time.perf_counter() - t0, 1)
         del train, stop
@@ -540,7 +575,13 @@ def run_hyperparameters(
                 train_rows=train_rows,
                 stop_rows=stop_rows,
                 evaluate=evaluate,
-                extra={"kind": "hyperparameters", "draw": i, "draw_seed": seed},
+                extra={
+                    "kind": "hyperparameters",
+                    "draw": i,
+                    "draw_seed": seed,
+                    "min_rounds": HP_MIN_ROUNDS,
+                },
+                min_rounds=HP_MIN_ROUNDS,
             )
         )
     return out
