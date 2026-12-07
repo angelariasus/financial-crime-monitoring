@@ -6,8 +6,8 @@ The batch system scores a whole split at once with Spark. A bank scores each tra
 
 ## Summary
 
-- **HI-Small**: all 1,015,418 transactions of the test split (2022-09-08 16:10 to 2022-09-11 00:00) replayed through Kafka. **99.9700% of the 180,744,404 feature values are bit for bit the batch ones**, 147 of 178 features on every row; 96 values differ by more than the tolerance, all US-dollar window sums or their ratios. Summed again exactly from silver (96 values: those and the ones behind a moved score), the online value is the exact one in 96; the batch value in 0. 1,015,412 of 1,015,418 scores are bit for bit, the largest difference is 1.3e-07 and no transaction changes side of any threshold. Unpaced, the scorer keeps up 4,235 transactions a second. Replayed at 60 times the data's clock (324 transfers a second), a transfer is scored 14.0 ms after it is sent at the median and 31.3 ms at the 99th percentile; an alert is acknowledged by the broker 41.5 ms after its transfer was sent (p99).
-- **HI-Medium**: all 6,378,375 transactions of the test split (2022-09-14 05:42 to 2022-09-17 00:00) replayed through Kafka. **99.9604% of the 1,135,350,750 feature values are bit for bit the batch ones**, 147 of 178 features on every row; 610 values differ by more than the tolerance, all US-dollar window sums or their ratios. Summed again exactly from silver (615 values: those and the ones behind a moved score), the online value is the exact one in 610 and within 1.1e-07 of it (relative) in the rest; the batch value in 0. 6,378,374 of 6,378,375 scores are bit for bit, the largest difference is 1.4e-02 and no transaction changes side of any threshold. Unpaced, the scorer keeps up 3,677 transactions a second. Replayed at 60 times the data's clock (1,286 transfers a second), a transfer is scored 19.4 ms after it is sent at the median and 113.6 ms at the 99th percentile; an alert is acknowledged by the broker 130.7 ms after its transfer was sent (p99).
+- **HI-Small**: all 1,015,418 transactions of the test split (2022-09-08 16:10 to 2022-09-11 00:00) replayed through Kafka. **All 180,744,404 feature values are bit for bit the batch ones**, every one of the 178 features on every row, the US-dollar sums included (both sides sum them exactly). 1,015,418 of 1,015,418 scores are bit for bit (1,015,418 in double precision too) and no transaction changes side of any threshold. Unpaced, the scorer keeps up 4,575 transactions a second. Replayed at 60 times the data's clock (324 transfers a second), a transfer is scored 14.8 ms after it is sent at the median and 34.4 ms at the 99th percentile; an alert is acknowledged by the broker 45.9 ms after its transfer was sent (p99).
+- **HI-Medium**: all 6,378,375 transactions of the test split (2022-09-14 05:42 to 2022-09-17 00:00) replayed through Kafka. **All 1,135,350,750 feature values are bit for bit the batch ones**, every one of the 178 features on every row, the US-dollar sums included (both sides sum them exactly). 6,378,375 of 6,378,375 scores are bit for bit (6,378,375 in double precision too) and no transaction changes side of any threshold. Unpaced, the scorer keeps up 7,402 transactions a second. Replayed at 60 times the data's clock (1,290 transfers a second), a transfer is scored 10.1 ms after it is sent at the median and 49.1 ms at the 99th percentile; an alert is acknowledged by the broker 60.2 ms after its transfer was sent (p99).
 
 ## How it runs
 
@@ -40,12 +40,12 @@ Every feature of `features.json` is computed by the scorer or served to it; the 
 
 What is not computed one transfer at a time comes from the nightly batch, as a bank's would publish it, in `gold/stream/side/`:
 
-- **HI-Small**: 515,088 accounts, 15 high-degree accounts (at least 500 counterparties in train), 738,318 account-scenario candidates (one per scenario, account and minute from which the batch has it), 270 daily dollar rates; built by `fincrime stream-prepare` in 112 s
-- **HI-Medium**: 2,077,023 accounts, 15 high-degree accounts (at least 500 counterparties in train), 4,611,359 account-scenario candidates (one per scenario, account and minute from which the batch has it), 420 daily dollar rates; built by `fincrime stream-prepare` in 163 s
+- **HI-Small**: 515,088 accounts, 15 high-degree accounts (at least 500 counterparties in train), 738,519 account-scenario candidates (one per scenario, account and minute from which the batch has it), 270 daily dollar rates; built by `fincrime stream-prepare` in 38 s
+- **HI-Medium**: 2,077,023 accounts, 15 high-degree accounts (at least 500 counterparties in train), 4,612,206 account-scenario candidates (one per scenario, account and minute from which the batch has it), 420 daily dollar rates; built by `fincrime stream-prepare` in 100 s
 
-The snapshot graph metrics only use days before the transaction's day, so the nightly job can compute them before the day starts (HI-Small: 0.8 s a day with igraph in the batch job; HI-Medium: 4.7 s a day with igraph in the batch job; not worth stalling the stream for). The account scenarios are the rules engine's daily batch itself: a candidate is usable from the end of its evaluation point, which is when the batch has run. Two inputs are not strictly causal, in batch as in streaming, and both are documented in `docs/model.md`: a currency's dollar rate of a day is computed over that day's transfers, and the high-degree segment of a train transaction uses the whole train split.
+The snapshot graph metrics only use days before the transaction's day, so the nightly job can compute them before the day starts (HI-Small: 1.6 s a day with igraph in the batch job; HI-Medium: 12.1 s a day with igraph in the batch job; not worth stalling the stream for). The account scenarios are the rules engine's daily batch itself: a candidate is usable from the end of its evaluation point, which is when the batch has run. Two inputs are not strictly causal, in batch as in streaming, and both are documented in `docs/model.md`: a currency's dollar rate of a day is computed over that day's transfers, and the high-degree segment of a train transaction uses the whole train split.
 
-**State.** Per account: the lifetime count, first and last minute, and the transfers of the last seven days in time order with running sums, so a window's sums are two binary searches. Distinct counts are computed by walking the window for a quiet account; an account with more than 64 live transfers keeps, for each kind of key, the key's latest minute and a log that each window's pointer walks as it slides, and its counterparties' minutes for the pattern features. Per directed pair: count, dollars and last minute. A window sum smaller than its running sums by 20 bits or more is summed again exactly (`math.fsum`), so no digit is lost to cancellation. The state is built from silver before the replayed range by the same code that updates it.
+**State.** Per account: the lifetime count, first and last minute, and the transfers of the last seven days in time order with running sums, so a window's sums are two binary searches. Distinct counts are computed by walking the window for a quiet account; an account with more than 64 live transfers keeps, for each kind of key, the key's latest minute and a log that each window's pointer walks as it slides, and its counterparties' minutes for the pattern features. Per directed pair: count, dollars and last minute. Dollars are summed as exact integers, in the fixed point of the batch job (`fincrime/history.py`: whole dollars and the fraction's 64 bits, two machine words), so a window's sum is the exact sum rounded once, on both sides. The state is built from silver before the replayed range by the same code that updates it, then moved out of the garbage collector's reach (`gc.freeze`): a full collection walking its millions of objects would otherwise stall scoring for seconds at a time.
 
 ## Parity: the same features and scores
 
@@ -56,40 +56,34 @@ The snapshot graph metrics only use days before the transaction's day, so the ni
 | Dataset | Group | Features | Values | Bit for bit | Beyond tolerance |
 | --- | --- | ---: | ---: | ---: | ---: |
 | HI-Small | own | 13 | 13,200,434 | 100.0000% | 0 |
-| HI-Small | history | 106 | 107,634,308 | 99.9496% | 96 |
+| HI-Small | history | 106 | 107,634,308 | 100.0000% | 0 |
 | HI-Small | pair | 5 | 5,077,090 | 100.0000% | 0 |
 | HI-Small | pattern | 4 | 4,061,672 | 100.0000% | 0 |
 | HI-Small | graph | 16 | 16,246,688 | 100.0000% | 0 |
 | HI-Small | rules | 32 | 32,493,376 | 100.0000% | 0 |
 | HI-Small | segment | 2 | 2,030,836 | 100.0000% | 0 |
 | HI-Medium | own | 13 | 82,918,875 | 100.0000% | 0 |
-| HI-Medium | history | 106 | 676,107,750 | 99.9334% | 610 |
+| HI-Medium | history | 106 | 676,107,750 | 100.0000% | 0 |
 | HI-Medium | pair | 5 | 31,891,875 | 100.0000% | 0 |
 | HI-Medium | pattern | 4 | 25,513,500 | 100.0000% | 0 |
 | HI-Medium | graph | 16 | 102,054,000 | 100.0000% | 0 |
 | HI-Medium | rules | 32 | 204,108,000 | 100.0000% | 0 |
 | HI-Medium | segment | 2 | 12,756,750 | 100.0000% | 0 |
 
-Values beyond the tolerance, by feature:
+No value differs beyond the tolerance.
 
-- **HI-Small**: `s_pass_ratio_7d` 26, `s_pass_ratio_3d` 21, `s_pass_ratio_24h` 15, `s_pass_ratio_6h` 10, `r_pass_ratio_24h` 8, `s_pass_ratio_1h` 7, `r_pass_ratio_3d` 3, `r_in_usd_24h` 2, `r_in_usd_3d` 2, `r_pass_ratio_7d` 2.
-- **HI-Medium**: `s_pass_ratio_24h` 79, `r_pass_ratio_24h` 66, `s_pass_ratio_6h` 57, `s_pass_ratio_7d` 53, `s_pass_ratio_3d` 51, `r_pass_ratio_7d` 49, `r_pass_ratio_6h` 42, `r_pass_ratio_3d` 40, `s_out_usd_7d` 32, `s_out_usd_3d` 28, `r_in_usd_7d` 23, `s_in_usd_7d` 19, `r_in_usd_3d` 15, `s_out_usd_24h` 11, `s_out_usd_6h` 9, `s_out_usd_1h` 7, `r_pass_ratio_1h` 7, `s_pass_ratio_1h` 6, `s_in_usd_3d` 6, `r_in_usd_24h` 5, `r_in_usd_1h` 2, `r_out_usd_6h` 1, `r_in_usd_6h` 1, `r_out_usd_24h` 1.
+Dollar sums are exact on both sides: the batch job sums each account's and each pair's transfers as integers in a fixed point of 2^-64 dollars (`fincrime/history.py`) and the scorer keeps the same integers in its running sums, so a window's sum, its ratio and the pair's total are the exact sum rounded once, whatever the order of the rows. (A floating-point running sum over a bucket of accounts would lose a small window's last digits next to a busy account's large sums.)
 
-They are all US-dollar window sums or ratios of them. The batch job computes a window sum as the difference of two cumulative sums over a hash bucket of accounts (about 1/2048 of the data, `fincrime/history.py`); next to a busy account's large sums, a small window's digits are lost to cancellation. The scorer's running sums are per account and restart at each compaction, and it sums a small window exactly. Each such value was summed again from silver with `math.fsum`:
-
-- **HI-Small**: 96 values checked: the online value equals the exact sum in float32 in 96, the batch value in 0; largest relative error online 0.0e+00, in batch 1.2e-04.
-- **HI-Medium**: 615 values checked: the online value equals the exact sum in float32 in 610, the batch value in 0; largest relative error online 1.1e-07, in batch 7.4e-04.
-
-The features that are not bit for bit on every row (HI-Small 31, HI-Medium 31) are all US-dollar sums, their ratios and the pair's dollar total, rounded differently on the two sides in their last float32 bits. Every count, distinct count, gap, pattern, graph metric, rule score, age and flag is bit for bit on every row. So the difference is **a documented, quantified exception, and it is a rounding error of the batch**, not of the stream.
+Every feature is bit for bit on every row, in every dataset.
 
 **Scores.**
 
-- **HI-Small**: 1,015,412 of 1,015,418 scores bit for bit, largest difference 1.3e-07; 0 transactions on a different side of any of the 9 operating points.
-- **HI-Medium**: 6,378,374 of 6,378,375 scores bit for bit, largest difference 1.4e-02; 0 transactions on a different side of any of the 9 operating points. Of the scores that are not bit for bit beyond 1e-6: a score moved by 0.0138 (0.2033 in batch, 0.1894 online) because `s_in_usd_1h`, `s_in_usd_24h`, `s_in_usd_3d`, `s_in_usd_6h`, `s_in_usd_7d` differ by 3.3e-06 relative, within the tolerance, which is enough to cross a split of one tree, and the online values are the exact sums.
+- **HI-Small**: 1,015,418 of 1,015,418 scores bit for bit, largest difference 0.0e+00; 0 transactions on a different side of any of the 9 operating points.
+- **HI-Medium**: 6,378,375 of 6,378,375 scores bit for bit, largest difference 0.0e+00; 0 transactions on a different side of any of the 9 operating points.
 
 **Alerts.**
 
-- **HI-Small**: model alerts at `budget_100`: 12,784 online, 12,784 from the batch scores, 12,784 in both. Transaction rules at their configured thresholds against the rules engine's alerts: `ach_cross_bank_large` 15,491 online, 15,491 batch, 15,491 both; `ach_new_payee` 2,503 online, 2,503 batch, 2,503 both; `high_degree_large_transfer` 11,928 online, 11,928 batch, 11,928 both; `round_amount` 44 online, 44 batch, 44 both.
+- **HI-Small**: model alerts at `budget_100`: 12,785 online, 12,785 from the batch scores, 12,785 in both. Transaction rules at their configured thresholds against the rules engine's alerts: `ach_cross_bank_large` 15,491 online, 15,491 batch, 15,491 both; `ach_new_payee` 2,503 online, 2,503 batch, 2,503 both; `high_degree_large_transfer` 11,928 online, 11,928 batch, 11,928 both; `round_amount` 44 online, 44 batch, 44 both.
 - **HI-Medium**: model alerts at `budget_100`: 40,956 online, 40,956 from the batch scores, 40,956 in both. Transaction rules at their configured thresholds against the rules engine's alerts: `ach_cross_bank_large` 108,977 online, 108,977 batch, 108,977 both; `ach_new_payee` 10,847 online, 10,847 batch, 10,847 both; `high_degree_large_transfer` 84,885 online, 84,885 batch, 84,885 both; `round_amount` 306 online, 306 batch, 306 both.
 
 ## Latency
@@ -100,13 +94,13 @@ A paced replay sends each minute's transfers spread over the minute, at a multip
 
 | Dataset | Speed-up | Input (tx/s) | Transactions | p50 | p90 | p99 | p99.9 | max | Alerts p50 | Alerts p99 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | 60 | 324 | 117,049 | 14.0 ms | 22.5 ms | 31.3 ms | 472.6 ms | 792.8 ms | 23.6 ms | 41.5 ms |
-| HI-Medium | 60 | 1,286 | 467,209 | 19.4 ms | 67.7 ms | 113.6 ms | 653.1 ms | 998.7 ms | 26.9 ms | 130.7 ms |
+| HI-Small | 60 | 324 | 117,049 | 14.8 ms | 24.9 ms | 34.4 ms | 99.0 ms | 312.8 ms | 23.3 ms | 45.9 ms |
+| HI-Medium | 60 | 1,290 | 467,209 | 10.1 ms | 20.1 ms | 49.1 ms | 566.1 ms | 874.9 ms | 15.4 ms | 60.2 ms |
 
-- **HI-Small**: 360 minutes of event time from 2022-09-08 16:10; produced to polled p50 7.2 ms, p99 19.6 ms (producer batching and the broker); polled to decided p50 6.1 ms, p99 15.9 ms (describing and scoring). Its parity: 99.9673% of the values bit for bit, scores within 3.9e-08.
-- **HI-Medium**: 360 minutes of event time from 2022-09-14 05:42; produced to polled p50 4.6 ms, p99 39.4 ms (producer batching and the broker); polled to decided p50 13.8 ms, p99 87.4 ms (describing and scoring). Its parity: 99.9572% of the values bit for bit, every score bit for bit.
+- **HI-Small**: 360 minutes of event time from 2022-09-08 16:10; produced to polled p50 6.8 ms, p99 20.5 ms (producer batching and the broker); polled to decided p50 7.5 ms, p99 19.6 ms (describing and scoring). Its parity: 100.0000% of the values bit for bit, every score bit for bit.
+- **HI-Medium**: 360 minutes of event time from 2022-09-14 05:42; produced to polled p50 3.2 ms, p99 22.0 ms (producer batching and the broker); polled to decided p50 6.6 ms, p99 33.5 ms (describing and scoring). Its parity: 100.0000% of the values bit for bit, every score bit for bit.
 
-In the unpaced runs below, **HI-Small**: a message waits in the topic until the scorer reaches it, so its produced to decided time measures the backlog, not the scorer; polled to decided, a batch of up to 2,000 messages takes p50 890.1 ms and p99 1.9 s; **HI-Medium**: a message waits in the topic until the scorer reaches it, so its produced to decided time measures the backlog, not the scorer; polled to decided, a batch of up to 2,000 messages takes p50 993.3 ms and p99 2.2 s.
+In the unpaced runs below, **HI-Small**: a message waits in the topic until the scorer reaches it, so its produced to decided time measures the backlog, not the scorer; polled to decided, a batch of up to 2,000 messages takes p50 812.9 ms and p99 1.4 s; **HI-Medium**: a message waits in the topic until the scorer reaches it, so its produced to decided time measures the backlog, not the scorer; polled to decided, a batch of up to 2,000 messages takes p50 441.3 ms and p99 1.3 s.
 
 ## Throughput, lag and memory
 
@@ -116,19 +110,19 @@ The throughput runs replay the whole test split unpaced into the topic first, th
 
 | Dataset | Transactions | Producer (tx/s) | Scorer (tx/s) | Max lag | State built from | Build time | Peak memory |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | 1,015,418 | 57,658 | 4,235 | 1,015,418 | 4,061,819 transfers | 80 s | 2.4 GiB |
-| HI-Medium | 6,378,375 | 84,349 | 3,677 | 6,378,375 | 25,512,876 transfers | 694 s | 8.0 GiB |
+| HI-Small | 1,015,418 | 71,208 | 4,575 | 1,015,418 | 4,061,819 transfers | 98 s | 2.5 GiB |
+| HI-Medium | 6,378,375 | 67,973 | 7,402 | 6,378,375 | 25,512,876 transfers | 668 s | 9.1 GiB |
 
 State at the end of each run:
 
-- **HI-Small**: 422,654 accounts with transfers, 12,789 of them busy, 6,308,580 transfer ends in the 7-day windows, 1,015,064 directed pairs, 681,928 candidates visible at the end; messages of 330 bytes of JSON on average
-- **HI-Medium**: 1,758,275 accounts with transfers, 55,202 of them busy, 26,104,471 transfer ends in the 7-day windows, 4,472,907 directed pairs, 4,111,551 candidates visible at the end; messages of 332 bytes of JSON on average
+- **HI-Small**: 422,654 accounts with transfers, 12,789 of them busy, 6,308,580 transfer ends in the 7-day windows, 1,015,064 directed pairs, 682,129 candidates visible at the end; messages of 330 bytes of JSON on average
+- **HI-Medium**: 1,758,275 accounts with transfers, 55,202 of them busy, 26,104,471 transfer ends in the 7-day windows, 4,472,907 directed pairs, 4,112,398 candidates visible at the end; messages of 332 bytes of JSON on average
 
 One consumer on one partition is the limit: the describing runs on one Python thread and the champion's trees on the other cores. At the data's own pace (one minute of event time a minute) the test splits average HI-Small 5.1 and HI-Medium 26.7 transfers a second, far below the measured throughput.
 
 ## A restart
 
-- **HI-Small**: the scorer was stopped after committing offset 410,000 and started again: it rebuilt the state from silver in 73 s, restored 410,000 transfers from the topic in 10 s without scoring them, removed 0 part(s) written after the last commit and scored the rest (605,418 transfers in the second start). Over the whole run, 1,015,418 transactions, each scored once, 99.9700% of the values bit for bit and 0 decision flips: the same as an uninterrupted run.
+- **HI-Small**: the scorer was stopped after committing offset 416,000 and started again: it rebuilt the state from silver in 109 s, restored 416,000 transfers from the topic in 15 s without scoring them, removed 0 part(s) written after the last commit and scored the rest (599,418 transfers in the second start). Over the whole run, 1,015,418 transactions, each scored once, 100.0000% of the values bit for bit and 0 decision flips: the same as an uninterrupted run.
 - **HI-Medium**: not interrupted on purpose here; the restart path is the same code.
 
 ## The machine

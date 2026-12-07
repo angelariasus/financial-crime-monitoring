@@ -64,8 +64,8 @@ Run times (seconds, in the container: 24 cores, 8 GB heap):
 
 | dataset | prepare | all scenarios | of which cycles | rules total | rules-eval |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | 6.7 | 122.7 | 17.9 | 148.5 | 30.7 |
-| HI-Medium | 24.9 | 445.5 | 61.6 | 494.3 | 105.9 |
+| HI-Small | 26.0 | 332.0 | 55.4 | 402.9 | 107.4 |
+| HI-Medium | 89.8 | 1,120.4 | 120.8 | 1,265.2 | 299.3 |
 
 ## Evaluation and tuning
 

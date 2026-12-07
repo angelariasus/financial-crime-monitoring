@@ -39,10 +39,10 @@ Coverage by typology, chosen and configured thresholds:
 
 ## Limits
 
-Open findings of the validation register on this component:
+Findings of the validation register on this component (severity, status):
 
-- **VAL-09** (medium): activity_spike fires on weekly and fortnightly payers: its 7-day baseline is one cycle.
-- **VAL-13** (medium): The thresholds of the scenarios file are far looser than the alert budget.
+- **VAL-09** (medium, accepted): activity_spike fires on weekly and fortnightly payers: its 7-day baseline is one cycle.
+- **VAL-13** (medium, accepted): The thresholds of the scenarios file are far looser than the alert budget.
 
 ## Ethical and synthetic-data caveats
 

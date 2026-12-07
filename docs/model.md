@@ -102,11 +102,11 @@ At alert budgets (thresholds from validation, applied to test; precision@k ranks
 | 1 | 78 | 0.8 | 100.0% | 100.0% | 6.8% | 6.6% | 20.8% |
 | 2 | 160 | 1.6 | 100.0% | 100.0% | 14.0% | 12.1% | 35.5% |
 | 5 | 470 | 4.6 | 93.2% | 91.7% | 38.3% | 32.5% | 82.0% |
-| 10 | 1,002 | 9.9 | 59.9% | 59.3% | 52.5% | 46.6% | 95.6% |
-| 20 | 2,180 | 21.5 | 30.6% | 32.6% | 58.4% | 54.5% | 98.9% |
-| 50 | 5,944 | 58.5 | 13.2% | 15.1% | 68.5% | 71.3% | 99.5% |
-| 100 | 12,784 | 125.9 | 6.7% | 8.2% | 75.3% | 81.1% | 100.0% |
-| rules' volume | 10,376 | 102.2 | 8.0% | - | 73.0% | 78.8% | 100.0% |
+| 10 | 1,003 | 9.9 | 59.8% | 59.3% | 52.5% | 46.6% | 95.6% |
+| 20 | 2,181 | 21.5 | 30.6% | 32.6% | 58.4% | 54.5% | 98.9% |
+| 50 | 5,937 | 58.5 | 13.2% | 15.1% | 68.5% | 71.3% | 99.5% |
+| 100 | 12,785 | 125.9 | 6.7% | 8.2% | 75.3% | 81.1% | 100.0% |
+| rules' volume | 10,379 | 102.2 | 8.0% | - | 73.0% | 78.8% | 100.0% |
 
 ### HI-Medium
 
@@ -123,14 +123,14 @@ At alert budgets (thresholds from validation, applied to test; precision@k ranks
 
 | budget (per 10k) | flagged | per 10k | precision | precision@k | recall | account recall | attempt recall |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 419 | 0.7 | 99.5% | 99.5% | 6.4% | 5.9% | 16.8% |
+| 1 | 421 | 0.7 | 99.5% | 99.5% | 6.4% | 5.9% | 16.9% |
 | 2 | 919 | 1.4 | 99.3% | 99.1% | 13.9% | 12.0% | 35.6% |
-| 5 | 2,197 | 3.4 | 98.3% | 95.1% | 32.9% | 27.8% | 69.9% |
-| 10 | 4,259 | 6.7 | 83.3% | 60.2% | 54.1% | 48.6% | 94.5% |
+| 5 | 2,201 | 3.5 | 98.3% | 95.1% | 33.0% | 27.8% | 69.9% |
+| 10 | 4,258 | 6.7 | 83.3% | 60.2% | 54.1% | 48.6% | 94.5% |
 | 20 | 8,511 | 13.3 | 46.9% | 32.8% | 60.9% | 57.3% | 97.7% |
-| 50 | 20,376 | 31.9 | 21.6% | 14.7% | 67.1% | 68.3% | 98.8% |
+| 50 | 20,374 | 31.9 | 21.6% | 14.7% | 67.1% | 68.3% | 98.8% |
 | 100 | 40,956 | 64.2 | 11.7% | 7.9% | 73.3% | 78.3% | 99.8% |
-| rules' volume | 12,631 | 19.8 | 33.1% | - | 63.7% | 61.8% | 98.2% |
+| rules' volume | 12,634 | 19.8 | 33.1% | - | 63.7% | 61.8% | 98.2% |
 
 ## Comparison with the rules and the paper
 
@@ -139,7 +139,7 @@ At alert budgets (thresholds from validation, applied to test; precision@k ranks
 | HI-Small | rules, chosen (alert budget 10 per 10k) | test | 97.3 | 1.3% | 11.5% | 0.024 | 11.1% | 38.3% |
 | HI-Small | rules, best-F1 alert budget (1 per 10k) | test | 2.4 | 24.1% | 5.1% | 0.084 | 3.0% | 23.5% |
 | HI-Small | LightGBM, best-F1 threshold | test | 6.2 | 84.8% | 46.7% | 0.602 | 40.4% | 90.2% |
-| HI-Small | LightGBM, 10 flagged per 10k | test | 9.9 | 59.9% | 52.5% | 0.559 | 46.6% | 95.6% |
+| HI-Small | LightGBM, 10 flagged per 10k | test | 9.9 | 59.8% | 52.5% | 0.559 | 46.6% | 95.6% |
 | HI-Small | LightGBM, the rules' flagged volume | test | 102.2 | 8.0% | 73.0% | 0.145 | 78.8% | 100.0% |
 | HI-Small | LightGBM, best-F1 threshold | test + tail | 12.1 | 90.4% | 62.0% | 0.735 | - | - |
 | HI-Small | PNA (Altman et al. 2023, reported) | their test | - | - | - | 0.568 | - | - |
@@ -170,15 +170,15 @@ The ablations are retrained with the hyperparameters of the full model (early st
 | HI-Small | without rules features | 0.583 | 0.982 | 0.617 | 0.529 | 0.576 | 92.9% |
 | HI-Small | shuffled train labels | 0.001 | 0.510 | 0.005 | - | - | - |
 | HI-Medium | all features | 0.637 | 0.986 | 0.677 | 0.611 | 0.658 | 94.5% |
-| HI-Medium | without graph and pattern features | 0.627 | 0.987 | 0.660 | 0.593 | 0.631 | 91.0% |
+| HI-Medium | without graph and pattern features | 0.627 | 0.987 | 0.660 | 0.593 | 0.632 | 91.0% |
 | HI-Medium | without rules features | 0.611 | 0.986 | 0.640 | 0.584 | 0.621 | 91.6% |
-| HI-Medium | shuffled train labels | 0.001 | 0.334 | 0.003 | - | - | - |
+| HI-Medium | shuffled train labels | 0.001 | 0.335 | 0.003 | - | - | - |
 
 A PR-AUC equal to the prevalence is what a model without information scores (validation prevalence: HI-Small 0.00107 and HI-Medium 0.00142).
 
 - **HI-Small.** With shuffled labels the validation PR-AUC falls from 0.594 to 0.0012 (1.1 times the prevalence) and the best F1 from 0.625 to 0.005. Its ROC-AUC is 0.510.
 
-- **HI-Medium.** With shuffled labels the validation PR-AUC falls from 0.637 to 0.0010 (0.7 times the prevalence) and the best F1 from 0.677 to 0.003. Its ROC-AUC is 0.334.
+- **HI-Medium.** With shuffled labels the validation PR-AUC falls from 0.637 to 0.0010 (0.7 times the prevalence) and the best F1 from 0.677 to 0.003. Its ROC-AUC is 0.335.
 
 A control's ROC-AUC away from 0.5 does not mean the labels got in: its PR-AUC is at or below the prevalence, so it puts no laundering near the top of the ranking. A model fitted to noise for thousands of rounds still gives scores whose spread depends on where a row sits among the training rows, and laundering transactions sit in unusual places in feature space; a ROC-AUC *below* 0.5 means the control ranks them lower on average, which an analyst reviewing the top of the list never sees. This is the most likely reading, not a tested one.
 
@@ -213,14 +213,14 @@ Tracked in MLflow (`data/mlruns`, experiment `fincrime-transaction-model`): ever
 
 | dataset | run | features (s) | trials | trials, total (s) | last train run (s) | peak Python memory (GiB) | test rows with SHAP |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | lgbm-20261125 | 360 | 20 | 3815 | 721 | 4.3 | 12,784 |
-| HI-Medium | lgbm-20261125 | 1871 | 1 | 577 | 3960 | 13.7 | 40,956 |
+| HI-Small | lgbm-20261125 | 797 | 20 | 3815 | 1554 | 2.3 | 12,785 |
+| HI-Medium | lgbm-20261125 | 4704 | 1 | 577 | 7470 | 4.7 | 40,956 |
 
 The search time is the sum of its trials; the last train run is the invocation that wrote the run, which skips the trials and models an earlier, interrupted invocation had already saved.
 
 ## Limits
 
-- One run per dataset, one seed: no confidence interval. Differences of a few hundredths between the ablations may be within what another seed or sample would change.
+- **Spread over seeds.** The run reported here is one draw: the validation (`docs/validation.md`) refitted its protocol with 4 other seeds, each changing LightGBM's randomness and the sample of licit train rows. Test PR-AUC: HI-Small 0.550 ± 0.019 over 5 runs (from 0.520 to 0.570); HI-Medium 0.601 ± 0.008 over 5 runs (from 0.589 to 0.611). A difference between models smaller than about twice that spread (the ablations above, the GNN stack in `docs/gnn.md`) is within what another seed would change, and no choice here rests on one.
 
 - Attempts span splits: an attempt that started in train can be detected in validation or test partly through features of its earlier transfers. That is how monitoring works, not leakage, but attempt recall is easier than it would be on attempts that start fresh.
 

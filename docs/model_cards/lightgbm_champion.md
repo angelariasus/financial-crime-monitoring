@@ -8,8 +8,8 @@ A gradient-boosted tree classifier (LightGBM, binary objective) scoring each tra
 
 | dataset | run | MLflow run | features | rounds | hyperparameters | key values |
 | --- | --- | --- | ---: | ---: | --- | --- |
-| HI-Small | `lgbm-20261125` | `6698f43beafc46fb80624c8bea5bb100` | 172 | 2000 | own search, 20 trials | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |
-| HI-Medium | `lgbm-20261125` | `9a4fecaec1394575994d2586d87a4717` | 172 | 1996 | HI-Small | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |
+| HI-Small | `lgbm-20261125` | `565db15f3d944bb0a1d349e172fbe578` | 172 | 2000 | own search, 20 trials | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |
+| HI-Medium | `lgbm-20261125` | `7fbde0d5872543a3bbb4d98046ab0e3e` | 172 | 1996 | HI-Small | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |
 
 ## Intended use
 
@@ -33,7 +33,7 @@ Thresholds fixed on validation; test and the tail read once. Intervals: block bo
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | HI-Small | validation | 1,015,633 | 0.11% | 0.594 [0.556, 0.628] | 0.625 [0.591, 0.655] | 57.5% [53.8%, 60.9%] | 89.9% [84.4%, 93.6%] |
 | HI-Small | test | 1,015,418 | 0.11% | 0.555 [0.508, 0.599] | 0.602 [0.563, 0.638] | 52.5% [47.9%, 56.8%] | 90.2% [85.0%, 93.7%] |
-| HI-Small | tail | 1,108 | 59.12% | 0.975 [0.958, 0.988] | 0.923 [0.907, 0.937] | 93.1% [91.0%, 94.9%] | 95.4% [89.7%, 98.0%] |
+| HI-Small | tail | 1,108 | 59.12% | 0.973 [0.952, 0.988] | 0.923 [0.907, 0.937] | 93.1% [91.0%, 94.9%] | 95.4% [89.7%, 98.0%] |
 | HI-Medium | validation | 6,378,707 | 0.14% | 0.637 [0.613, 0.663] | 0.677 [0.658, 0.697] | 57.3% [55.0%, 59.8%] | 94.0% [92.7%, 95.1%] |
 | HI-Medium | test | 6,378,375 | 0.10% | 0.611 [0.580, 0.638] | 0.658 [0.630, 0.680] | 54.1% [51.1%, 56.6%] | 93.5% [91.9%, 94.7%] |
 | HI-Medium | tail | 6,987 | 58.45% | 0.974 [0.969, 0.979] | 0.911 [0.904, 0.918] | 88.8% [87.8%, 89.8%] | 95.5% [93.8%, 96.8%] |
@@ -42,8 +42,8 @@ Spread over seeds (LightGBM's seed and the licit-row sample both changed, the ch
 
 | dataset | runs | test PR-AUC mean ± sd | range | test F1 mean ± sd |
 | --- | ---: | ---: | ---: | ---: |
-| HI-Small | 5 | 0.548 ± 0.017 | 0.521 to 0.564 | 0.594 ± 0.018 |
-| HI-Medium | 5 | 0.602 ± 0.008 | 0.591 to 0.611 | 0.646 ± 0.008 |
+| HI-Small | 5 | 0.550 ± 0.019 | 0.520 to 0.570 | 0.594 ± 0.017 |
+| HI-Medium | 5 | 0.601 ± 0.008 | 0.589 to 0.611 | 0.647 ± 0.008 |
 
 Coverage by typology at the best-F1 threshold:
 
@@ -56,23 +56,23 @@ Robustness:
 
 ## Limits
 
-Open findings of the validation register (`docs/validation_findings.yaml`):
+Findings of the validation register (severity, status) (`docs/validation_findings.yaml`):
 
-- **VAL-01** (high): Laundering outside the listed attempts is almost never flagged.
-- **VAL-02** (medium): Out-of-time loss from validation to test: significant for HI-Medium recall at 100 per 10k.
-- **VAL-04** (medium): Features drift from train to test; train starts before their windows are full.
-- **VAL-06** (medium): Run-to-run spread of the champion is as large as some reported differences.
-- **VAL-14** (medium): Laundered dollars sit in a few transfers that the transaction ranking does not favour.
-- **VAL-16** (medium): Transferred to a lower prevalence, the champion keeps 37% of its test PR-AUC (LI-Small).
-- **VAL-19** (medium): Through floating-point rounding, later rows move earlier transactions' dollar sums and rule candidates that sit on a threshold.
-- **VAL-03** (low): The tail after the documented period is not an out-of-time test of monitoring.
-- **VAL-05** (low): Calendar features: weekday and hour.
-- **VAL-11** (low): Borrowed hyperparameters: no draw does clearly better.
-- **VAL-12** (low): Below the best-F1 threshold a band of the same size is 14.6% laundering on HI-Small's test, 12.4% laundering on HI-Medium's test.
-- **VAL-17** (low): Laundering by accounts that laundered in train: PR-AUC 0.548 against 0.551 (HI-Small), 0.520 against 0.650 (HI-Medium).
-- **VAL-18** (low): The two non-causal inputs, quantified.
-- **VAL-20** (low): Metrics recomputed from the stored scores differ slightly where scores tie.
-- **VAL-21** (low): A random split would not overstate the model.
+- **VAL-01** (high, accepted): Laundering outside the listed attempts is almost never flagged.
+- **VAL-02** (medium, accepted): Out-of-time loss from validation to test: significant for HI-Medium recall at 100 per 10k.
+- **VAL-04** (medium, accepted): Features drift from train to test; train starts before their windows are full.
+- **VAL-06** (medium, mitigated): Run-to-run spread of the champion is as large as some reported differences.
+- **VAL-14** (medium, accepted): Laundered dollars sit in a few transfers that the transaction ranking does not favour.
+- **VAL-16** (medium, accepted): Transferred to a lower prevalence, the champion keeps 37% of its test PR-AUC (LI-Small).
+- **VAL-19** (medium, mitigated): Through floating-point rounding, later rows move earlier transactions' dollar sums and rule candidates that sit on a threshold.
+- **VAL-03** (low, accepted): The tail after the documented period is not an out-of-time test of monitoring.
+- **VAL-05** (low, accepted): Calendar features: weekday and hour.
+- **VAL-11** (low, fixed): Borrowed hyperparameters: no draw does clearly better.
+- **VAL-12** (low, accepted): Below the best-F1 threshold a band of the same size is 14.6% laundering on HI-Small's test, 12.4% laundering on HI-Medium's test.
+- **VAL-17** (low, accepted): Laundering by accounts that laundered in train: PR-AUC 0.548 against 0.551 (HI-Small), 0.520 against 0.650 (HI-Medium).
+- **VAL-18** (low, accepted): The two non-causal inputs, quantified.
+- **VAL-20** (low, fixed): Metrics recomputed from the stored scores differ slightly where scores tie.
+- **VAL-21** (low, accepted): A random split would not overstate the model.
 
 ## Ethical and synthetic-data caveats
 

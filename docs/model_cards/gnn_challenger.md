@@ -8,14 +8,14 @@ An edge classifier in PyTorch Geometric in the Multi-GNN style (Egressy et al. 2
 
 | dataset | run | MLflow run | stacked MLflow run | architecture | parameters | best epoch | neighbourhood |
 | --- | --- | --- | --- | --- | --- | ---: | --- |
-| HI-Small | `pna-20261125` | `a8d22c4b79124e04936d84825991c6d0` | `c4e88e689394403ba2469bf9a43a868a` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |
-| HI-Medium | `pna-20261125` | `cf448b5f9eb24b38a5222e65d2587f39` | `b070190d702242d9a8a771194a00deb5` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |
+| HI-Small | `pna-20261125` | `a8d22c4b79124e04936d84825991c6d0` | `7979e18a4bd74a5e8807d72173f92ac0` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |
+| HI-Medium | `pna-20261125` | `cf448b5f9eb24b38a5222e65d2587f39` | `841f328e64cd40898a843d5ff310b366` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |
 
 ## Intended use
 
 A challenger: it is measured against the champion on the same splits and is **not** used to open cases; the champion-challenger decision and its rule are in `docs/gnn.md`. The numbers it rests on:
 
-- HI-Small: validation PR-AUC GNN 0.590, stacked 0.632, champion 0.594; test PR-AUC GNN 0.420, stacked 0.575, champion 0.555.
+- HI-Small: validation PR-AUC GNN 0.590, stacked 0.630, champion 0.594; test PR-AUC GNN 0.420, stacked 0.570, champion 0.555.
 - HI-Medium: validation PR-AUC GNN 0.626, stacked 0.622, champion 0.637; test PR-AUC GNN 0.535, stacked 0.584, champion 0.611.
 
 ## Data
@@ -39,12 +39,12 @@ LightGBM with the GNN score (stacked):
 
 | dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | validation | 1,015,633 | 0.11% | 0.632 [0.598, 0.664] | 0.669 [0.639, 0.696] | 60.3% [56.8%, 63.6%] | 96.4% [92.4%, 98.4%] |
-| HI-Small | test | 1,015,418 | 0.11% | 0.575 [0.527, 0.619] | 0.620 [0.574, 0.661] | 54.0% [49.3%, 58.3%] | 92.9% [88.2%, 95.8%] |
-| HI-Small | tail | 1,108 | 59.12% | 0.969 [0.950, 0.984] | 0.933 [0.921, 0.946] | 95.1% [93.3%, 96.7%] | 99.1% [95.0%, 99.8%] |
-| HI-Medium | validation | 6,378,707 | 0.14% | 0.622 [0.599, 0.647] | 0.646 [0.626, 0.665] | 55.0% [52.6%, 57.4%] | 93.3% [91.9%, 94.5%] |
-| HI-Medium | test | 6,378,375 | 0.10% | 0.584 [0.552, 0.611] | 0.625 [0.600, 0.645] | 51.7% [48.8%, 54.2%] | 89.9% [88.1%, 91.5%] |
-| HI-Medium | tail | 6,987 | 58.45% | 0.965 [0.959, 0.970] | 0.901 [0.894, 0.908] | 89.3% [88.1%, 90.4%] | 94.4% [92.5%, 95.9%] |
+| HI-Small | validation | 1,015,633 | 0.11% | 0.630 [0.596, 0.662] | 0.663 [0.636, 0.688] | 59.9% [56.5%, 63.4%] | 97.0% [93.2%, 98.7%] |
+| HI-Small | test | 1,015,418 | 0.11% | 0.570 [0.521, 0.614] | 0.608 [0.563, 0.648] | 52.9% [48.0%, 57.3%] | 92.9% [88.2%, 95.8%] |
+| HI-Small | tail | 1,108 | 59.12% | 0.970 [0.951, 0.983] | 0.931 [0.917, 0.943] | 95.0% [93.0%, 96.7%] | 100.0% [96.6%, 100.0%] |
+| HI-Medium | validation | 6,378,707 | 0.14% | 0.622 [0.599, 0.648] | 0.647 [0.627, 0.665] | 55.0% [52.7%, 57.3%] | 92.7% [91.2%, 93.9%] |
+| HI-Medium | test | 6,378,375 | 0.10% | 0.584 [0.552, 0.611] | 0.627 [0.602, 0.647] | 51.7% [48.8%, 54.2%] | 89.9% [88.1%, 91.5%] |
+| HI-Medium | tail | 6,987 | 58.45% | 0.966 [0.961, 0.972] | 0.898 [0.891, 0.905] | 89.0% [88.0%, 90.1%] | 94.3% [92.4%, 95.8%] |
 
 Coverage by typology at the best-F1 threshold:
 
@@ -53,10 +53,10 @@ Coverage by typology at the best-F1 threshold:
 
 ## Limits
 
-Open findings of the validation register on this component:
+Findings of the validation register on this component (severity, status):
 
-- **VAL-06** (medium): Run-to-run spread of the champion is as large as some reported differences.
-- **VAL-08** (medium): The stacked model learns from a GNN score far weaker than the one it meets.
+- **VAL-06** (medium, mitigated): Run-to-run spread of the champion is as large as some reported differences.
+- **VAL-08** (medium, accepted): The stacked model learns from a GNN score far weaker than the one it meets.
 - One seed and one configuration per dataset; no hyperparameter search.
 
 ## Ethical and synthetic-data caveats

@@ -21,28 +21,28 @@ Neo4j Community 2026.10.2 (`neo4j:2026.10.2-community`, GPL-3.0) under the `grap
 | `:Account` nodes | 518,581 | 2,087,786 |
 | `:Entity` nodes | 166,207 | 668,138 |
 | `:Bank` nodes | 30,470 | 122,333 |
-| `:Case` nodes | 153,762 | 975,356 |
-| `:Alert` nodes | 131,804 | 855,897 |
+| `:Case` nodes | 153,768 | 975,355 |
+| `:Alert` nodes | 124,113 | 855,897 |
 | `:Attempt` nodes | 370 | 2,756 |
 | `:TRANSFER` relationships | 5,078,345 | 31,898,238 |
-| `:RAISED_ON` relationships | 199,111 | 1,248,144 |
-| `:CONCERNS` relationships | 153,762 | 975,356 |
+| `:RAISED_ON` relationships | 183,740 | 1,248,144 |
+| `:CONCERNS` relationships | 153,768 | 975,355 |
 | `:INCLUDES` relationships | 144,285 | 989,296 |
 | `:HOLDS` relationships | 518,581 | 2,087,786 |
 | `:HELD_AT` relationships | 518,581 | 2,087,786 |
 | `:INVOLVES` relationships | 3,596 | 26,424 |
 | CSV files written | 1.07 GB | 6.64 GB |
-| `graph-export` (pyarrow, no Spark) | 31 s | 4.0 min |
-| `neo4j-admin database import full` | 2.3 min | 15.7 min |
-| ... node import | 22 s | 2.2 min |
-| ... relationship import | 91 s | 12.8 min |
-| ... relationship linking | 6 s | 25 s |
-| ... post processing | 2 s | 6 s |
+| `graph-export` (pyarrow, no Spark) | 23 s | 2.5 min |
+| `neo4j-admin database import full` | 77 s | 8.9 min |
+| ... node import | 12 s | 74 s |
+| ... relationship import | 56 s | 7.1 min |
+| ... relationship linking | 2 s | 16 s |
+| ... post processing | 1 s | 3 s |
 | import peak memory | 1.02 GiB | 1.12 GiB |
-| properties imported | 62,175,083 | 384,164,658 |
+| properties imported | 62,175,239 | 384,164,630 |
 | store after the import | 1.97 GB | 10.80 GB |
-| constraints and indexes online (`graph-index`) | 14 s | 51 s |
-| store with the indexes | 2.25 GB | 12.48 GB |
+| constraints and indexes online (`graph-index`) | 6 s | 51 s |
+| store with the indexes | - | - |
 
 ## Investigation queries
 
@@ -90,17 +90,17 @@ FastAPI (`fincrime serve`, the `api` compose service in the stream image) over t
 
 ![Latency of the read endpoints](figures/investigation_latency.png)
 
-- **HI-Small** (30 cases of the test queue, each request once after a warm-up request): queue days 526 ms median, 526 ms p95; queue 120 ms median, 700 ms p95; case 12 ms median, 17 ms p95; case subgraph 14 ms median, 33 ms p95; fan 16 ms median, 61 ms p95; account 8 ms median, 13 ms p95; search 7 ms median, 65 ms p95; neighbourhood 26 ms median, 85 ms p95; cycles 12 ms median, 35 ms p95; paths 13 ms median, 32 ms p95; shared 15 ms median, 39 ms p95.
-- **HI-Medium** (30 cases of the test queue, each request once after a warm-up request): queue days 1843 ms median, 1843 ms p95; queue 450 ms median, 879 ms p95; case 22 ms median, 61 ms p95; case subgraph 27 ms median, 313 ms p95; fan 14 ms median, 29 ms p95; account 10 ms median, 20 ms p95; search 6 ms median, 53 ms p95; neighbourhood 69 ms median, 449 ms p95; cycles 15 ms median, 1038 ms p95; paths 16 ms median, 71 ms p95; shared 15 ms median, 77 ms p95.
+- **HI-Small** (30 cases of the test queue, each request once after a warm-up request): queue days 344 ms median, 344 ms p95; queue 92 ms median, 483 ms p95; case 26 ms median, 38 ms p95; case subgraph 8 ms median, 20 ms p95; fan 8 ms median, 36 ms p95; account 3 ms median, 6 ms p95; search 3 ms median, 29 ms p95; neighbourhood 31 ms median, 61 ms p95; cycles 6 ms median, 18 ms p95; paths 6 ms median, 47 ms p95; shared 7 ms median, 14 ms p95.
+- **HI-Medium** (30 cases of the test queue, each request once after a warm-up request): queue days 916 ms median, 916 ms p95; queue 251 ms median, 554 ms p95; case 20 ms median, 63 ms p95; case subgraph 18 ms median, 154 ms p95; fan 8 ms median, 16 ms p95; account 5 ms median, 9 ms p95; search 3 ms median, 29 ms p95; neighbourhood 55 ms median, 313 ms p95; cycles 9 ms median, 862 ms p95; paths 11 ms median, 76 ms p95; shared 9 ms median, 53 ms p95.
 
 ## Scoring through the service
 
 `POST /score` and `POST /score/batch` are the streaming scorer without Kafka: the same online state (`fincrime/stream_state.py`), built the same way from the silver transfers before the test split (in the background at start-up), the same LightGBM champion and thresholds and the same alert reasons, with the champion's SHAP contributions on request (`explain`). A posted transfer is described against the state frozen at the start of its minute, scored and added to the state, as on the topic. `fincrime api-parity` replays the whole test split through the running service, the first transfers one request each and the rest in batches of 1,000, and compares every score with the champion's batch score.
 
-- **HI-Small**: 1,015,418 transfers of the test split scored through the service; 1,015,412 of 1,015,418 scores equal the batch score in float32, the largest difference is 1.3e-07 and **0 decisions change side** of the 9 operating points. One transfer a request: 6.5 ms median, 12.1 ms p99 (client side, 2,000 requests); batches of 1,000: 3,436 transfers a second. The state was built from 4,061,819 transfers in 70 s.
-- **HI-Medium**: 6,378,375 transfers of the test split scored through the service; 6,378,374 of 6,378,375 scores equal the batch score in float32, the largest difference is 1.4e-02 and **0 decisions change side** of the 9 operating points. One transfer a request: 2.5 ms median, 4.0 ms p99 (client side, 2,000 requests); batches of 1,000: 4,115 transfers a second. The state was built from 25,512,876 transfers in 8.3 min.
+- **HI-Small**: 1,015,418 transfers of the test split scored through the service; 1,015,418 of 1,015,418 scores equal the batch score in float32 (1,015,418 in double precision too) and **0 decisions change side** of the 9 operating points. One transfer a request: 1.6 ms median, 2.5 ms p99 (client side, 2,000 requests); batches of 1,000: 7,573 transfers a second. The state was built from 4,061,819 transfers in 48 s.
+- **HI-Medium**: 6,378,375 transfers of the test split scored through the service; 6,378,375 of 6,378,375 scores equal the batch score in float32 (6,378,375 in double precision too) and **0 decisions change side** of the 9 operating points. One transfer a request: 1.5 ms median, 2.3 ms p99 (client side, 2,000 requests); batches of 1,000: 6,529 transfers a second. The state was built from 25,512,876 transfers in 6.8 min.
 
-The differences that remain are those of `docs/streaming.md`: the online state sums dollar windows exactly where the batch job loses digits to cancellation.
+The service computes the same features as the batch job bit for bit (dollar sums included: both sum them exactly, `docs/streaming.md`), so its scores are the batch scores.
 
 ## The investigator desk
 

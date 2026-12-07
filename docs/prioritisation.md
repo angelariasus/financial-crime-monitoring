@@ -6,11 +6,11 @@ Out of millions of transfers, which should a compliance analyst review, and how 
 
 ## Summary
 
-- **HI-Small.** On test the detectors open 34,620 cases a day. Reviewing 100 a day (38 analyst hours, about 6.3 analysts at the assumed minutes per case), the combined + screening queue reaches 23.1% of the test laundering transactions, 45.4% of the attempts and 12.6% of the laundering accounts, with 100.0% of its reviewed cases holding laundering: 3.01 laundering transactions per analyst hour. At the same capacity, rules alone reach 14.9% (1.79 per hour), the model alone 23.7% (3.15) and a random order 0.5% (0.06). In dollars the queue reaches 21.8% of the laundering value and the rules alone 88.4%; a few large transfers hold most of it (see below).
-- **HI-Medium.** On test the detectors open 169,193 cases a day. Reviewing 100 a day (45 analyst hours, about 7.5 analysts at the assumed minutes per case), the combined + screening queue reaches 5.7% of the test laundering transactions, 11.8% of the attempts and 2.6% of the laundering accounts, with 100.0% of its reviewed cases holding laundering: 3.00 laundering transactions per analyst hour. At the same capacity, rules alone reach 3.7% (2.09 per hour), the model alone 5.9% (3.34) and a random order 0.1% (0.06). In dollars the queue reaches 4.2% of the laundering value and the rules alone 4.0%; a few large transfers hold most of it (see below).
+- **HI-Small.** On test the detectors open 34,621 cases a day. Reviewing 100 a day (38 analyst hours, about 6.3 analysts at the assumed minutes per case), the combined + screening queue reaches 23.1% of the test laundering transactions, 45.4% of the attempts and 12.6% of the laundering accounts, with 100.0% of its reviewed cases holding laundering: 3.01 laundering transactions per analyst hour. At the same capacity, rules alone reach 14.9% (1.79 per hour), the model alone 23.7% (3.15) and a random order 0.6% (0.08). In dollars the queue reaches 21.8% of the laundering value and the rules alone 88.4%; a few large transfers hold most of it (see below).
+- **HI-Medium.** On test the detectors open 169,193 cases a day. Reviewing 100 a day (45 analyst hours, about 7.5 analysts at the assumed minutes per case), the combined + screening queue reaches 5.7% of the test laundering transactions, 11.8% of the attempts and 2.6% of the laundering accounts, with 100.0% of its reviewed cases holding laundering: 3.00 laundering transactions per analyst hour. At the same capacity, rules alone reach 3.7% (2.09 per hour), the model alone 6.0% (3.34) and a random order 0.1% (0.06). In dollars the queue reaches 4.2% of the laundering value and the rules alone 4.0%; a few large transfers hold most of it (see below).
 
 - **HI-Small.** Against the model alone, the combined + screening queue reaches more laundering transactions at 10, 25, 250, 500, 1,000, 2,500, 5,000 and 10,000 cases a day and fewer at 50 and 100; the differences run from -0.6 to +3.1 percentage points. The champion's score carries the ranking (its coefficient is by far the largest); the rule, activity and screening signals move the queue by a few points either way.
-- **HI-Medium.** Against the model alone, the combined + screening queue reaches more laundering transactions at 1,000, 2,500, 5,000 and 10,000 cases a day and fewer at 10, 25, 50, 100, 250 and 500; the differences run from -0.9 to +3.1 percentage points. The champion's score carries the ranking (its coefficient is by far the largest); the rule, activity and screening signals move the queue by a few points either way.
+- **HI-Medium.** Against the model alone, the combined + screening queue reaches more laundering transactions at 10, 1,000, 2,500, 5,000 and 10,000 cases a day and fewer at 25, 50, 100, 250 and 500; the differences run from -0.9 to +3.1 percentage points. The champion's score carries the ranking (its coefficient is by far the largest); the rule, activity and screening signals move the queue by a few points either way.
 
 ## Cases
 
@@ -23,11 +23,11 @@ Out of millions of transfers, which should a compliance analyst review, and how 
 
 | dataset | split | transactions | days | cases | cases per day | opened by rules | by the model | by screening | laundering cases | laundering transactions in a case |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | validation | 1,015,633 | 2.1 | 72,298 | 34,291 | 60,890 | 14,924 | 844 | 1,456 (2.01%) | 86.6% |
-| HI-Small | test | 1,015,418 | 2.3 | 80,541 | 34,620 | 64,461 | 20,163 | 1,302 | 1,537 (1.91%) | 88.1% |
+| HI-Small | validation | 1,015,633 | 2.1 | 72,302 | 34,293 | 60,890 | 14,928 | 844 | 1,456 (2.01%) | 86.6% |
+| HI-Small | test | 1,015,418 | 2.3 | 80,543 | 34,621 | 64,461 | 20,165 | 1,302 | 1,537 (1.91%) | 88.1% |
 | HI-Small | tail | 1,108 | 7.7 | 923 | 120 | 723 | 923 | 5 | 922 (99.89%) | 100.0% |
-| HI-Medium | validation | 6,378,707 | 4.4 | 501,603 | 114,633 | 425,683 | 100,743 | 4,073 | 12,348 (2.46%) | 87.8% |
-| HI-Medium | test | 6,378,375 | 2.8 | 467,398 | 169,193 | 417,722 | 64,707 | 5,369 | 8,718 (1.87%) | 86.6% |
+| HI-Medium | validation | 6,378,707 | 4.4 | 501,603 | 114,633 | 425,683 | 100,741 | 4,073 | 12,348 (2.46%) | 87.8% |
+| HI-Medium | test | 6,378,375 | 2.8 | 467,397 | 169,193 | 417,722 | 64,706 | 5,369 | 8,718 (1.87%) | 86.6% |
 | HI-Medium | tail | 6,987 | 11.7 | 6,355 | 544 | 5,089 | 6,355 | 22 | 6,355 (100.00%) | 99.7% |
 
 A case can be opened by more than one detector, so the three trigger columns add up to more than the cases. The last column is the ceiling of any ranking: the share of the split's laundering transactions that some case holds, reached only with unlimited capacity. The rest have no trigger at either end.
@@ -54,9 +54,9 @@ Each fitted strategy is an L2-penalised logistic regression (`src/fincrime/prior
 | dataset | strategy | features | validation cases | laundering cases | L2 | held-out-day AP |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | HI-Small | rules only | 14 | 60,890 | 1,048 | 1e-06 | 0.423 |
-| HI-Small | combined | 21 | 71,568 | 1,455 | 0.0001 | 0.703 |
-| HI-Small | combined + screening | 23 | 72,298 | 1,456 | 0.0001 | 0.702 |
-| HI-Small | combined + GNN (ablation) | 23 | 71,568 | 1,455 | 0.001 | 0.749 |
+| HI-Small | combined | 21 | 71,572 | 1,455 | 0.0001 | 0.702 |
+| HI-Small | combined + screening | 23 | 72,302 | 1,456 | 0.0001 | 0.702 |
+| HI-Small | combined + GNN (ablation) | 23 | 71,572 | 1,455 | 0.001 | 0.748 |
 | HI-Medium | rules only | 14 | 425,683 | 8,870 | 1e-06 | 0.354 |
 | HI-Medium | combined | 21 | 498,101 | 12,342 | 0.0001 | 0.712 |
 | HI-Medium | combined + screening | 23 | 501,603 | 12,348 | 0.0001 | 0.712 |
@@ -75,13 +75,13 @@ Coefficients are per standard deviation of the validation cases, so they compare
 
 | strategy | reviewed | precision | laundering transactions | laundering dollars | accounts | attempts | untyped | analyst hours | transactions per hour | dollars per hour |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random order | 233 | 1.9% | 0.5% | 0.1% | 0.3% | 1.8% | 0.3% | 88 | 0.06 | $7.7K |
+| random order | 233 | 2.4% | 0.6% | 1.1% | 0.3% | 2.2% | 0.4% | 89 | 0.08 | $63.5K |
 | rules only | 233 | 53.6% | 14.9% | 88.4% | 6.8% | 36.6% | 0.7% | 95 | 1.79 | $4.7M |
 | model only | 233 | 100.0% | 23.7% | 19.0% | 12.1% | 43.7% | 0.0% | 85 | 3.15 | $1.1M |
 | combined | 233 | 100.0% | 23.1% | 21.8% | 12.6% | 45.4% | 0.0% | 87 | 3.01 | $1.3M |
 | combined + screening | 233 | 100.0% | 23.1% | 21.8% | 12.6% | 45.4% | 0.0% | 87 | 3.01 | $1.3M |
-| combined + GNN (ablation) | 233 | 100.0% | 24.2% | 24.0% | 12.4% | 40.4% | 0.0% | 87 | 3.17 | $1.4M |
-| unlimited capacity | 80,541 | 1.9% | 88.1% | 99.9% | 83.2% | 100.0% | 70.4% | 31,704 | 0.03 | $16.0K |
+| combined + GNN (ablation) | 233 | 100.0% | 24.9% | 24.0% | 12.4% | 42.6% | 0.0% | 87 | 3.27 | $1.4M |
+| unlimited capacity | 80,543 | 1.9% | 88.1% | 99.9% | 83.2% | 100.0% | 70.4% | 31,704 | 0.03 | $16.0K |
 
 - **Dollars are concentrated.** The largest laundering transfer of the split is 15.7% of its laundering dollars, the ten largest 72.8% and the largest 1% 79.0%: one case can move dollar recall by tens of points, so the dollar columns are read with the transaction columns. The case label counts cases, not dollars, so no fitted score aims at the large transfers.
 
@@ -89,13 +89,13 @@ Coefficients are per standard deviation of the validation cases, so they compare
 
 | strategy | reviewed | precision | laundering transactions | laundering dollars | accounts | attempts | untyped | analyst hours | transactions per hour | dollars per hour |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| random order | 277 | 2.2% | 0.1% | 0.0% | 0.1% | 0.4% | 0.1% | 118 | 0.06 | $28.3K |
+| random order | 277 | 2.0% | 0.1% | 0.0% | 0.1% | 0.4% | 0.1% | 117 | 0.06 | $4.3K |
 | rules only | 277 | 59.6% | 3.7% | 4.0% | 1.7% | 11.8% | 0.2% | 116 | 2.09 | $8.0M |
-| model only | 277 | 100.0% | 5.9% | 0.9% | 2.6% | 10.0% | 0.0% | 116 | 3.34 | $1.8M |
+| model only | 277 | 100.0% | 6.0% | 0.9% | 2.6% | 10.1% | 0.0% | 116 | 3.34 | $1.8M |
 | combined | 277 | 100.0% | 5.7% | 4.2% | 2.6% | 11.8% | 0.0% | 124 | 3.02 | $7.8M |
 | combined + screening | 277 | 100.0% | 5.7% | 4.2% | 2.6% | 11.8% | 0.0% | 123 | 3.00 | $7.8M |
-| combined + GNN (ablation) | 277 | 100.0% | 6.1% | 4.2% | 2.6% | 13.9% | 0.0% | 133 | 2.99 | $7.2M |
-| unlimited capacity | 467,398 | 1.9% | 86.6% | 100.0% | 82.7% | 100.0% | 65.2% | 201,859 | 0.03 | $114.6K |
+| combined + GNN (ablation) | 277 | 100.0% | 6.0% | 4.2% | 2.6% | 13.9% | 0.0% | 132 | 2.96 | $7.3M |
+| unlimited capacity | 467,397 | 1.9% | 86.6% | 100.0% | 82.7% | 100.0% | 65.2% | 201,858 | 0.03 | $114.6K |
 
 - **Dollars are concentrated.** The largest laundering transfer of the split is 15.4% of its laundering dollars, the ten largest 61.4% and the largest 1% 98.2%: one case can move dollar recall by tens of points, so the dollar columns are read with the transaction columns. The case label counts cases, not dollars, so no fitted score aims at the large transfers.
 
@@ -106,7 +106,7 @@ The combined + screening queue on every split at the same capacity (validation i
 | HI-Small | validation | 100.0% | 22.0% | 39.9% | 12.5% | 2.99 |
 | HI-Small | test | 100.0% | 23.1% | 45.4% | 12.6% | 3.01 |
 | HI-Small | tail | 100.0% | 69.6% | 58.7% | 56.6% | 2.99 |
-| HI-Medium | validation | 100.0% | 7.0% | 14.4% | 3.0% | 3.62 |
+| HI-Medium | validation | 100.0% | 7.1% | 14.5% | 3.0% | 3.63 |
 | HI-Medium | test | 100.0% | 5.7% | 11.8% | 2.6% | 3.00 |
 | HI-Medium | tail | 100.0% | 22.7% | 22.6% | 15.3% | 3.17 |
 
@@ -118,8 +118,8 @@ The combined + screening queue on test by capacity, with rules and model alone (
 
 | dataset | cases per day | analysts | precision | laundering transactions | attempts | rules only | model only | transactions per hour |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | 10 | 0.7 | 100.0% | 4.2% | 8.2% | 2.4% | 3.7% | 4.71 |
-| HI-Small | 25 | 1.8 | 100.0% | 9.4% | 18.0% | 6.9% | 7.5% | 4.30 |
+| HI-Small | 10 | 0.7 | 100.0% | 4.2% | 8.2% | 2.4% | 3.5% | 4.71 |
+| HI-Small | 25 | 1.8 | 100.0% | 9.4% | 18.0% | 6.9% | 7.3% | 4.30 |
 | HI-Small | 50 | 3.2 | 100.0% | 13.5% | 24.0% | 8.7% | 14.1% | 3.46 |
 | HI-Small | 100 | 6.3 | 100.0% | 23.1% | 45.4% | 14.9% | 23.7% | 3.01 |
 | HI-Small | 250 | 15.8 | 97.6% | 43.6% | 83.1% | 31.9% | 41.0% | 2.26 |
@@ -127,16 +127,16 @@ The combined + screening queue on test by capacity, with rules and model alone (
 | HI-Small | 1,000 | 61.6 | 41.6% | 59.8% | 97.8% | 50.0% | 58.2% | 0.79 |
 | HI-Small | 2,500 | 155.3 | 20.0% | 69.8% | 99.5% | 61.2% | 67.1% | 0.37 |
 | HI-Small | 5,000 | 306.6 | 11.8% | 80.3% | 100.0% | 65.9% | 77.3% | 0.21 |
-| HI-Small | 10,000 | 612.8 | 6.4% | 85.6% | 100.0% | 67.2% | 83.2% | 0.11 |
-| HI-Medium | 10 | 0.9 | 100.0% | 1.0% | 2.3% | 0.5% | 1.0% | 4.33 |
+| HI-Small | 10,000 | 612.7 | 6.4% | 85.7% | 100.0% | 67.2% | 83.2% | 0.11 |
+| HI-Medium | 10 | 0.9 | 100.0% | 1.0% | 2.3% | 0.5% | 0.9% | 4.33 |
 | HI-Medium | 25 | 2.3 | 100.0% | 2.0% | 4.4% | 1.5% | 2.1% | 3.48 |
-| HI-Medium | 50 | 4.0 | 100.0% | 3.4% | 7.6% | 2.2% | 3.5% | 3.35 |
-| HI-Medium | 100 | 7.5 | 100.0% | 5.7% | 11.8% | 3.7% | 5.9% | 3.00 |
+| HI-Medium | 50 | 4.0 | 100.0% | 3.4% | 7.7% | 2.2% | 3.5% | 3.37 |
+| HI-Medium | 100 | 7.5 | 100.0% | 5.7% | 11.8% | 3.7% | 6.0% | 3.00 |
 | HI-Medium | 250 | 18.6 | 100.0% | 12.1% | 22.7% | 7.6% | 13.0% | 2.57 |
-| HI-Medium | 500 | 37.1 | 99.9% | 22.4% | 42.5% | 14.5% | 22.9% | 2.39 |
+| HI-Medium | 500 | 37.1 | 99.9% | 22.4% | 42.6% | 14.5% | 22.9% | 2.39 |
 | HI-Medium | 1,000 | 72.1 | 99.7% | 37.4% | 68.0% | 26.7% | 36.2% | 2.06 |
 | HI-Medium | 2,500 | 170.1 | 80.7% | 58.2% | 95.9% | 40.1% | 57.1% | 1.35 |
-| HI-Medium | 5,000 | 339.3 | 45.8% | 64.6% | 98.4% | 52.6% | 63.0% | 0.75 |
+| HI-Medium | 5,000 | 339.4 | 45.8% | 64.7% | 98.4% | 52.6% | 63.0% | 0.75 |
 | HI-Medium | 10,000 | 663.6 | 25.7% | 72.3% | 99.3% | 60.6% | 69.2% | 0.43 |
 
 - **HI-Small.** The combined queue's largest lead over the model alone is at 5,000 cases a day: 80.3% of the laundering transactions against 77.3%, 100.0% of the attempts against 99.5%.
@@ -174,10 +174,10 @@ As for the model alone (`docs/model.md`), laundering in no listed attempt is alm
 
 | dataset | split | combined: transactions | + GNN | combined: attempts | + GNN | combined: per hour | + GNN |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | validation | 21.9% | 24.5% | 39.9% | 41.1% | 2.97 | 3.33 |
-| HI-Small | test | 23.1% | 24.2% | 45.4% | 40.4% | 3.01 | 3.17 |
-| HI-Medium | validation | 7.0% | 7.5% | 14.2% | 16.5% | 3.61 | 3.67 |
-| HI-Medium | test | 5.7% | 6.1% | 11.8% | 13.9% | 3.02 | 2.99 |
+| HI-Small | validation | 21.9% | 24.0% | 39.9% | 41.1% | 2.97 | 3.26 |
+| HI-Small | test | 23.1% | 24.9% | 45.4% | 42.6% | 3.01 | 3.27 |
+| HI-Medium | validation | 7.0% | 7.4% | 14.3% | 16.2% | 3.61 | 3.66 |
+| HI-Medium | test | 5.7% | 6.0% | 11.8% | 13.9% | 3.02 | 2.96 |
 
 ## Screening hits in the queue
 
@@ -197,12 +197,12 @@ The first 500 cases of each review day of the queue get reasons (`src/fincrime/r
 
 | dataset | split | cases explained | transactions | SHAP reused | SHAP computed | largest score difference |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| HI-Small | validation | 1,500 | 2,762 | 0 | 2,762 | 0.0e+00 |
-| HI-Small | test | 1,500 | 2,680 | 1,324 | 1,356 | 0.0e+00 |
-| HI-Small | tail | 923 | 957 | 0 | 957 | 0.0e+00 |
-| HI-Medium | validation | 3,000 | 5,422 | 0 | 5,422 | 0.0e+00 |
-| HI-Medium | test | 1,500 | 3,200 | 1,541 | 1,659 | 0.0e+00 |
-| HI-Medium | tail | 3,168 | 3,541 | 0 | 3,541 | 0.0e+00 |
+| HI-Small | validation | 1,500 | 2,762 | 0 | 2,762 | 3.0e-08 |
+| HI-Small | test | 1,500 | 2,680 | 1,324 | 1,356 | 2.9e-11 |
+| HI-Small | tail | 923 | 957 | 0 | 957 | 3.0e-08 |
+| HI-Medium | validation | 3,000 | 5,424 | 0 | 5,424 | 3.0e-08 |
+| HI-Medium | test | 1,500 | 3,200 | 1,541 | 1,659 | 9.0e-10 |
+| HI-Medium | tail | 3,168 | 3,540 | 0 | 3,540 | 3.0e-08 |
 
 How often each reason appears among the test cases within capacity (share of those cases; a case has several):
 
