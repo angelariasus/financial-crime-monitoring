@@ -390,11 +390,18 @@ def write_investigation_doc(
         flips = sum(parity["decision_flips"].values())
         single = parity["single"]["latency_ms"]
         batch = parity["batch"]
+        exact64 = parity.get("scores_exact_float64")
         lines.append(
             f"- **{result['dataset']}**: {parity['transfers']:,} transfers of the {parity['split']}"
             f" split scored through the service; {parity['scores_exact_float32']:,} of"
-            f" {parity['with_batch_score']:,} scores equal the batch score in float32, the largest"
-            f" difference is {parity['score_max_abs_diff']:.1e} and **{flips} decisions change"
+            f" {parity['with_batch_score']:,} scores equal the batch score in float32"
+            + (f" ({exact64:,} in double precision too)" if exact64 is not None else "")
+            + (
+                f", the largest difference is {parity['score_max_abs_diff']:.1e}"
+                if parity["score_max_abs_diff"]
+                else ""
+            )
+            + f" and **{flips} decisions change"
             f" side** of the {len(parity['decision_flips'])} operating points. One transfer a"
             f" request: {single['p50']:.1f} ms median, {single['p99']:.1f} ms p99 (client side,"
             f" {parity['single']['requests']:,} requests); batches of {batch['size']:,}:"
@@ -402,10 +409,21 @@ def write_investigation_doc(
             f" {parity['scorer']['warm_up_transfers']:,} transfers in"
             f" {_time(parity['scorer']['warm_up_s'])}."
         )
+    differ = [
+        r["dataset"]
+        for r in results
+        if r["parity"] and r["parity"]["scores_exact_float32"] < r["parity"]["with_batch_score"]
+    ]
     lines += [
         "",
-        "The differences that remain are those of `docs/streaming.md`: the online state sums"
-        " dollar windows exactly where the batch job loses digits to cancellation.",
+        (
+            "Scores that differ come from the feature values that differ, listed in"
+            f" `docs/streaming.md` ({', '.join(differ)})."
+            if differ
+            else "The service computes the same features as the batch job bit for bit (dollar"
+            " sums included: both sum them exactly, `docs/streaming.md`), so its scores are the"
+            " batch scores."
+        ),
         "",
         "## The investigator desk",
         "",

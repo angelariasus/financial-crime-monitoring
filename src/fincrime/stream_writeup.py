@@ -107,26 +107,53 @@ def section_summary(results: Sequence[StreamResult]) -> str:
             if lat
             else ""
         )
-        return (
-            f"all {_n(p['transactions'])} transactions of the test split ({_range(r)}) replayed"
-            f" through Kafka. **{_pct(p['values_exact'], p['values_compared'], 4)} of the"
-            f" {_n(p['values_compared'])} feature values are bit for bit the batch ones**,"
-            f" {p['features_all_exact']} of {p['features_compared']} features on every row;"
-            f" {_n(p['values_beyond_tolerance'])} values differ by more than the tolerance, all"
-            " US-dollar window sums or their ratios. Summed again exactly from silver"
-            f" ({p['exact_sum_checks']} values: those and the ones behind a moved score), the"
-            f" online value is the exact one in {p['exact_sum_checks_stream_exact']}"
+        if p["values_exact"] == p["values_compared"]:
+            features_text = (
+                f" **All {_n(p['values_compared'])} feature values are bit for bit the batch"
+                f" ones**, every one of the {p['features_compared']} features on every row, the"
+                " US-dollar sums included (both sides sum them exactly)."
+            )
+        else:
+            features_text = (
+                f" **{_pct(p['values_exact'], p['values_compared'], 4)} of the"
+                f" {_n(p['values_compared'])} feature values are bit for bit the batch ones**,"
+                f" {p['features_all_exact']} of {p['features_compared']} features on every row;"
+                f" {_n(p['values_beyond_tolerance'])} values differ by more than the tolerance."
+                f" Summed again exactly from silver ({p['exact_sum_checks']} values), the online"
+                f" value is the exact one in {p['exact_sum_checks_stream_exact']}"
+                + (
+                    f" and within {_worst_online(r):.1e} of it (relative) in the rest"
+                    if p["exact_sum_checks_stream_exact"] < p["exact_sum_checks"]
+                    else ""
+                )
+                + f"; the batch value in {p['exact_sum_checks_batch_exact']}."
+            )
+        flips = sum(
+            v["different_side"]
+            for v in (r.parity.get("scores") or {}).get("operating_points", {}).values()
+        )
+        exact64 = (r.parity.get("scores") or {}).get("exact_float64")
+        scores_text = (
+            f" {_n(p['score_exact'])} of {_n(p['transactions'])} scores are bit for bit"
+            + (f" ({_n(exact64)} in double precision too)" if exact64 is not None else "")
             + (
-                f" and within {_worst_online(r):.1e} of it (relative) in the rest"
-                if p["exact_sum_checks_stream_exact"] < p["exact_sum_checks"]
+                f", the largest difference is {p['score_max_abs_diff']:.1e}"
+                if p["score_max_abs_diff"]
                 else ""
             )
-            + f"; the batch value in {p['exact_sum_checks_batch_exact']}."
-            f" {_n(p['score_exact'])} of {_n(p['transactions'])} scores are bit for bit, the"
-            f" largest difference is {p['score_max_abs_diff']:.1e} and no transaction changes"
-            " side of any threshold."
-            f" Unpaced, the scorer keeps up {_f(t['transactions_per_second'], 0)} transactions a"
-            f" second.{latency_text}"
+            + (
+                " and no transaction changes side of any threshold."
+                if not flips
+                else f" and {flips} transactions change side of a threshold."
+            )
+        )
+        return (
+            f"all {_n(p['transactions'])} transactions of the test split ({_range(r)}) replayed"
+            " through Kafka."
+            + features_text
+            + scores_text
+            + f" Unpaced, the scorer keeps up {_f(t['transactions_per_second'], 0)} transactions"
+            f" a second.{latency_text}"
         )
 
     return "## Summary\n\n" + _by_dataset(results, line)
@@ -286,9 +313,12 @@ def section_features(results: Sequence[StreamResult]) -> str:
         " account; an account with more than 64 live transfers keeps, for each kind of key, the"
         " key's latest minute and a log that each window's pointer walks as it slides, and its"
         " counterparties' minutes for the pattern features. Per directed pair: count, dollars"
-        " and last minute. A window sum smaller than its running sums by 20 bits or more is"
-        " summed again exactly (`math.fsum`), so no digit is lost to cancellation. The state"
-        " is built from silver before the replayed range by the same code that updates it."
+        " and last minute. Dollars are summed as exact integers, in the fixed point of the batch"
+        " job (`fincrime/history.py`: whole dollars and the fraction's 64 bits, two machine"
+        " words), so a window's sum is the exact sum rounded once, on both sides. The state"
+        " is built from silver before the replayed range by the same code that updates it, then"
+        " moved out of the garbage collector's reach (`gc.freeze`): a full collection walking its"
+        " millions of objects would otherwise stall scoring for seconds at a time."
     )
 
 
@@ -339,16 +369,20 @@ def section_parity(results: Sequence[StreamResult]) -> str:
         "![Parity by feature group](figures/streaming_parity.png)\n\n"
         + header
         + "\n".join(lines)
-        + "\n\nValues beyond the tolerance, by feature:\n\n"
-        + _by_dataset(results, mismatched)
-        + "\n\nThey are all US-dollar window sums or ratios of them. The batch job computes a"
-        " window sum as the difference of two cumulative sums over a hash bucket of accounts"
-        " (about 1/2048 of the data, `fincrime/history.py`); next to a busy account's large"
-        " sums, a small window's digits are lost to cancellation. The scorer's running sums are"
-        " per account and restart at each compaction, and it sums a small window exactly. Each"
-        " such value was summed again from silver with `math.fsum`:\n\n"
-        + _by_dataset(results, exact_line)
-        + "\n\n"
+        + (
+            "\n\nValues beyond the tolerance, by feature:\n\n"
+            + _by_dataset(results, mismatched)
+            + "\n\nEach such value was summed again from silver with `math.fsum`:\n\n"
+            + _by_dataset(results, exact_line)
+            if any(r.parity["mismatched_features"] for r in results)
+            else "\n\nNo value differs beyond the tolerance."
+        )
+        + "\n\nDollar sums are exact on both sides: the batch job sums each account's and each"
+        " pair's transfers as integers in a fixed point of 2^-64 dollars (`fincrime/history.py`)"
+        " and the scorer keeps the same integers in its running sums, so a window's sum, its"
+        " ratio and the pair's total are the exact sum rounded once, whatever the order of the"
+        " rows. (A floating-point running sum over a bucket of accounts would lose a small"
+        " window's last digits next to a busy account's large sums.)\n\n"
         + _inexact_text(results)
         + "\n\n"
         + section_scores(results)
@@ -372,6 +406,8 @@ def _inexact_text(results: Sequence[StreamResult]) -> str:
         f"{r.dataset} {sum(f['exact'] < f['rows'] for f in r.parity['features'].values())}"
         for r in results
     )
+    if not any(f["exact"] < f["rows"] for r in results for f in r.parity["features"].values()):
+        return "Every feature is bit for bit on every row, in every dataset."
     if not any(others.values()):
         return (
             f"The features that are not bit for bit on every row ({counts}) are all US-dollar"
