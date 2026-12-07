@@ -320,3 +320,27 @@ def test_features_that_grow_with_time_are_left_out_of_the_model():
     assert kept["features"] == ["amount_usd", "s_out_n_7d", "pair_gap_min"]
     assert kept["groups"]["pair"] == ["pair_gap_min"]
     assert kept["excluded"] == ["s_age_min", "pair_prior_n"]
+
+
+def test_rescoring_reads_the_models_of_a_run_and_fits_nothing(tmp_path, monkeypatch):
+    paths, _ = made_up_features(tmp_path / "data")
+    config = model.TrainConfig(
+        trials=2, max_rounds=40, early_stopping_rounds=5, negative_rate=0.5, threads=2
+    )
+    first = model.train_model(paths, config, run_name="first", log_mlflow=False)
+
+    def no_fit(*args, **kwargs):
+        raise AssertionError("a rescore fits nothing")
+
+    monkeypatch.setattr(model, "fit", no_fit)
+    monkeypatch.setattr(model, "fit_shuffled", no_fit)
+    monkeypatch.setattr(model.lgb, "train", no_fit)
+    rescore = model.TrainConfig(**{**config.__dict__, "rescore_run": "first"})
+    again = model.train_model(paths, rescore, run_name="first", log_mlflow=False)
+    assert again["config"]["rescore_run"] == "first"
+    assert again["hyperparameters"] == first["hyperparameters"]
+    assert again["search"] == first["search"]
+    for name in ("main", "no_graph", "no_rules", "shuffled_labels"):
+        assert again["results"][name] == first["results"][name], name
+    scores = pq.read_table(paths.model_run_dir("first") / "scores")
+    assert scores.schema.field("score_main").type == "double"

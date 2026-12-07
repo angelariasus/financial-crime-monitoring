@@ -129,6 +129,10 @@ class TrainConfig:
     # Hyperparameters tried first (Optuna's enqueued trial), e.g. the best of another dataset.
     initial_params: dict[str, Any] | None = None
     initial_params_from: str | None = None
+    # Rescore: read the models of this earlier run (its main model, ablations and control) and
+    # score them on the current feature table, instead of searching and fitting. Thresholds are
+    # fixed again on validation, and test is read once after that, as in a fitted run.
+    rescore_run: str | None = None
 
 
 # Data ----------------------------------------------------------------------------------------
@@ -832,7 +836,7 @@ def write_shap(
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     schema = pa.schema(
-        [("transaction_id", pa.string()), ("score", pa.float32())]
+        [("transaction_id", pa.string()), ("score", pa.float64())]
         + [(f"shap_{n}", pa.float32()) for n in names]
         + [("shap_bias", pa.float32())]
     )
@@ -846,7 +850,7 @@ def write_shap(
             contrib = booster.predict(
                 X[keep], num_iteration=rounds(booster), pred_contrib=True
             ).astype(np.float32)
-            columns = [batch_ids.filter(pa.array(keep)), pa.array(score[keep], pa.float32())]
+            columns = [batch_ids.filter(pa.array(keep)), pa.array(score[keep], pa.float64())]
             columns += [pa.array(contrib[:, j]) for j in range(contrib.shape[1])]
             writer.write_table(pa.Table.from_arrays(columns, schema=schema))
             written += int(keep.sum())
@@ -877,30 +881,48 @@ def train_model(
     run = run_name or f"lgbm-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
     labels = Labels.read(paths)
 
-    train = load_split(paths, TRAIN, names, labels, config.negative_rate)
-    stop = load_split(paths, VALIDATION, names, labels, config.validation_negative_rate)
-    if train.y.sum() == 0 or stop.y.sum() == 0:
-        raise ModelError("no laundering in train or validation")
+    if config.rescore_run:
+        # Rescoring: the earlier run's models, read from their files; nothing is fitted.
+        stop = load_split(paths, VALIDATION, names, labels, config.validation_negative_rate)
+        previous = _rescored_run(paths, config.rescore_run, names)
+        train = None
+        loaded = {**previous["rows"], "early_stopping_rows": len(stop)}
+        loaded["early_stopping_laundering"] = int(stop.y.sum())
+        loaded.pop("scored", None)
+        params = {**previous["hyperparameters"], "num_threads": config.threads}
+        trials = previous["search"]
+        model_dir = paths.model_files_dir / config.rescore_run
+        booster = lgb.Booster(model_file=str(model_dir / "model.txt"))
+        checkpoints = None
+    else:
+        checkpoints = None
+        train = load_split(paths, TRAIN, names, labels, config.negative_rate)
+        stop = load_split(paths, VALIDATION, names, labels, config.validation_negative_rate)
+        if train.y.sum() == 0 or stop.y.sum() == 0:
+            raise ModelError("no laundering in train or validation")
+        loaded = {
+            "train_rows": len(train),
+            "train_laundering": int(train.y.sum()),
+            "early_stopping_rows": len(stop),
+            "early_stopping_laundering": int(stop.y.sum()),
+        }
+        log.info(
+            "train %d rows (%d laundering), validation for early stopping %d rows (%d laundering)",
+            len(train),
+            train.y.sum(),
+            len(stop),
+            stop.y.sum(),
+        )
     step = lap("load", started)
-    loaded = {
-        "train_rows": len(train),
-        "train_laundering": int(train.y.sum()),
-        "early_stopping_rows": len(stop),
-        "early_stopping_laundering": int(stop.y.sum()),
-    }
-    log.info(
-        "train %d rows (%d laundering), validation for early stopping %d rows (%d laundering)",
-        len(train),
-        train.y.sum(),
-        len(stop),
-        stop.y.sum(),
-    )
 
-    train_set, stop_set = datasets(train, stop, names, spec["categorical"])
-    checkpoints = Checkpoints.of(paths, search_key(paths, spec, config))
-    log.info("search and fitted models: %s (%s)", checkpoints.directory, checkpoints.key)
-    params, booster, trials = search(train_set, stop_set, config, checkpoints)
-    step = lap("search", step)
+    if not config.rescore_run:
+        assert train is not None
+        train_set, stop_set = datasets(train, stop, names, spec["categorical"])
+        checkpoints = Checkpoints.of(paths, search_key(paths, spec, config))
+        log.info("search and fitted models: %s (%s)", checkpoints.directory, checkpoints.key)
+        params, booster, trials = search(train_set, stop_set, config, checkpoints)
+        del train_set, stop_set
+        step = lap("search", step)
 
     # The other models depend on the chosen hyperparameters: their saved files are named by them.
     chosen = hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:8]
@@ -910,27 +932,34 @@ def train_model(
         for name, dropped in ABLATIONS.items():
             removed = {f for g in dropped for f in groups[g]}
             columns = [i for i, f in enumerate(names) if f not in removed]
-
-            models[name] = (
-                checkpoints.fitted(
+            if checkpoints is None:
+                model_file = paths.model_files_dir / str(config.rescore_run) / f"model_{name}.txt"
+                ablation = lgb.Booster(model_file=str(model_file))
+            else:
+                ablation = checkpoints.fitted(
                     f"{name}-{chosen}", fit_ablation, params, train, stop, columns, spec, config
-                ),
-                columns,
-            )
-            ablation_rounds[name] = rounds(models[name][0])
+                )
+            models[name] = (ablation, columns)
+            ablation_rounds[name] = rounds(ablation)
         step = lap("ablations", step)
     del train
     if config.shuffled_labels:
-        models["shuffled_labels"] = (
-            checkpoints.fitted(
-                f"shuffled-{chosen}",
+        control_name = f"shuffled-{chosen}"
+        if checkpoints is None:
+            # The control of the rescored run, if its file is still among the checkpoints.
+            saved = sorted((paths.model_files_dir / "search").glob(f"*/{control_name}.txt"))
+            if len(saved) == 1:
+                control = lgb.Booster(model_file=str(saved[0]))
+            else:
+                control = fit_shuffled(params, paths, labels, spec, rounds(booster), config)
+        else:
+            control = checkpoints.fitted(
+                control_name,
                 fit_shuffled,
                 *(params, paths, labels, spec, rounds(booster), config),
-            ),
-            list(range(len(names))),
-        )
+            )
+        models["shuffled_labels"] = (control, list(range(len(names))))
         step = lap("shuffled_labels", step)
-    del train_set, stop_set
 
     # Validation: every threshold is fixed here, before test is read.
     validation = score_split(paths, VALIDATION, names, labels, models)
@@ -968,7 +997,8 @@ def train_model(
     scores_path.mkdir()
     for split, s in scored.items():
         table = {"transaction_id": s.ids, "split": [split] * len(s.ids)}
-        table.update({f"score_{m}": s.scores[m].astype(np.float32) for m in evaluated})
+        # Scores are kept as computed (doubles): every metric can be recomputed exactly.
+        table.update({f"score_{m}": s.scores[m].astype(np.float64) for m in evaluated})
         pq.write_table(pa.table(table), scores_path / f"{split}.parquet")
 
     typed_of = {
@@ -1069,6 +1099,21 @@ def train_model(
             json.dumps(document, indent=2, default=_json_default) + "\n", encoding="utf-8"
         )
     return document
+
+
+def _rescored_run(paths: DatasetPaths, run: str, names: Sequence[str]) -> dict[str, Any]:
+    """The ``metrics.json`` of the run to rescore, checked against the current features."""
+    path = paths.model_run_dir(run) / "metrics.json"
+    if not path.exists():
+        raise ModelError(f"{path} not found: no run {run} to rescore")
+    previous = json.loads(path.read_text(encoding="utf-8"))
+    model_file = paths.model_files_dir / run / "model.txt"
+    if not model_file.exists():
+        raise ModelError(f"{model_file} not found: no model of run {run} to rescore")
+    used = lgb.Booster(model_file=str(model_file)).feature_name()
+    if list(used) != list(names):
+        raise ModelError(f"run {run} was fitted on other features than the current table's")
+    return previous
 
 
 def _shap_selector(
