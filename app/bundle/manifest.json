@@ -3,22 +3,22 @@
   "HI-Medium": {
    "accounts": 33,
    "alerts": 75,
-   "bytes": 149750,
+   "bytes": 149811,
    "cases": 3,
    "file": "hi-medium.json",
    "sources": {
-    "prioritisation_run": "queue-20261126"
+    "prioritisation_run": "queue-20261201"
    },
    "transfers": 40
   },
   "HI-Small": {
    "accounts": 16,
    "alerts": 22,
-   "bytes": 87613,
+   "bytes": 87835,
    "cases": 3,
    "file": "hi-small.json",
    "sources": {
-    "prioritisation_run": "queue-20261126"
+    "prioritisation_run": "queue-20261130"
    },
    "transfers": 22
   }

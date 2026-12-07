@@ -338,7 +338,7 @@
    ],
    "alert_id": "AL-036453C3D2",
    "alert_minute": 27721140,
-   "metrics": "{\"transfers\":3.0,\"total_usd\":29677.09892600443,\"counterparties\":1.0}",
+   "metrics": "{\"transfers\":3.0,\"total_usd\":29677.0989260044,\"counterparties\":1.0}",
    "scenario_id": "structuring",
    "score": 3.0,
    "score_parameter": "min_transfers",
@@ -363,7 +363,7 @@
    ],
    "alert_id": "AL-080D7A6F20",
    "alert_minute": 27719710,
-   "metrics": "{\"counterparties\":12.0,\"transfers\":19.0,\"total_usd\":105752.96678077264}",
+   "metrics": "{\"counterparties\":12.0,\"transfers\":19.0,\"total_usd\":105752.9667807726}",
    "scenario_id": "fan_out",
    "score": 12.0,
    "score_parameter": "min_counterparties",
@@ -428,7 +428,7 @@
    ],
    "alert_id": "AL-0FA6CF56F6",
    "alert_minute": 27721164,
-   "metrics": "{\"counterparties\":20.0,\"transfers\":42.0,\"total_usd\":6546168.415205814}",
+   "metrics": "{\"counterparties\":20.0,\"transfers\":42.0,\"total_usd\":6546168.415205815}",
    "scenario_id": "fan_out",
    "score": 20.0,
    "score_parameter": "min_counterparties",
@@ -580,9 +580,9 @@
    ],
    "alert_id": "AL-170A6D76A0",
    "alert_minute": 27720695,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":11829.86308021113,\"total_usd\":24388.82716543655,\"span_hours\":72.75}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":11829.8630802111,\"total_usd\":24388.8271654365,\"span_hours\":72.75}",
    "scenario_id": "cycle",
-   "score": 11829.86308021113,
+   "score": 11829.8630802111,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -604,7 +604,7 @@
    ],
    "alert_id": "AL-1927AD7BEC",
    "alert_minute": 27719736,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":15.0,\"total_usd\":109714.21373694316}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":15.0,\"total_usd\":109714.2137369433}",
    "scenario_id": "fan_in",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -641,9 +641,9 @@
    ],
    "alert_id": "AL-1ED998B5E4",
    "alert_minute": 27719400,
-   "metrics": "{\"hops\":3.0,\"min_hop_usd\":1805.2312055169607,\"total_usd\":6304256.057335884,\"span_hours\":30.833333333333332}",
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":1805.231205517,\"total_usd\":6304256.057335884,\"span_hours\":30.833333333333332}",
    "scenario_id": "cycle",
-   "score": 1805.2312055169607,
+   "score": 1805.231205517,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -731,9 +731,9 @@
    ],
    "alert_id": "AL-27BA4A29FE",
    "alert_minute": 27720796,
-   "metrics": "{\"hops\":3.0,\"min_hop_usd\":11696.745019560203,\"total_usd\":23452676.19614067,\"span_hours\":49.2}",
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":11696.7450195602,\"total_usd\":23452676.19614067,\"span_hours\":49.2}",
    "scenario_id": "cycle",
-   "score": 11696.745019560203,
+   "score": 11696.7450195602,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -782,7 +782,7 @@
    ],
    "alert_id": "AL-2EDB3E6519",
    "alert_minute": 27719499,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":9.0,\"total_usd\":143060.87566055867}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":9.0,\"total_usd\":143060.8756605588}",
    "scenario_id": "fan_in",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -813,7 +813,7 @@
    ],
    "alert_id": "AL-36322F1081",
    "alert_minute": 27719904,
-   "metrics": "{\"counterparties\":11.0,\"transfers\":39.0,\"total_usd\":84742.46543491838}",
+   "metrics": "{\"counterparties\":11.0,\"transfers\":39.0,\"total_usd\":84742.4654349183}",
    "scenario_id": "fan_out",
    "score": 11.0,
    "score_parameter": "min_counterparties",
@@ -874,9 +874,9 @@
    ],
    "alert_id": "AL-3F586FE0BF",
    "alert_minute": 27719736,
-   "metrics": "{\"hops\":4.0,\"min_hop_usd\":2117.191932385464,\"total_usd\":28781.561557050685,\"span_hours\":110.18333333333334}",
+   "metrics": "{\"hops\":4.0,\"min_hop_usd\":2117.1919323855,\"total_usd\":28781.561557050598,\"span_hours\":110.18333333333334}",
    "scenario_id": "cycle",
-   "score": 2117.191932385464,
+   "score": 2117.1919323855,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -901,9 +901,9 @@
    ],
    "alert_id": "AL-405E532317",
    "alert_minute": 27719296,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":4031.9426478703567,\"total_usd\":14301.821227154294,\"span_hours\":13.4}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":4031.9426478704,\"total_usd\":14301.821227154302,\"span_hours\":13.4}",
    "scenario_id": "cycle",
-   "score": 4031.9426478703567,
+   "score": 4031.9426478704,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -925,9 +925,9 @@
    ],
    "alert_id": "AL-44B2BAB852",
    "alert_minute": 27719556,
-   "metrics": "{\"in_usd\":12486.266697997824,\"out_other_currency_usd\":6423837.11063603,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":14.0}",
+   "metrics": "{\"in_usd\":12486.2666979978,\"out_other_currency_usd\":6423837.11063603,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":14.0}",
    "scenario_id": "currency_conversion",
-   "score": 12486.266697997824,
+   "score": 12486.2666979978,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -971,9 +971,9 @@
    ],
    "alert_id": "AL-44E17E8058",
    "alert_minute": 27720419,
-   "metrics": "{\"in_usd\":45867.47608263373,\"out_other_currency_usd\":12063.475509805514,\"in_currencies\":1.0,\"in_transfers\":11.0,\"out_transfers\":1.0}",
+   "metrics": "{\"in_usd\":45867.4760826338,\"out_other_currency_usd\":12063.4755098055,\"in_currencies\":1.0,\"in_transfers\":11.0,\"out_transfers\":1.0}",
    "scenario_id": "currency_conversion",
-   "score": 12063.475509805514,
+   "score": 12063.4755098055,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -1005,9 +1005,9 @@
    ],
    "alert_id": "AL-4617E7AFE6",
    "alert_minute": 27719522,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":3620.3177455679433,\"total_usd\":20306.910346504552,\"span_hours\":23.1}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":3620.3177455679,\"total_usd\":20306.9103465045,\"span_hours\":23.1}",
    "scenario_id": "cycle",
-   "score": 3620.3177455679433,
+   "score": 3620.3177455679,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1029,7 +1029,7 @@
    ],
    "alert_id": "AL-48443813F7",
    "alert_minute": 27721146,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":20.0,\"total_usd\":42093.92791764387}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":20.0,\"total_usd\":42093.9279176441}",
    "scenario_id": "fan_out",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -1071,9 +1071,9 @@
    ],
    "alert_id": "AL-488888AC85",
    "alert_minute": 27719117,
-   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1805.2312055169607,\"total_usd\":64973.57613654581,\"span_hours\":101.41666666666667}",
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1805.231205517,\"total_usd\":64973.576136545904,\"span_hours\":101.41666666666667}",
    "scenario_id": "cycle",
-   "score": 1805.2312055169607,
+   "score": 1805.231205517,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1099,9 +1099,9 @@
    ],
    "alert_id": "AL-4A4BA9052D",
    "alert_minute": 27721164,
-   "metrics": "{\"in_usd\":26913.469999999998,\"out_other_currency_usd\":26763.562372505694,\"in_currencies\":1.0,\"in_transfers\":13.0,\"out_transfers\":2.0}",
+   "metrics": "{\"in_usd\":26913.47,\"out_other_currency_usd\":26763.5623725057,\"in_currencies\":1.0,\"in_transfers\":13.0,\"out_transfers\":2.0}",
    "scenario_id": "currency_conversion",
-   "score": 26763.562372505694,
+   "score": 26763.5623725057,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -1136,9 +1136,9 @@
    ],
    "alert_id": "AL-54604C9748",
    "alert_minute": 27720695,
-   "metrics": "{\"hops\":3.0,\"min_hop_usd\":6637.225518828184,\"total_usd\":26303.1516267796,\"span_hours\":21.95}",
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":6637.2255188282,\"total_usd\":26303.1516267796,\"span_hours\":21.95}",
    "scenario_id": "cycle",
-   "score": 6637.225518828184,
+   "score": 6637.2255188282,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1161,9 +1161,9 @@
    ],
    "alert_id": "AL-546182263C",
    "alert_minute": 27720796,
-   "metrics": "{\"hops\":5.0,\"min_hop_usd\":11696.745019560203,\"total_usd\":64755.84179586123,\"span_hours\":47.916666666666664}",
+   "metrics": "{\"hops\":5.0,\"min_hop_usd\":11696.7450195602,\"total_usd\":64755.8417958613,\"span_hours\":47.916666666666664}",
    "scenario_id": "cycle",
-   "score": 11696.745019560203,
+   "score": 11696.7450195602,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1188,7 +1188,7 @@
    ],
    "alert_id": "AL-5511ED2729",
    "alert_minute": 27719740,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":16.0,\"total_usd\":42539.80072975867}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":16.0,\"total_usd\":42539.8007297588}",
    "scenario_id": "fan_out",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -1226,7 +1226,7 @@
    ],
    "alert_id": "AL-620B6BC687",
    "alert_minute": 27721329,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":51.0,\"total_usd\":819953.4224691576}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":51.0,\"total_usd\":819953.4224691575}",
    "scenario_id": "fan_out",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -1298,9 +1298,9 @@
    ],
    "alert_id": "AL-6362F50734",
    "alert_minute": 27719378,
-   "metrics": "{\"hops\":6.0,\"min_hop_usd\":7836.063027740286,\"total_usd\":72181.56991237846,\"span_hours\":75.26666666666667}",
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":7836.0630277403,\"total_usd\":72181.56991237849,\"span_hours\":75.26666666666667}",
    "scenario_id": "cycle",
-   "score": 7836.063027740286,
+   "score": 7836.0630277403,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1326,9 +1326,9 @@
    ],
    "alert_id": "AL-64EE75F71F",
    "alert_minute": 27720796,
-   "metrics": "{\"hops\":4.0,\"min_hop_usd\":2504.055798300957,\"total_usd\":39868.73314872318,\"span_hours\":114.81666666666666}",
+   "metrics": "{\"hops\":4.0,\"min_hop_usd\":2504.055798301,\"total_usd\":39868.7331487233,\"span_hours\":114.81666666666666}",
    "scenario_id": "cycle",
-   "score": 2504.055798300957,
+   "score": 2504.055798301,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1352,7 +1352,7 @@
    ],
    "alert_id": "AL-665DC7F370",
    "alert_minute": 27720597,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":9.0,\"total_usd\":165540.42874299188}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":9.0,\"total_usd\":165540.428742992}",
    "scenario_id": "fan_in",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -1383,9 +1383,9 @@
    ],
    "alert_id": "AL-6763621511",
    "alert_minute": 27719378,
-   "metrics": "{\"hops\":3.0,\"min_hop_usd\":5590.609658310024,\"total_usd\":23696.55126533425,\"span_hours\":79.53333333333333}",
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":5590.60965831,\"total_usd\":23696.5512653342,\"span_hours\":79.53333333333333}",
    "scenario_id": "cycle",
-   "score": 5590.609658310024,
+   "score": 5590.60965831,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1408,7 +1408,7 @@
    ],
    "alert_id": "AL-6E1B579C4B",
    "alert_minute": 27719218,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":32.0,\"total_usd\":97762.3298512678}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":32.0,\"total_usd\":97762.3298512679}",
    "scenario_id": "fan_out",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -1462,9 +1462,9 @@
    ],
    "alert_id": "AL-6ED40CEB82",
    "alert_minute": 27719522,
-   "metrics": "{\"hops\":3.0,\"min_hop_usd\":7040.325471743459,\"total_usd\":41710.010231664375,\"span_hours\":100.21666666666667}",
+   "metrics": "{\"hops\":3.0,\"min_hop_usd\":7040.3254717435,\"total_usd\":41710.010231664404,\"span_hours\":100.21666666666667}",
    "scenario_id": "cycle",
-   "score": 7040.325471743459,
+   "score": 7040.3254717435,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1487,7 +1487,7 @@
    ],
    "alert_id": "AL-6FB10399BB",
    "alert_minute": 27721357,
-   "metrics": "{\"counterparties\":11.0,\"transfers\":44.0,\"total_usd\":104057.66346584789}",
+   "metrics": "{\"counterparties\":11.0,\"transfers\":44.0,\"total_usd\":104057.663465848}",
    "scenario_id": "fan_out",
    "score": 11.0,
    "score_parameter": "min_counterparties",
@@ -1553,9 +1553,9 @@
    ],
    "alert_id": "AL-756422EE88",
    "alert_minute": 27720695,
-   "metrics": "{\"in_usd\":50094.48460192466,\"out_other_currency_usd\":10765.467541883843,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":1.0}",
+   "metrics": "{\"in_usd\":50094.4846019246,\"out_other_currency_usd\":10765.4675418838,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":1.0}",
    "scenario_id": "currency_conversion",
-   "score": 10765.467541883843,
+   "score": 10765.4675418838,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -1582,7 +1582,7 @@
    ],
    "alert_id": "AL-76B674A8F0",
    "alert_minute": 27719145,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":14.0,\"total_usd\":23507474.239428144}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":14.0,\"total_usd\":23507474.239428148}",
    "scenario_id": "fan_out",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -1618,9 +1618,9 @@
    ],
    "alert_id": "AL-7F0E9336C3",
    "alert_minute": 27719378,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7836.063027740286,\"total_usd\":19959.751989158187,\"span_hours\":6.15}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7836.0630277403,\"total_usd\":19959.751989158198,\"span_hours\":6.15}",
    "scenario_id": "cycle",
-   "score": 7836.063027740286,
+   "score": 7836.0630277403,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1642,7 +1642,7 @@
    ],
    "alert_id": "AL-806EDEF495",
    "alert_minute": 27719457,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":48.0,\"total_usd\":813057.8011424132}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":48.0,\"total_usd\":813057.801142413}",
    "scenario_id": "fan_out",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -1712,7 +1712,7 @@
    ],
    "alert_id": "AL-8F9CCFE8D8",
    "alert_minute": 27721187,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":16.0,\"total_usd\":23508164.13867874}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":16.0,\"total_usd\":23508164.138678737}",
    "scenario_id": "fan_out",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -1750,7 +1750,7 @@
    ],
    "alert_id": "AL-9407650BC2",
    "alert_minute": 27719897,
-   "metrics": "{\"counterparties\":18.0,\"transfers\":34.0,\"total_usd\":6511696.087130207}",
+   "metrics": "{\"counterparties\":18.0,\"transfers\":34.0,\"total_usd\":6511696.087130206}",
    "scenario_id": "fan_out",
    "score": 18.0,
    "score_parameter": "min_counterparties",
@@ -1806,9 +1806,9 @@
    ],
    "alert_id": "AL-982A948F78",
    "alert_minute": 27719736,
-   "metrics": "{\"in_usd\":98768.42043655354,\"out_other_currency_usd\":34727.848081607226,\"in_currencies\":1.0,\"in_transfers\":12.0,\"out_transfers\":4.0}",
+   "metrics": "{\"in_usd\":98768.4204365536,\"out_other_currency_usd\":34727.8480816072,\"in_currencies\":1.0,\"in_transfers\":12.0,\"out_transfers\":4.0}",
    "scenario_id": "currency_conversion",
-   "score": 34727.848081607226,
+   "score": 34727.8480816072,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -1868,7 +1868,7 @@
    ],
    "alert_id": "AL-9C16004FC7",
    "alert_minute": 27719205,
-   "metrics": "{\"in_usd\":18723.30146094793,\"out_usd\":16757.401180065062,\"pass_ratio\":0.895002476727556,\"in_transfers\":3.0,\"out_transfers\":2.0,\"hours_first_in_to_last_out\":1.6166666666666667}",
+   "metrics": "{\"in_usd\":18723.301460948,\"out_usd\":16757.4011800651,\"pass_ratio\":0.8950024767275544,\"in_transfers\":3.0,\"out_transfers\":2.0,\"hours_first_in_to_last_out\":1.6166666666666667}",
    "scenario_id": "rapid_pass_through",
    "score": 1.6166666666666667,
    "score_parameter": "max_hours",
@@ -1895,9 +1895,9 @@
    ],
    "alert_id": "AL-9D2A3E685A",
    "alert_minute": 27719736,
-   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1104.7145433980972,\"total_usd\":49220.26310816103,\"span_hours\":75.26666666666667}",
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1104.7145433981,\"total_usd\":49220.263108161,\"span_hours\":75.26666666666667}",
    "scenario_id": "cycle",
-   "score": 1104.7145433980972,
+   "score": 1104.7145433981,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1923,9 +1923,9 @@
    ],
    "alert_id": "AL-9DE2653EAC",
    "alert_minute": 27720328,
-   "metrics": "{\"hops\":6.0,\"min_hop_usd\":2078.1322644491065,\"total_usd\":61747.00332337788,\"span_hours\":101.28333333333333}",
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":2078.1322644491,\"total_usd\":61747.003323377896,\"span_hours\":101.28333333333333}",
    "scenario_id": "cycle",
-   "score": 2078.1322644491065,
+   "score": 2078.1322644491,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1951,9 +1951,9 @@
    ],
    "alert_id": "AL-9F1C1468D7",
    "alert_minute": 27719347,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":5188.090929220296,\"total_usd\":22078.57141689221,\"span_hours\":24.266666666666666}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":5188.0909292203,\"total_usd\":22078.5714168922,\"span_hours\":24.266666666666666}",
    "scenario_id": "cycle",
-   "score": 5188.090929220296,
+   "score": 5188.0909292203,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -1975,9 +1975,9 @@
    ],
    "alert_id": "AL-9F613D8F09",
    "alert_minute": 27721047,
-   "metrics": "{\"in_usd\":5389.278181544356,\"out_other_currency_usd\":16198.34554077669,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":3.0}",
+   "metrics": "{\"in_usd\":5389.2781815443,\"out_other_currency_usd\":16198.3455407767,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":3.0}",
    "scenario_id": "currency_conversion",
-   "score": 5389.278181544356,
+   "score": 5389.2781815443,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -2006,7 +2006,7 @@
    ],
    "alert_id": "AL-A7714E8EC3",
    "alert_minute": 27720098,
-   "metrics": "{\"transfers\":3.0,\"total_usd\":28519.646072023585,\"counterparties\":1.0}",
+   "metrics": "{\"transfers\":3.0,\"total_usd\":28519.6460720235,\"counterparties\":1.0}",
    "scenario_id": "structuring",
    "score": 3.0,
    "score_parameter": "min_transfers",
@@ -2031,7 +2031,7 @@
    ],
    "alert_id": "AL-AC34E5025A",
    "alert_minute": 27720388,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":16.0,\"total_usd\":61827.148266850905}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":16.0,\"total_usd\":61827.1482668508}",
    "scenario_id": "fan_out",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -2069,9 +2069,9 @@
    ],
    "alert_id": "AL-B103B89573",
    "alert_minute": 27721164,
-   "metrics": "{\"in_usd\":12486.266698005882,\"out_other_currency_usd\":6422189.009193942,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":14.0}",
+   "metrics": "{\"in_usd\":12486.2666980059,\"out_other_currency_usd\":6422189.009193941,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":14.0}",
    "scenario_id": "currency_conversion",
-   "score": 12486.266698005882,
+   "score": 12486.2666980059,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -2115,7 +2115,7 @@
    ],
    "alert_id": "AL-B3FD6C9BC6",
    "alert_minute": 27721163,
-   "metrics": "{\"counterparties\":7.0,\"transfers\":40.0,\"total_usd\":123235.3525584721}",
+   "metrics": "{\"counterparties\":7.0,\"transfers\":40.0,\"total_usd\":123235.3525584722}",
    "scenario_id": "fan_out",
    "score": 7.0,
    "score_parameter": "min_counterparties",
@@ -2177,9 +2177,9 @@
    ],
    "alert_id": "AL-B5436932A1",
    "alert_minute": 27719378,
-   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1805.2312055169607,\"total_usd\":52226.46952236284,\"span_hours\":97.81666666666666}",
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":1805.231205517,\"total_usd\":52226.469522362895,\"span_hours\":97.81666666666666}",
    "scenario_id": "cycle",
-   "score": 1805.2312055169607,
+   "score": 1805.231205517,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2205,9 +2205,9 @@
    ],
    "alert_id": "AL-B7A57A64E2",
    "alert_minute": 27721241,
-   "metrics": "{\"hops\":4.0,\"min_hop_usd\":8921.91939745644,\"total_usd\":46799.72872536065,\"span_hours\":115.96666666666667}",
+   "metrics": "{\"hops\":4.0,\"min_hop_usd\":8921.9193974564,\"total_usd\":46799.72872536071,\"span_hours\":115.96666666666667}",
    "scenario_id": "cycle",
-   "score": 8921.91939745644,
+   "score": 8921.9193974564,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2231,9 +2231,9 @@
    ],
    "alert_id": "AL-B880EF1A91",
    "alert_minute": 27721314,
-   "metrics": "{\"in_usd\":68603.98406566482,\"out_other_currency_usd\":25951.42080948632,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":4.0}",
+   "metrics": "{\"in_usd\":68603.9840656647,\"out_other_currency_usd\":25951.4208094863,\"in_currencies\":1.0,\"in_transfers\":10.0,\"out_transfers\":4.0}",
    "scenario_id": "currency_conversion",
-   "score": 25951.42080948632,
+   "score": 25951.4208094863,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -2267,9 +2267,9 @@
    ],
    "alert_id": "AL-BE8826493E",
    "alert_minute": 27719229,
-   "metrics": "{\"in_usd\":5389.278181441634,\"out_other_currency_usd\":8243.99554077669,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":2.0}",
+   "metrics": "{\"in_usd\":5389.2781814416,\"out_other_currency_usd\":8243.9955407767,\"in_currencies\":1.0,\"in_transfers\":6.0,\"out_transfers\":2.0}",
    "scenario_id": "currency_conversion",
-   "score": 5389.278181441634,
+   "score": 5389.2781814416,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -2297,7 +2297,7 @@
    ],
    "alert_id": "AL-C03C616378",
    "alert_minute": 27719930,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":48.0,\"total_usd\":4441698.344198334}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":48.0,\"total_usd\":4441698.344198333}",
    "scenario_id": "fan_out",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -2367,9 +2367,9 @@
    ],
    "alert_id": "AL-CC2EAD578C",
    "alert_minute": 27720419,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7411.495734864615,\"total_usd\":20062.855007128775,\"span_hours\":91.75}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7411.4957348646,\"total_usd\":20062.8550071288,\"span_hours\":91.75}",
    "scenario_id": "cycle",
-   "score": 7411.495734864615,
+   "score": 7411.4957348646,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2391,9 +2391,9 @@
    ],
    "alert_id": "AL-D4665BFEA4",
    "alert_minute": 27720796,
-   "metrics": "{\"hops\":5.0,\"min_hop_usd\":7636.196392993582,\"total_usd\":61559.497794604344,\"span_hours\":114.81666666666666}",
+   "metrics": "{\"hops\":5.0,\"min_hop_usd\":7636.1963929936,\"total_usd\":61559.4977946044,\"span_hours\":114.81666666666666}",
    "scenario_id": "cycle",
-   "score": 7636.196392993582,
+   "score": 7636.1963929936,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2442,9 +2442,9 @@
    ],
    "alert_id": "AL-D6C345A721",
    "alert_minute": 27719736,
-   "metrics": "{\"in_usd\":38078.55848897253,\"out_other_currency_usd\":10765.467541883843,\"in_currencies\":1.0,\"in_transfers\":4.0,\"out_transfers\":1.0}",
+   "metrics": "{\"in_usd\":38078.5584889725,\"out_other_currency_usd\":10765.4675418838,\"in_currencies\":1.0,\"in_transfers\":4.0,\"out_transfers\":1.0}",
    "scenario_id": "currency_conversion",
-   "score": 10765.467541883843,
+   "score": 10765.4675418838,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -2469,7 +2469,7 @@
    ],
    "alert_id": "AL-DFF1467D69",
    "alert_minute": 27719499,
-   "metrics": "{\"hops\":6.0,\"min_hop_usd\":5921.24,\"total_usd\":72662.84054923247,\"span_hours\":107.78333333333333}",
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":5921.24,\"total_usd\":72662.8405492325,\"span_hours\":107.78333333333333}",
    "scenario_id": "cycle",
    "score": 5921.24,
    "score_parameter": "min_hop_usd",
@@ -2497,7 +2497,7 @@
    ],
    "alert_id": "AL-E253344D41",
    "alert_minute": 27719492,
-   "metrics": "{\"counterparties\":7.0,\"transfers\":12.0,\"total_usd\":871139.1231633826}",
+   "metrics": "{\"counterparties\":7.0,\"transfers\":12.0,\"total_usd\":871139.1231633824}",
    "scenario_id": "fan_out",
    "score": 7.0,
    "score_parameter": "min_counterparties",
@@ -2531,7 +2531,7 @@
    ],
    "alert_id": "AL-E50F171F6A",
    "alert_minute": 27719993,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":24.0,\"total_usd\":319147.32609283004}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":24.0,\"total_usd\":319147.3260928299}",
    "scenario_id": "fan_in",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -2577,7 +2577,7 @@
    ],
    "alert_id": "AL-E52E81C605",
    "alert_minute": 27720419,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":13.0,\"total_usd\":50961.83154360402}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":13.0,\"total_usd\":50961.8315436041}",
    "scenario_id": "fan_in",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -2612,9 +2612,9 @@
    ],
    "alert_id": "AL-E5B60D6147",
    "alert_minute": 27720328,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":2252.2603970183636,\"total_usd\":4591.617151123188,\"span_hours\":73.91666666666667}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":2252.2603970184,\"total_usd\":4591.6171511232005,\"span_hours\":73.91666666666667}",
    "scenario_id": "cycle",
-   "score": 2252.2603970183636,
+   "score": 2252.2603970184,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2660,7 +2660,7 @@
    ],
    "alert_id": "AL-F2C228CB1F",
    "alert_minute": 27720197,
-   "metrics": "{\"counterparties\":8.0,\"transfers\":30.0,\"total_usd\":407938.9302974633}",
+   "metrics": "{\"counterparties\":8.0,\"transfers\":30.0,\"total_usd\":407938.9302974631}",
    "scenario_id": "fan_in",
    "score": 8.0,
    "score_parameter": "min_counterparties",
@@ -2749,9 +2749,9 @@
    ],
    "alert_id": "AL-F8358CF8BE",
    "alert_minute": 27720328,
-   "metrics": "{\"hops\":6.0,\"min_hop_usd\":2078.1322644491065,\"total_usd\":65411.23736863422,\"span_hours\":101.28333333333333}",
+   "metrics": "{\"hops\":6.0,\"min_hop_usd\":2078.1322644491,\"total_usd\":65411.23736863419,\"span_hours\":101.28333333333333}",
    "scenario_id": "cycle",
-   "score": 2078.1322644491065,
+   "score": 2078.1322644491,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2846,7 +2846,7 @@
    ],
    "alert_id": "AL-F8EDCA8A9E",
    "alert_minute": 27719410,
-   "metrics": "{\"transfers\":3.0,\"total_usd\":29677.098924260077,\"counterparties\":1.0}",
+   "metrics": "{\"transfers\":3.0,\"total_usd\":29677.0989242601,\"counterparties\":1.0}",
    "scenario_id": "structuring",
    "score": 3.0,
    "score_parameter": "min_transfers",
@@ -2871,9 +2871,9 @@
    ],
    "alert_id": "AL-F99225CCE1",
    "alert_minute": 27719736,
-   "metrics": "{\"hops\":5.0,\"min_hop_usd\":10765.467541883843,\"total_usd\":64457.927786629545,\"span_hours\":55.61666666666667}",
+   "metrics": "{\"hops\":5.0,\"min_hop_usd\":10765.4675418838,\"total_usd\":64457.9277866295,\"span_hours\":55.61666666666667}",
    "scenario_id": "cycle",
-   "score": 10765.467541883843,
+   "score": 10765.4675418838,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2898,9 +2898,9 @@
    ],
    "alert_id": "AL-FB893998C8",
    "alert_minute": 27720419,
-   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7411.495734864615,\"total_usd\":19474.97124467013,\"span_hours\":40.96666666666667}",
+   "metrics": "{\"hops\":2.0,\"min_hop_usd\":7411.4957348646,\"total_usd\":19474.9712446701,\"span_hours\":40.96666666666667}",
    "scenario_id": "cycle",
-   "score": 7411.495734864615,
+   "score": 7411.4957348646,
    "score_parameter": "min_hop_usd",
    "severity": "high",
    "source": "rules",
@@ -2922,9 +2922,9 @@
    ],
    "alert_id": "AL-FC395335C2",
    "alert_minute": 27719499,
-   "metrics": "{\"in_usd\":36963.57,\"out_other_currency_usd\":26763.562372505694,\"in_currencies\":1.0,\"in_transfers\":14.0,\"out_transfers\":2.0}",
+   "metrics": "{\"in_usd\":36963.57,\"out_other_currency_usd\":26763.5623725057,\"in_currencies\":1.0,\"in_transfers\":14.0,\"out_transfers\":2.0}",
    "scenario_id": "currency_conversion",
-   "score": 26763.562372505694,
+   "score": 26763.5623725057,
    "score_parameter": "min_converted_usd",
    "severity": "medium",
    "source": "rules",
@@ -2996,7 +2996,7 @@
    ],
    "alert_id": "AL-FFFB182807",
    "alert_minute": 27721166,
-   "metrics": "{\"counterparties\":6.0,\"transfers\":56.0,\"total_usd\":5907014.721869701}",
+   "metrics": "{\"counterparties\":6.0,\"transfers\":56.0,\"total_usd\":5907014.7218697015}",
    "scenario_id": "fan_out",
    "score": 6.0,
    "score_parameter": "min_counterparties",
@@ -3280,13 +3280,13 @@
     "GATHER-SCATTER"
    ],
    "minutes": 24.0,
-   "model_max": 0.9999972581863403,
-   "priority": 0.9994824528028374,
-   "rank": 29,
+   "model_max": 0.999997235955509,
+   "priority": 0.9994789013846512,
+   "rank": 31,
    "reasons": [
     {
      "code": "model_max",
-     "contribution": 14.103920076990125,
+     "contribution": 14.096929235726142,
      "kind": "priority",
      "text": "highest LightGBM score (logit) (+14.10)",
      "transaction_id": null,
@@ -3294,7 +3294,7 @@
     },
     {
      "code": "rule_currency_conversion",
-     "contribution": 1.0291394989365865,
+     "contribution": 1.0289599243801892,
      "kind": "priority",
      "text": "Received in one currency, paid out in another (rule strength) (+1.03)",
      "transaction_id": null,
@@ -3302,7 +3302,7 @@
     },
     {
      "code": "rule_ach_new_payee",
-     "contribution": 0.36194257255796547,
+     "contribution": 0.36182541006578883,
      "kind": "priority",
      "text": "First ACH payment to a payee at another bank (rule strength) (+0.36)",
      "transaction_id": null,
@@ -3322,7 +3322,7 @@
      "kind": "rule",
      "text": "Received in one currency, paid out in another: min_converted_usd 5,389 (alert threshold: at least 5,000, window 2022-09-12 00:00 to 2022-09-15 00:00)",
      "transaction_id": null,
-     "value": 5389.278181441634
+     "value": 5389.2781814416
     },
     {
      "code": "fan_out",
@@ -3362,7 +3362,7 @@
      "kind": "model",
      "text": "Transaction TX-9675EFAC96 ($6,660 sent to ACC-9917231886) scored 1.000: transaction is a candidate of the ach_new_payee rule = yes (+6.08); payment format = ACH (+2.50); minutes since the sender last paid the receiver = none earlier (+2.02)",
      "transaction_id": "TX-9675EFAC96",
-     "value": 0.9999972581863403
+     "value": 0.999997235955509
     },
     {
      "code": "s_ccys_3d",
@@ -3394,7 +3394,7 @@
      "kind": "model",
      "text": "Transaction TX-E183B79172 ($3,178 sent to ACC-895E197F6C) scored 0.000: sender's distinct currencies in the last 3 days = 3 (+1.12); sender's distinct currencies in the last 7 days = 4 (+0.87); sender's share of ACH transfers in the last 24 hours = 0.5 (+0.57)",
      "transaction_id": "TX-E183B79172",
-     "value": 0.00028483817004598677
+     "value": 0.0002848381793687254
     },
     {
      "code": "s_ccys_3d",
@@ -3426,13 +3426,13 @@
      "kind": "model",
      "text": "Transaction TX-8FC8134252 ($426 sent to ACC-807B0FFF60) scored 0.000: sender's distinct currencies in the last 3 days = 3 (+1.19); sender's distinct currencies in the last 7 days = 4 (+0.83); sender's share of ACH transfers in the last 24 hours = 0.4 (+0.42)",
      "transaction_id": "TX-8FC8134252",
-     "value": 0.00024823503918014467
+     "value": 0.0002482350428421444
     }
    ],
    "review_day": "2022-09-14",
    "rule_alerts": 3,
-   "score_combined": 0.9994859627289014,
-   "score_model": 0.9999972581863403,
+   "score_combined": 0.9994824165579496,
+   "score_model": 0.999997235955509,
    "score_rules": 0.246934263229984,
    "split": "test",
    "transactions": 6,
@@ -3458,13 +3458,13 @@
     "FAN-OUT"
    ],
    "minutes": 27.0,
-   "model_max": 0.9999999403953552,
-   "priority": 0.9994902495193887,
+   "model_max": 0.9999999682129749,
+   "priority": 0.9994890124462031,
    "rank": 28,
    "reasons": [
     {
      "code": "model_max",
-     "contribution": 14.754150621595961,
+     "contribution": 14.752256817942232,
      "kind": "priority",
      "text": "highest LightGBM score (logit) (+14.75)",
      "transaction_id": null,
@@ -3472,7 +3472,7 @@
     },
     {
      "code": "rule_currency_conversion",
-     "contribution": 1.7478023242735599,
+     "contribution": 1.7474973502371192,
      "kind": "priority",
      "text": "Received in one currency, paid out in another (rule strength) (+1.75)",
      "transaction_id": null,
@@ -3480,7 +3480,7 @@
     },
     {
      "code": "rule_severity",
-     "contribution": 0.6459098473459547,
+     "contribution": 0.6460907604318792,
      "kind": "priority",
      "text": "highest rule severity (+0.65)",
      "transaction_id": null,
@@ -3508,7 +3508,7 @@
      "kind": "rule",
      "text": "Received in one currency, paid out in another: min_converted_usd 34,728 (alert threshold: at least 5,000, window 2022-09-12 00:00 to 2022-09-15 00:00)",
      "transaction_id": null,
-     "value": 34727.848081607226
+     "value": 34727.8480816072
     },
     {
      "code": "cycle",
@@ -3516,7 +3516,7 @@
      "kind": "rule",
      "text": "Funds return to the origin: min_hop_usd 10,765 (alert threshold: at least 1,000, window 2022-09-12 11:59 to 2022-09-14 19:37)",
      "transaction_id": null,
-     "value": 10765.467541883843
+     "value": 10765.4675418838
     },
     {
      "code": "fan_in",
@@ -3564,7 +3564,7 @@
      "kind": "model",
      "text": "Transaction TX-927E9D8BBD ($10,765 received from ACC-38DAF7AD7A) scored 1.000: transaction is a candidate of the ach_new_payee rule = yes (+4.66); minutes since the sender last paid the receiver = none earlier (+2.51); payment format = ACH (+2.37)",
      "transaction_id": "TX-927E9D8BBD",
-     "value": 0.9999999403953552
+     "value": 0.9999999682129749
     },
     {
      "code": "pair_reverse_n",
@@ -3596,7 +3596,7 @@
      "kind": "model",
      "text": "Transaction TX-B596C971AE ($1,579 sent to ACC-5921AFFED6) scored 1.000: earlier transfers from receiver to sender = 2 (+2.93); payment format = ACH (+2.48); minutes since the sender last paid the receiver = none earlier (+2.29)",
      "transaction_id": "TX-B596C971AE",
-     "value": 0.9999930262565613
+     "value": 0.9999930185244393
     },
     {
      "code": "s_rule_cycle_score",
@@ -3628,13 +3628,13 @@
      "kind": "model",
      "text": "Transaction TX-FC7F184261 ($1,579 sent to ACC-A90C5584DD) scored 0.147: score of the latest cycle candidate on the sender = 7,018 (+5.31); payment format = ACH (+2.42); score of the latest cycle candidate on the receiver = 7,018 (+1.34)",
      "transaction_id": "TX-FC7F184261",
-     "value": 0.14691516757011414
+     "value": 0.14691516603601404
     }
    ],
    "review_day": "2022-09-14",
    "rule_alerts": 8,
-   "score_combined": 0.9994947378867008,
-   "score_model": 0.9999999403953552,
+   "score_combined": 0.9994934937393761,
+   "score_model": 0.9999999682129749,
    "score_rules": 0.36575232839364114,
    "split": "test",
    "transactions": 8,
@@ -3657,14 +3657,14 @@
    "label_laundering_usd": 0.0,
    "label_typologies": [],
    "minutes": 19.5,
-   "model_max": 0.9998976588249207,
-   "priority": 0.9854133234628882,
+   "model_max": 0.9998976469611326,
+   "priority": 0.9854016931787088,
    "rank": 543,
    "reasons": [],
    "review_day": "2022-09-15",
    "rule_alerts": 3,
-   "score_combined": 0.9854638237442456,
-   "score_model": 0.9998976588249207,
+   "score_combined": 0.9854516707973816,
+   "score_model": 0.9998976469611326,
    "score_rules": 0.26629153078046525,
    "split": "test",
    "transactions": 3,
@@ -3908,19 +3908,19 @@
   ],
   "test": [
    {
-    "cases": 104516,
+    "cases": 104517,
     "minutes": 1809.0,
     "review_day": "2022-09-14",
     "within_capacity": 77
    },
    {
-    "cases": 124159,
+    "cases": 124156,
     "minutes": 2742.0,
     "review_day": "2022-09-15",
     "within_capacity": 100
    },
    {
-    "cases": 238723,
+    "cases": 238724,
     "minutes": 2887.5,
     "review_day": "2022-09-16",
     "within_capacity": 100
@@ -3934,31 +3934,31 @@
     "within_capacity": 14
    },
    {
-    "cases": 88001,
+    "cases": 88002,
     "minutes": 2232.0,
     "review_day": "2022-09-10",
     "within_capacity": 100
    },
    {
     "cases": 84745,
-    "minutes": 2293.5,
+    "minutes": 2281.5,
     "review_day": "2022-09-11",
     "within_capacity": 100
    },
    {
-    "cases": 126146,
-    "minutes": 2587.5,
+    "cases": 126145,
+    "minutes": 2589.0,
     "review_day": "2022-09-12",
     "within_capacity": 100
    },
    {
-    "cases": 118258,
-    "minutes": 2749.5,
+    "cases": 118259,
+    "minutes": 2751.0,
     "review_day": "2022-09-13",
     "within_capacity": 100
    },
    {
-    "cases": 47532,
+    "cases": 47531,
     "minutes": 453.0,
     "review_day": "2022-09-14",
     "within_capacity": 24
@@ -3966,7 +3966,7 @@
   ]
  },
  "sources": {
-  "prioritisation_run": "queue-20261126"
+  "prioritisation_run": "queue-20261201"
  },
  "summary": {
   "dataset": "HI-Medium",
@@ -3980,7 +3980,7 @@
     "id": "VAL-01",
     "recommendation": "Report untyped laundering as a separate coverage line in every model report, and give it its own detector (hub-account behaviour, cash and cheque corridors) instead of expecting the transaction model to find it.",
     "severity": "high",
-    "status": "open",
+    "status": "accepted",
     "title": "Laundering outside the listed attempts is almost never flagged"
    },
    {
@@ -3992,7 +3992,7 @@
     "id": "VAL-02",
     "recommendation": "Quote test, not validation, as the expected performance; validation is where the thresholds were chosen and is optimistic. Re-measure the loss on each new period.",
     "severity": "medium",
-    "status": "open",
+    "status": "accepted",
     "title": "Out-of-time loss from validation to test: significant for HI-Medium recall at 100 per 10k"
    },
    {
@@ -4004,7 +4004,7 @@
     "id": "VAL-04",
     "recommendation": "Start the training rows after the longest window (7 days) is full, or express the windowed and graph features relative to what the window could hold; monitor the PSI of the score in the alert bins, which is what decides alerts.",
     "severity": "medium",
-    "status": "open",
+    "status": "accepted",
     "title": "Features drift from train to test; train starts before their windows are full"
    },
    {
@@ -4016,7 +4016,7 @@
     "id": "VAL-06",
     "recommendation": "Report the champion as a mean and spread over seeds, and decide champion against challenger on differences larger than that spread.",
     "severity": "medium",
-    "status": "open",
+    "status": "mitigated",
     "title": "Run-to-run spread of the champion is as large as some reported differences"
    },
    {
@@ -4028,7 +4028,7 @@
     "id": "VAL-08",
     "recommendation": "Fit the combination where both inputs are out of sample, as the validation-fitted blend does, or use forward-chaining folds that start after a burn-in; compare it with the champion over seeds.",
     "severity": "medium",
-    "status": "open",
+    "status": "accepted",
     "title": "The stacked model learns from a GNN score far weaker than the one it meets"
    },
    {
@@ -4040,7 +4040,7 @@
     "id": "VAL-09",
     "recommendation": "Compare a day with the same weekday of earlier weeks (or a 28-day baseline), or leave out payments that repeat a counterparty and amount; then re-tune its threshold.",
     "severity": "medium",
-    "status": "open",
+    "status": "accepted",
     "title": "activity_spike fires on weekly and fortnightly payers: its 7-day baseline is one cycle"
    },
    {
@@ -4052,7 +4052,7 @@
     "id": "VAL-13",
     "recommendation": "Treat the scenarios file's values as the below-the-line floor and put the tuned values in the file as the operating thresholds, so that the case queue's rule trigger works within the budget.",
     "severity": "medium",
-    "status": "open",
+    "status": "accepted",
     "title": "The thresholds of the scenarios file are far looser than the alert budget"
    },
    {
@@ -4064,7 +4064,7 @@
     "id": "VAL-14",
     "recommendation": "Report dollar recall next to transaction recall, and add a value-weighted ranking or case label to the queue so that the largest transfers are reviewed first.",
     "severity": "medium",
-    "status": "open",
+    "status": "accepted",
     "title": "Laundered dollars sit in a few transfers that the transaction ranking does not favour"
    },
    {
@@ -4076,7 +4076,7 @@
     "id": "VAL-15",
     "recommendation": "Track recall per typology for the queue, not only overall; consider a per-typology floor (a share of capacity for cycle and bipartite signals).",
     "severity": "medium",
-    "status": "open",
+    "status": "accepted",
     "title": "Some typologies are rarely reached at the queue's capacity"
    },
    {
@@ -4088,7 +4088,7 @@
     "id": "VAL-19",
     "recommendation": "Compute each account's window sums from its own transfers (or in exact arithmetic) instead of differences of cumulative sums over a bucket of accounts, so that no row can move another account's earlier value (the streaming state already does), and keep rule scores off the exact grid values (round the ratio before comparing it).",
     "severity": "medium",
-    "status": "open",
+    "status": "mitigated",
     "title": "Through floating-point rounding, later rows move earlier transactions' dollar sums and rule candidates that sit on a threshold"
    },
    {
@@ -4100,7 +4100,7 @@
     "id": "VAL-03",
     "recommendation": "Keep reporting the tail apart and never as evidence of performance: it measures how the simulation's attempts wind down, at a prevalence no bank sees.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "The tail after the documented period is not an out-of-time test of monitoring"
    },
    {
@@ -4112,7 +4112,7 @@
     "id": "VAL-05",
     "recommendation": "Drop `weekday` or replace it with features of the account's own weekly rhythm: a test period of a few days cannot show that a weekly pattern learnt in train holds; keep `hour` under watch.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "Calendar features: weekday and hour"
    },
    {
@@ -4124,7 +4124,7 @@
     "id": "VAL-07",
     "recommendation": "Judge the control by its PR-AUC against the prevalence, over several permutations; its ROC-AUC moves far from 0.5 between permutations and is not a test of leakage on its own.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "Shuffled-label controls: mean ROC-AUC HI-Small 0.407 (0.451 within leaf density), HI-Medium 0.374 (0.498 within leaf density)"
    },
    {
@@ -4136,7 +4136,7 @@
     "id": "VAL-10",
     "recommendation": "Fix grids before reading test; where a value lands on a grid edge, widen on validation only and say so, as the queue's write-up does.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "The widened penalty grid changes the chosen penalty of 2 strategies and the queue's test recall by at most 0.3 points"
    },
    {
@@ -4147,7 +4147,7 @@
     "id": "VAL-11",
     "recommendation": "Run the dataset's own search when it is the reported model; until then state that its hyperparameters come from another dataset.",
     "severity": "low",
-    "status": "open",
+    "status": "fixed",
     "title": "Borrowed hyperparameters: no draw does clearly better"
    },
    {
@@ -4159,7 +4159,7 @@
     "id": "VAL-12",
     "recommendation": "Keep a periodic below-the-line sample (100 alerts per band is enough to see rates of a few percent) and move a threshold only on validation evidence.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "Below the best-F1 threshold a band of the same size is 14.6% laundering on HI-Small's test, 12.4% laundering on HI-Medium's test"
    },
    {
@@ -4171,7 +4171,7 @@
     "id": "VAL-17",
     "recommendation": "Report recall for laundering by accounts new since train apart; that is the harder and more realistic number.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "Laundering by accounts that laundered in train: PR-AUC 0.548 against 0.551 (HI-Small), 0.520 against 0.650 (HI-Medium)"
    },
    {
@@ -4183,7 +4183,7 @@
     "id": "VAL-18",
     "recommendation": "Price each day with the previous day's rates and build the segment from the rows before each training day; neither changes a decision today, but both would on data whose rates or hubs move.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "The two non-causal inputs, quantified"
    },
    {
@@ -4195,7 +4195,7 @@
     "id": "VAL-20",
     "recommendation": "Store scores as float64 (or the raw margin) so that every reported metric can be recomputed exactly from the artefacts.",
     "severity": "low",
-    "status": "open",
+    "status": "fixed",
     "title": "Metrics recomputed from the stored scores differ slightly where scores tie"
    },
    {
@@ -4207,7 +4207,7 @@
     "id": "VAL-21",
     "recommendation": "Keep the temporal split; quote random-split results only as an upper bound.",
     "severity": "low",
-    "status": "open",
+    "status": "accepted",
     "title": "A random split would not overstate the model"
    }
   ],
@@ -4217,8 +4217,8 @@
     "Alert": 855897,
     "Attempt": 2756,
     "Bank": 122333,
-    "CONCERNS": 975356,
-    "Case": 975356,
+    "CONCERNS": 975355,
+    "Case": 975355,
     "Entity": 668138,
     "HELD_AT": 2087786,
     "HOLDS": 2087786,
@@ -4244,9 +4244,9 @@
      },
      "budget_10": {
       "attempt_recall": 0.9449,
-      "f1": 0.6561,
-      "flagged_per_10k": 6.6772,
-      "precision": 0.8333,
+      "f1": 0.6562,
+      "flagged_per_10k": 6.6757,
+      "precision": 0.8335,
       "recall": 0.5411,
       "threshold": 0.786
      },
@@ -4297,9 +4297,9 @@
    }
   },
   "model_cards": {
-   "gnn_challenger": "# Model card: graph neural network (challenger)\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from the GNN run's `metrics.json` and `stack.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\nAn edge classifier in PyTorch Geometric in the Multi-GNN style (Egressy et al. 2024): PNA layers with reverse message passing, ego ids, ports and edge updates, on a temporal neighbourhood sampled from earlier transactions only (`docs/gnn.md`). A stacked variant feeds its out-of-fold score to LightGBM with the champion's settings.\n\n| dataset | run | MLflow run | stacked MLflow run | architecture | parameters | best epoch | neighbourhood |\n| --- | --- | --- | --- | --- | --- | ---: | --- |\n| HI-Small | `pna-20261125` | `a8d22c4b79124e04936d84825991c6d0` | `c4e88e689394403ba2469bf9a43a868a` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |\n| HI-Medium | `pna-20261125` | `cf448b5f9eb24b38a5222e65d2587f39` | `b070190d702242d9a8a771194a00deb5` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |\n\n## Intended use\n\nA challenger: it is measured against the champion on the same splits and is **not** used to open cases; the champion-challenger decision and its rule are in `docs/gnn.md`. The numbers it rests on:\n\n- HI-Small: validation PR-AUC GNN 0.590, stacked 0.632, champion 0.594; test PR-AUC GNN 0.420, stacked 0.575, champion 0.555.\n- HI-Medium: validation PR-AUC GNN 0.626, stacked 0.622, champion 0.637; test PR-AUC GNN 0.535, stacked 0.584, champion 0.611.\n\n## Data\n\nThe same splits, rows and labels as the champion (see its card); the neighbourhood of a transaction is made of transactions strictly before its minute, within the window.\n\n## Metrics\n\nGNN alone:\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.590 [0.554, 0.627] | 0.620 [0.583, 0.653] | 56.3% [52.8%, 59.8%] | 89.3% [83.7%, 93.1%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.420 [0.365, 0.474] | 0.468 [0.426, 0.512] | 48.6% [44.4%, 52.7%] | 78.1% [71.6%, 83.5%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.947 [0.930, 0.966] | 0.831 [0.808, 0.856] | 88.4% [86.2%, 90.4%] | 83.5% [75.4%, 89.3%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.626 [0.601, 0.653] | 0.665 [0.646, 0.684] | 56.2% [54.0%, 58.7%] | 94.0% [92.6%, 95.1%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.535 [0.498, 0.571] | 0.565 [0.531, 0.597] | 53.0% [50.1%, 55.5%] | 92.0% [90.3%, 93.4%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.960 [0.953, 0.967] | 0.924 [0.917, 0.930] | 93.0% [92.0%, 94.0%] | 97.8% [96.5%, 98.7%] |\n\nLightGBM with the GNN score (stacked):\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.632 [0.598, 0.664] | 0.669 [0.639, 0.696] | 60.3% [56.8%, 63.6%] | 96.4% [92.4%, 98.4%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.575 [0.527, 0.619] | 0.620 [0.574, 0.661] | 54.0% [49.3%, 58.3%] | 92.9% [88.2%, 95.8%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.969 [0.950, 0.984] | 0.933 [0.921, 0.946] | 95.1% [93.3%, 96.7%] | 99.1% [95.0%, 99.8%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.622 [0.599, 0.647] | 0.646 [0.626, 0.665] | 55.0% [52.6%, 57.4%] | 93.3% [91.9%, 94.5%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.584 [0.552, 0.611] | 0.625 [0.600, 0.645] | 51.7% [48.8%, 54.2%] | 89.9% [88.1%, 91.5%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.965 [0.959, 0.970] | 0.901 [0.894, 0.908] | 89.3% [88.1%, 90.4%] | 94.4% [92.5%, 95.9%] |\n\nCoverage by typology at the best-F1 threshold:\n\n- HI-Small (attempts detected / present on test): BIPARTITE 13/17, CYCLE 19/25, FAN-IN 13/19, FAN-OUT 16/20, GATHER-SCATTER 34/39, RANDOM 10/17, SCATTER-GATHER 18/23, STACK 20/23; untyped laundering transactions 3/459.\n- HI-Medium (attempts detected / present on test): BIPARTITE 86/100, CYCLE 150/164, FAN-IN 133/145, FAN-OUT 111/126, GATHER-SCATTER 194/203, RANDOM 119/128, SCATTER-GATHER 139/150, STACK 136/145; untyped laundering transactions 10/2498.\n\n## Limits\n\nOpen findings of the validation register on this component:\n\n- **VAL-06** (medium): Run-to-run spread of the champion is as large as some reported differences.\n- **VAL-08** (medium): The stacked model learns from a GNN score far weaker than the one it meets.\n- One seed and one configuration per dataset; no hyperparameter search.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n",
-   "lightgbm_champion": "# Model card: LightGBM transaction model (champion)\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from the run's `metrics.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\nA gradient-boosted tree classifier (LightGBM, binary objective) scoring each transaction from features of the transaction, of its two accounts' past, of the pair, of short temporal patterns, of a daily graph snapshot and of the rules engine, each computed from rows strictly before the transaction's minute (`docs/model.md`). Licit train rows are sampled; the score ranks, it is not a probability.\n\n| dataset | run | MLflow run | features | rounds | hyperparameters | key values |\n| --- | --- | --- | ---: | ---: | --- | --- |\n| HI-Small | `lgbm-20261125` | `6698f43beafc46fb80624c8bea5bb100` | 172 | 2000 | own search, 20 trials | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |\n| HI-Medium | `lgbm-20261125` | `9a4fecaec1394575994d2586d87a4717` | 172 | 1996 | HI-Small | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |\n\n## Intended use\n\n- Rank the transactions of a monitoring day so that analysts review the riskiest first, and open cases at a volume fixed on a validation period (`docs/prioritisation.md` uses 100 per 10,000).\n- Out of scope: automatic decisions about customers; reading the score as a probability; use on another population (bank, product, period) without re-fixing thresholds and validating again; finding laundering outside the simulated typologies (see Limits).\n\n## Data\n\nTemporal split 60/20/20 by transaction count over the documented period (Altman et al. 2023); the rows after it (the tail) are a separate set, never trained or tuned on.\n\n| dataset | train | train rows kept | validation | test |\n| --- | --- | --- | --- | --- |\n| HI-Small | 2022-09-01T00:00 to 2022-09-06T13:34 | 762,133 (2,296 laundering) | 2022-09-06T13:34 to 2022-09-08T16:10 | 2022-09-08T16:10 to 2022-09-11T00:00 |\n| HI-Medium | 2022-09-01T00:00 to 2022-09-09T20:41 | 4,793,090 (15,531 laundering) | 2022-09-09T20:41 to 2022-09-14T05:42 | 2022-09-14T05:42 to 2022-09-17T00:00 |\n\n## Metrics\n\nThresholds fixed on validation; test and the tail read once. Intervals: block bootstrap over hours for PR-AUC, F1 and recall; Wilson for attempts (`docs/validation.md`).\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.594 [0.556, 0.628] | 0.625 [0.591, 0.655] | 57.5% [53.8%, 60.9%] | 89.9% [84.4%, 93.6%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.555 [0.508, 0.599] | 0.602 [0.563, 0.638] | 52.5% [47.9%, 56.8%] | 90.2% [85.0%, 93.7%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.975 [0.958, 0.988] | 0.923 [0.907, 0.937] | 93.1% [91.0%, 94.9%] | 95.4% [89.7%, 98.0%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.637 [0.613, 0.663] | 0.677 [0.658, 0.697] | 57.3% [55.0%, 59.8%] | 94.0% [92.7%, 95.1%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.611 [0.580, 0.638] | 0.658 [0.630, 0.680] | 54.1% [51.1%, 56.6%] | 93.5% [91.9%, 94.7%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.974 [0.969, 0.979] | 0.911 [0.904, 0.918] | 88.8% [87.8%, 89.8%] | 95.5% [93.8%, 96.8%] |\n\nSpread over seeds (LightGBM's seed and the licit-row sample both changed, the champion included):\n\n| dataset | runs | test PR-AUC mean ± sd | range | test F1 mean ± sd |\n| --- | ---: | ---: | ---: | ---: |\n| HI-Small | 5 | 0.548 ± 0.017 | 0.521 to 0.564 | 0.594 ± 0.018 |\n| HI-Medium | 5 | 0.602 ± 0.008 | 0.591 to 0.611 | 0.646 ± 0.008 |\n\nCoverage by typology at the best-F1 threshold:\n\n- HI-Small (attempts detected / present on test): BIPARTITE 17/17, CYCLE 20/25, FAN-IN 16/19, FAN-OUT 20/20, GATHER-SCATTER 35/39, RANDOM 14/17, SCATTER-GATHER 22/23, STACK 21/23; untyped laundering transactions 4/459.\n- HI-Medium (attempts detected / present on test): BIPARTITE 93/100, CYCLE 151/164, FAN-IN 139/145, FAN-OUT 111/126, GATHER-SCATTER 194/203, RANDOM 117/128, SCATTER-GATHER 142/150, STACK 138/145; untyped laundering transactions 15/2498.\n\nRobustness:\n\n- Scored unchanged on **LI-Small** (prevalence 0.057% on test): test PR-AUC 0.205; F1 0.275 at a threshold fixed again on LI-Small's validation split; at HI-Small's own 10-per-10k threshold it flags 4.8 per 10,000.\n\n## Limits\n\nOpen findings of the validation register (`docs/validation_findings.yaml`):\n\n- **VAL-01** (high): Laundering outside the listed attempts is almost never flagged.\n- **VAL-02** (medium): Out-of-time loss from validation to test: significant for HI-Medium recall at 100 per 10k.\n- **VAL-04** (medium): Features drift from train to test; train starts before their windows are full.\n- **VAL-06** (medium): Run-to-run spread of the champion is as large as some reported differences.\n- **VAL-14** (medium): Laundered dollars sit in a few transfers that the transaction ranking does not favour.\n- **VAL-16** (medium): Transferred to a lower prevalence, the champion keeps 37% of its test PR-AUC (LI-Small).\n- **VAL-19** (medium): Through floating-point rounding, later rows move earlier transactions' dollar sums and rule candidates that sit on a threshold.\n- **VAL-03** (low): The tail after the documented period is not an out-of-time test of monitoring.\n- **VAL-05** (low): Calendar features: weekday and hour.\n- **VAL-11** (low): Borrowed hyperparameters: no draw does clearly better.\n- **VAL-12** (low): Below the best-F1 threshold a band of the same size is 14.6% laundering on HI-Small's test, 12.4% laundering on HI-Medium's test.\n- **VAL-17** (low): Laundering by accounts that laundered in train: PR-AUC 0.548 against 0.551 (HI-Small), 0.520 against 0.650 (HI-Medium).\n- **VAL-18** (low): The two non-causal inputs, quantified.\n- **VAL-20** (low): Metrics recomputed from the stored scores differ slightly where scores tie.\n- **VAL-21** (low): A random split would not overstate the model.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n",
-   "rules_engine": "# Model card: rules engine\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from `gold/rules/evaluation.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\n11 declarative scenarios (`config/scenarios.yaml`) run by Spark as a daily batch (`docs/rules.md`): `structuring`, `rapid_pass_through`, `fan_out`, `fan_in`, `cycle`, `round_amount`, `ach_cross_bank_large`, `ach_new_payee`, `activity_spike`, `currency_conversion`, `high_degree_large_transfer`. A shared alert budget of 10 alerts per 10,000 validation transactions is allocated greedily across scenarios on validation. Chosen thresholds:\n\n- HI-Small: `rapid_pass_through` 12, `fan_in` 30, `cycle` 3,000, `activity_spike` 3,000, `currency_conversion` 1,000,000; every other scenario off.\n- HI-Medium: `rapid_pass_through` 8, `fan_out` 20, `cycle` 5,000, `ach_cross_bank_large` 100,000,000, `ach_new_payee` 50,000, `currency_conversion` 1,000,000; every other scenario off.\n\n## Intended use\n\nThe baseline of transaction monitoring: explainable alerts that analysts and auditors can read, and signals for the model and the case queue. Not a detector to rely on alone at this budget (see Metrics).\n\n## Data\n\nThe same splits as the models; rules read no label. Thresholds are chosen on validation; test and the tail are scored once.\n\n## Metrics\n\nAll scenarios together at the chosen thresholds; Wilson intervals.\n\n| dataset | split | alerts per 10k | alert precision | transaction recall | attempt recall | untyped recall |\n| --- | --- | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 10.0 | 26.8% [24.2%, 29.6%] | 10.9% [9.2%, 12.9%] | 38.1% [31.1%, 45.6%] | 3.1% |\n| HI-Small | test | 11.1 | 22.5% [20.2%, 25.1%] | 11.5% [9.8%, 13.5%] | 38.3% [31.5%, 45.5%] | 3.9% |\n| HI-Small | tail | 1128.2 | 100.0% [97.0%, 100.0%] | 12.4% [10.1%, 15.1%] | 33.0% [24.9%, 42.3%] | - |\n| HI-Medium | validation | 9.5 | 22.8% [21.7%, 23.8%] | 10.4% [9.7%, 11.0%] | 38.3% [35.8%, 40.8%] | 0.8% |\n| HI-Medium | test | 5.9 | 28.5% [27.1%, 30.0%] | 9.9% [9.2%, 10.6%] | 33.2% [30.6%, 36.0%] | 0.9% |\n| HI-Medium | tail | 1175.0 | 97.3% [96.0%, 98.2%] | 12.8% [11.8%, 13.8%] | 35.5% [32.1%, 39.0%] | - |\n\nCoverage by typology, chosen and configured thresholds:\n\n- HI-Small, chosen thresholds (attempts detected / present on test): BIPARTITE 8/17, CYCLE 16/25, FAN-IN 4/19, FAN-OUT 5/20, GATHER-SCATTER 12/39, RANDOM 10/17, SCATTER-GATHER 7/23, STACK 8/23; untyped laundering transactions 18/459.\n- HI-Small, configured thresholds (attempts detected / present on test): BIPARTITE 17/17, CYCLE 22/25, FAN-IN 17/19, FAN-OUT 19/20, GATHER-SCATTER 37/39, RANDOM 13/17, SCATTER-GATHER 23/23, STACK 23/23; untyped laundering transactions 154/459.\n- HI-Medium, chosen thresholds (attempts detected / present on test): BIPARTITE 35/100, CYCLE 77/164, FAN-IN 38/145, FAN-OUT 29/126, GATHER-SCATTER 47/203, RANDOM 53/128, SCATTER-GATHER 64/150, STACK 43/145; untyped laundering transactions 23/2498.\n- HI-Medium, configured thresholds (attempts detected / present on test): BIPARTITE 97/100, CYCLE 149/164, FAN-IN 137/145, FAN-OUT 117/126, GATHER-SCATTER 196/203, RANDOM 111/128, SCATTER-GATHER 144/150, STACK 140/145; untyped laundering transactions 784/2498.\n\n## Limits\n\nOpen findings of the validation register on this component:\n\n- **VAL-09** (medium): activity_spike fires on weekly and fortnightly payers: its 7-day baseline is one cycle.\n- **VAL-13** (medium): The thresholds of the scenarios file are far looser than the alert budget.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n"
+   "gnn_challenger": "# Model card: graph neural network (challenger)\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from the GNN run's `metrics.json` and `stack.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\nAn edge classifier in PyTorch Geometric in the Multi-GNN style (Egressy et al. 2024): PNA layers with reverse message passing, ego ids, ports and edge updates, on a temporal neighbourhood sampled from earlier transactions only (`docs/gnn.md`). A stacked variant feeds its out-of-fold score to LightGBM with the champion's settings.\n\n| dataset | run | MLflow run | stacked MLflow run | architecture | parameters | best epoch | neighbourhood |\n| --- | --- | --- | --- | --- | --- | ---: | --- |\n| HI-Small | `pna-20261125` | `a8d22c4b79124e04936d84825991c6d0` | `7979e18a4bd74a5e8807d72173f92ac0` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |\n| HI-Medium | `pna-20261125` | `cf448b5f9eb24b38a5222e65d2587f39` | `841f328e64cd40898a843d5ff310b366` | PNA, 2 layers, hidden 64 | 363,713 | 15 | 7 days, fan-out [[20, 20], [10, 10]] |\n\n## Intended use\n\nA challenger: it is measured against the champion on the same splits and is **not** used to open cases; the champion-challenger decision and its rule are in `docs/gnn.md`. The numbers it rests on:\n\n- HI-Small: validation PR-AUC GNN 0.590, stacked 0.630, champion 0.594; test PR-AUC GNN 0.420, stacked 0.570, champion 0.555.\n- HI-Medium: validation PR-AUC GNN 0.626, stacked 0.622, champion 0.637; test PR-AUC GNN 0.535, stacked 0.584, champion 0.611.\n\n## Data\n\nThe same splits, rows and labels as the champion (see its card); the neighbourhood of a transaction is made of transactions strictly before its minute, within the window.\n\n## Metrics\n\nGNN alone:\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.590 [0.554, 0.627] | 0.620 [0.583, 0.653] | 56.3% [52.8%, 59.8%] | 89.3% [83.7%, 93.1%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.420 [0.365, 0.474] | 0.468 [0.426, 0.512] | 48.6% [44.4%, 52.7%] | 78.1% [71.6%, 83.5%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.947 [0.930, 0.966] | 0.831 [0.808, 0.856] | 88.4% [86.2%, 90.4%] | 83.5% [75.4%, 89.3%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.626 [0.601, 0.653] | 0.665 [0.646, 0.684] | 56.2% [54.0%, 58.7%] | 94.0% [92.6%, 95.1%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.535 [0.498, 0.571] | 0.565 [0.531, 0.597] | 53.0% [50.1%, 55.5%] | 92.0% [90.3%, 93.4%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.960 [0.953, 0.967] | 0.924 [0.917, 0.930] | 93.0% [92.0%, 94.0%] | 97.8% [96.5%, 98.7%] |\n\nLightGBM with the GNN score (stacked):\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.630 [0.596, 0.662] | 0.663 [0.636, 0.688] | 59.9% [56.5%, 63.4%] | 97.0% [93.2%, 98.7%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.570 [0.521, 0.614] | 0.608 [0.563, 0.648] | 52.9% [48.0%, 57.3%] | 92.9% [88.2%, 95.8%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.970 [0.951, 0.983] | 0.931 [0.917, 0.943] | 95.0% [93.0%, 96.7%] | 100.0% [96.6%, 100.0%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.622 [0.599, 0.648] | 0.647 [0.627, 0.665] | 55.0% [52.7%, 57.3%] | 92.7% [91.2%, 93.9%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.584 [0.552, 0.611] | 0.627 [0.602, 0.647] | 51.7% [48.8%, 54.2%] | 89.9% [88.1%, 91.5%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.966 [0.961, 0.972] | 0.898 [0.891, 0.905] | 89.0% [88.0%, 90.1%] | 94.3% [92.4%, 95.8%] |\n\nCoverage by typology at the best-F1 threshold:\n\n- HI-Small (attempts detected / present on test): BIPARTITE 13/17, CYCLE 19/25, FAN-IN 13/19, FAN-OUT 16/20, GATHER-SCATTER 34/39, RANDOM 10/17, SCATTER-GATHER 18/23, STACK 20/23; untyped laundering transactions 3/459.\n- HI-Medium (attempts detected / present on test): BIPARTITE 86/100, CYCLE 150/164, FAN-IN 133/145, FAN-OUT 111/126, GATHER-SCATTER 194/203, RANDOM 119/128, SCATTER-GATHER 139/150, STACK 136/145; untyped laundering transactions 10/2498.\n\n## Limits\n\nFindings of the validation register on this component (severity, status):\n\n- **VAL-06** (medium, mitigated): Run-to-run spread of the champion is as large as some reported differences.\n- **VAL-08** (medium, accepted): The stacked model learns from a GNN score far weaker than the one it meets.\n- One seed and one configuration per dataset; no hyperparameter search.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n",
+   "lightgbm_champion": "# Model card: LightGBM transaction model (champion)\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from the run's `metrics.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\nA gradient-boosted tree classifier (LightGBM, binary objective) scoring each transaction from features of the transaction, of its two accounts' past, of the pair, of short temporal patterns, of a daily graph snapshot and of the rules engine, each computed from rows strictly before the transaction's minute (`docs/model.md`). Licit train rows are sampled; the score ranks, it is not a probability.\n\n| dataset | run | MLflow run | features | rounds | hyperparameters | key values |\n| --- | --- | --- | ---: | ---: | --- | --- |\n| HI-Small | `lgbm-20261125` | `565db15f3d944bb0a1d349e172fbe578` | 172 | 2000 | own search, 20 trials | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |\n| HI-Medium | `lgbm-20261125` | `7fbde0d5872543a3bbb4d98046ab0e3e` | 172 | 1996 | HI-Small | lr 0.0383, leaves 242, min child 205, pos weight 11.9 |\n\n## Intended use\n\n- Rank the transactions of a monitoring day so that analysts review the riskiest first, and open cases at a volume fixed on a validation period (`docs/prioritisation.md` uses 100 per 10,000).\n- Out of scope: automatic decisions about customers; reading the score as a probability; use on another population (bank, product, period) without re-fixing thresholds and validating again; finding laundering outside the simulated typologies (see Limits).\n\n## Data\n\nTemporal split 60/20/20 by transaction count over the documented period (Altman et al. 2023); the rows after it (the tail) are a separate set, never trained or tuned on.\n\n| dataset | train | train rows kept | validation | test |\n| --- | --- | --- | --- | --- |\n| HI-Small | 2022-09-01T00:00 to 2022-09-06T13:34 | 762,133 (2,296 laundering) | 2022-09-06T13:34 to 2022-09-08T16:10 | 2022-09-08T16:10 to 2022-09-11T00:00 |\n| HI-Medium | 2022-09-01T00:00 to 2022-09-09T20:41 | 4,793,090 (15,531 laundering) | 2022-09-09T20:41 to 2022-09-14T05:42 | 2022-09-14T05:42 to 2022-09-17T00:00 |\n\n## Metrics\n\nThresholds fixed on validation; test and the tail read once. Intervals: block bootstrap over hours for PR-AUC, F1 and recall; Wilson for attempts (`docs/validation.md`).\n\n| dataset | split | transactions | prevalence | PR-AUC [95% CI] | F1 at best-F1 threshold [CI] | recall at 10 per 10k [CI] | attempt recall at best-F1 [Wilson] |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 1,015,633 | 0.11% | 0.594 [0.556, 0.628] | 0.625 [0.591, 0.655] | 57.5% [53.8%, 60.9%] | 89.9% [84.4%, 93.6%] |\n| HI-Small | test | 1,015,418 | 0.11% | 0.555 [0.508, 0.599] | 0.602 [0.563, 0.638] | 52.5% [47.9%, 56.8%] | 90.2% [85.0%, 93.7%] |\n| HI-Small | tail | 1,108 | 59.12% | 0.973 [0.952, 0.988] | 0.923 [0.907, 0.937] | 93.1% [91.0%, 94.9%] | 95.4% [89.7%, 98.0%] |\n| HI-Medium | validation | 6,378,707 | 0.14% | 0.637 [0.613, 0.663] | 0.677 [0.658, 0.697] | 57.3% [55.0%, 59.8%] | 94.0% [92.7%, 95.1%] |\n| HI-Medium | test | 6,378,375 | 0.10% | 0.611 [0.580, 0.638] | 0.658 [0.630, 0.680] | 54.1% [51.1%, 56.6%] | 93.5% [91.9%, 94.7%] |\n| HI-Medium | tail | 6,987 | 58.45% | 0.974 [0.969, 0.979] | 0.911 [0.904, 0.918] | 88.8% [87.8%, 89.8%] | 95.5% [93.8%, 96.8%] |\n\nSpread over seeds (LightGBM's seed and the licit-row sample both changed, the champion included):\n\n| dataset | runs | test PR-AUC mean ± sd | range | test F1 mean ± sd |\n| --- | ---: | ---: | ---: | ---: |\n| HI-Small | 5 | 0.550 ± 0.019 | 0.520 to 0.570 | 0.594 ± 0.017 |\n| HI-Medium | 5 | 0.601 ± 0.008 | 0.589 to 0.611 | 0.647 ± 0.008 |\n\nCoverage by typology at the best-F1 threshold:\n\n- HI-Small (attempts detected / present on test): BIPARTITE 17/17, CYCLE 20/25, FAN-IN 16/19, FAN-OUT 20/20, GATHER-SCATTER 35/39, RANDOM 14/17, SCATTER-GATHER 22/23, STACK 21/23; untyped laundering transactions 4/459.\n- HI-Medium (attempts detected / present on test): BIPARTITE 93/100, CYCLE 151/164, FAN-IN 139/145, FAN-OUT 111/126, GATHER-SCATTER 194/203, RANDOM 117/128, SCATTER-GATHER 142/150, STACK 138/145; untyped laundering transactions 15/2498.\n\nRobustness:\n\n- Scored unchanged on **LI-Small** (prevalence 0.057% on test): test PR-AUC 0.205; F1 0.275 at a threshold fixed again on LI-Small's validation split; at HI-Small's own 10-per-10k threshold it flags 4.8 per 10,000.\n\n## Limits\n\nFindings of the validation register (severity, status) (`docs/validation_findings.yaml`):\n\n- **VAL-01** (high, accepted): Laundering outside the listed attempts is almost never flagged.\n- **VAL-02** (medium, accepted): Out-of-time loss from validation to test: significant for HI-Medium recall at 100 per 10k.\n- **VAL-04** (medium, accepted): Features drift from train to test; train starts before their windows are full.\n- **VAL-06** (medium, mitigated): Run-to-run spread of the champion is as large as some reported differences.\n- **VAL-14** (medium, accepted): Laundered dollars sit in a few transfers that the transaction ranking does not favour.\n- **VAL-16** (medium, accepted): Transferred to a lower prevalence, the champion keeps 37% of its test PR-AUC (LI-Small).\n- **VAL-19** (medium, mitigated): Through floating-point rounding, later rows move earlier transactions' dollar sums and rule candidates that sit on a threshold.\n- **VAL-03** (low, accepted): The tail after the documented period is not an out-of-time test of monitoring.\n- **VAL-05** (low, accepted): Calendar features: weekday and hour.\n- **VAL-11** (low, fixed): Borrowed hyperparameters: no draw does clearly better.\n- **VAL-12** (low, accepted): Below the best-F1 threshold a band of the same size is 14.6% laundering on HI-Small's test, 12.4% laundering on HI-Medium's test.\n- **VAL-17** (low, accepted): Laundering by accounts that laundered in train: PR-AUC 0.548 against 0.551 (HI-Small), 0.520 against 0.650 (HI-Medium).\n- **VAL-18** (low, accepted): The two non-causal inputs, quantified.\n- **VAL-20** (low, fixed): Metrics recomputed from the stored scores differ slightly where scores tie.\n- **VAL-21** (low, accepted): A random split would not overstate the model.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n",
+   "rules_engine": "# Model card: rules engine\n\nGenerated by `fincrime validation-report` (fincrime 0.1.0) from `gold/rules/evaluation.json` and the validation's aggregates. The numbers are aggregates of IBM's **AMLworld** synthetic data (Altman et al., NeurIPS 2023), released under the [CDLA-Sharing-1.0](https://cdla.dev/sharing-1-0/) licence; no record of the data, no account and no score appears here.\n\n## Model details\n\n11 declarative scenarios (`config/scenarios.yaml`) run by Spark as a daily batch (`docs/rules.md`): `structuring`, `rapid_pass_through`, `fan_out`, `fan_in`, `cycle`, `round_amount`, `ach_cross_bank_large`, `ach_new_payee`, `activity_spike`, `currency_conversion`, `high_degree_large_transfer`. A shared alert budget of 10 alerts per 10,000 validation transactions is allocated greedily across scenarios on validation. Chosen thresholds:\n\n- HI-Small: `rapid_pass_through` 12, `fan_in` 30, `cycle` 3,000, `activity_spike` 3,000, `currency_conversion` 1,000,000; every other scenario off.\n- HI-Medium: `rapid_pass_through` 8, `fan_out` 20, `cycle` 5,000, `ach_cross_bank_large` 100,000,000, `ach_new_payee` 50,000, `currency_conversion` 1,000,000; every other scenario off.\n\n## Intended use\n\nThe baseline of transaction monitoring: explainable alerts that analysts and auditors can read, and signals for the model and the case queue. Not a detector to rely on alone at this budget (see Metrics).\n\n## Data\n\nThe same splits as the models; rules read no label. Thresholds are chosen on validation; test and the tail are scored once.\n\n## Metrics\n\nAll scenarios together at the chosen thresholds; Wilson intervals.\n\n| dataset | split | alerts per 10k | alert precision | transaction recall | attempt recall | untyped recall |\n| --- | --- | ---: | ---: | ---: | ---: | ---: |\n| HI-Small | validation | 10.0 | 26.8% [24.2%, 29.6%] | 10.9% [9.2%, 12.9%] | 38.1% [31.1%, 45.6%] | 3.1% |\n| HI-Small | test | 11.1 | 22.5% [20.2%, 25.1%] | 11.5% [9.8%, 13.5%] | 38.3% [31.5%, 45.5%] | 3.9% |\n| HI-Small | tail | 1128.2 | 100.0% [97.0%, 100.0%] | 12.4% [10.1%, 15.1%] | 33.0% [24.9%, 42.3%] | - |\n| HI-Medium | validation | 9.5 | 22.8% [21.7%, 23.8%] | 10.4% [9.7%, 11.0%] | 38.3% [35.8%, 40.8%] | 0.8% |\n| HI-Medium | test | 5.9 | 28.5% [27.1%, 30.0%] | 9.9% [9.2%, 10.6%] | 33.2% [30.6%, 36.0%] | 0.9% |\n| HI-Medium | tail | 1175.0 | 97.3% [96.0%, 98.2%] | 12.8% [11.8%, 13.8%] | 35.5% [32.1%, 39.0%] | - |\n\nCoverage by typology, chosen and configured thresholds:\n\n- HI-Small, chosen thresholds (attempts detected / present on test): BIPARTITE 8/17, CYCLE 16/25, FAN-IN 4/19, FAN-OUT 5/20, GATHER-SCATTER 12/39, RANDOM 10/17, SCATTER-GATHER 7/23, STACK 8/23; untyped laundering transactions 18/459.\n- HI-Small, configured thresholds (attempts detected / present on test): BIPARTITE 17/17, CYCLE 22/25, FAN-IN 17/19, FAN-OUT 19/20, GATHER-SCATTER 37/39, RANDOM 13/17, SCATTER-GATHER 23/23, STACK 23/23; untyped laundering transactions 154/459.\n- HI-Medium, chosen thresholds (attempts detected / present on test): BIPARTITE 35/100, CYCLE 77/164, FAN-IN 38/145, FAN-OUT 29/126, GATHER-SCATTER 47/203, RANDOM 53/128, SCATTER-GATHER 64/150, STACK 43/145; untyped laundering transactions 23/2498.\n- HI-Medium, configured thresholds (attempts detected / present on test): BIPARTITE 97/100, CYCLE 149/164, FAN-IN 137/145, FAN-OUT 117/126, GATHER-SCATTER 196/203, RANDOM 111/128, SCATTER-GATHER 144/150, STACK 140/145; untyped laundering transactions 784/2498.\n\n## Limits\n\nFindings of the validation register on this component (severity, status):\n\n- **VAL-09** (medium, accepted): activity_spike fires on weekly and fortnightly payers: its 7-day baseline is one cycle.\n- **VAL-13** (medium, accepted): The thresholds of the scenarios file are far looser than the alert budget.\n\n## Ethical and synthetic-data caveats\n\n- **Synthetic data.** AMLworld is generated by a simulation of individuals, companies and banks. What the model learns describes how the simulator launders, and none of these numbers says how it would do on a bank's data; it must be validated again there before any use.\n- **No people.** The data hold no personal attributes, so fairness across groups of customers cannot be measured here. On real data, alert rates and precision must be checked across segments (customer type, region, product) before deployment.\n- **Human review.** An alert is a reason to look, not a finding of laundering. Decisions about customers (reporting, exiting) stay with analysts and the bank's procedures.\n- **Labels.** The labels are the simulator's ground truth; on real data they would be past investigation outcomes, which only cover what earlier monitoring found.\n"
   },
   "queue": {
    "cases": {
@@ -4308,7 +4308,7 @@
      "within_capacity": 960
     },
     "test": {
-     "cases": 467398,
+     "cases": 467397,
      "within_capacity": 277
     },
     "validation": {
@@ -4322,7 +4322,7 @@
     "max": 90.0,
     "per_transaction": 1.5
    },
-   "run": "queue-20261126",
+   "run": "queue-20261201",
    "splits": {
     "tail": {
      "analysts": 4.1817,
@@ -4369,21 +4369,21 @@
      }
     },
     "validation": {
-     "analysts": 6.7151,
-     "hours": 176.3,
+     "analysts": 6.7094,
+     "hours": 176.15,
      "precision": 1.0,
      "recall_accounts": 0.0299,
-     "recall_attempts": 0.1442,
-     "recall_transactions": 0.0705,
+     "recall_attempts": 0.1449,
+     "recall_transactions": 0.0706,
      "recall_usd": 0.0511,
      "reviewed": 438.0,
-     "transactions_per_hour": 3.6188,
+     "transactions_per_hour": 3.6276,
      "typology_recall": {
       "BIPARTITE": 0.0364963503649635,
       "CYCLE": 0.05365853658536585,
       "FAN-IN": 0.03932584269662921,
       "FAN-OUT": 0.2934131736526946,
-      "GATHER-SCATTER": 0.26956521739130435,
+      "GATHER-SCATTER": 0.27391304347826084,
       "RANDOM": 0.05333333333333334,
       "SCATTER-GATHER": 0.29015544041450775,
       "STACK": 0.043209876543209874,
@@ -4399,8 +4399,8 @@
     },
     "combined_gnn": {
      "recall_attempts": 0.1387,
-     "recall_transactions": 0.061,
-     "transactions_per_hour": 2.989
+     "recall_transactions": 0.0598,
+     "transactions_per_hour": 2.9574
     },
     "combined_screening": {
      "recall_attempts": 0.118,
@@ -4408,14 +4408,14 @@
      "transactions_per_hour": 3.0006
     },
     "model": {
-     "recall_attempts": 0.0999,
-     "recall_transactions": 0.0593,
-     "transactions_per_hour": 3.3362
+     "recall_attempts": 0.1008,
+     "recall_transactions": 0.0596,
+     "transactions_per_hour": 3.3426
     },
     "random": {
-     "recall_attempts": 0.0041,
-     "recall_transactions": 0.0012,
-     "transactions_per_hour": 0.0636
+     "recall_attempts": 0.004,
+     "recall_transactions": 0.0011,
+     "transactions_per_hour": 0.0601
     },
     "rules": {
      "recall_attempts": 0.118,
@@ -4427,24 +4427,24 @@
   },
   "streaming": {
    "latency_ms": {
-    "p50": 19.4,
-    "p90": 67.7,
-    "p95": 83.3,
-    "p99": 113.6,
-    "p99.9": 653.1
+    "p50": 10.1,
+    "p90": 20.1,
+    "p95": 25.2,
+    "p99": 49.1,
+    "p99.9": 566.1
    },
    "parity": {
     "decision_flips": 0,
-    "features_all_exact": 147,
+    "features_all_exact": 178,
     "features_compared": 178,
-    "score_max_abs_diff": 0.013847708702087402,
+    "score_max_abs_diff": 0.0,
     "values_compared": 1135350750,
-    "values_exact": 1134900683
+    "values_exact": 1135350750
    },
    "throughput": {
     "run": "final",
     "transactions": 6378375,
-    "transactions_per_second": 3676.9
+    "transactions_per_second": 7401.8
    }
   }
  },
