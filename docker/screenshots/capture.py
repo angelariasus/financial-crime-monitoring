@@ -66,7 +66,7 @@ def main() -> None:
     views = [
         ("desk_queue", {"page": "Queue"}, False, 1100),
         ("desk_case", {"page": "Case", "case": case["case_id"]}, True, 2300),
-        ("desk_account", {"page": "Account", "account": case["account_key"]}, True, 1750),
+        ("desk_account", {"page": "Account", "account": case["account_key"]}, True, 2050),
         ("desk_investigate", {"page": "Investigate", "case": case["case_id"]}, True, 1300),
         ("desk_monitoring", {"page": "Monitoring"}, False, 1700),
     ]

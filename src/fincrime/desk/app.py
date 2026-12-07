@@ -114,6 +114,10 @@ def score_text(value: float | None) -> str:
     return "-" if value is None else f"{value:.4f}"
 
 
+# The columns of an account's alerts, in order (the score is the scenario's own quantity).
+ALERT_COLUMNS = ("time", "scenario_id", "unit", "severity", "score", "source")
+
+
 def when(minute: int | None) -> str:
     return graph_ops.minute_to_iso(minute) or "-"
 
@@ -191,11 +195,19 @@ def graph_view(subgraph: Mapping[str, Any], *, key: str, show_labels: bool, heig
     except ImportError:  # the component is optional: fall back to the edge list
         st.dataframe(transfers_frame(edges, None), hide_index=True)
         return
+    # Account names stay readable however far the layout zooms out to fit the graph.
+    caption = {
+        "min-zoomed-font-size": 0,
+        "font-size": 11,
+        "text-background-color": "#ffffff",
+        "text-background-opacity": 0.85,
+        "text-background-padding": 2,
+    }
     node_styles = [
-        NodeStyle("SUBJECT", "#C0392B", "name", "account_balance"),
-        NodeStyle("ALERTED", "#E67E22", "name", "account_balance"),
-        NodeStyle("HIGH_DEGREE", "#7F8C8D", "name", "hub"),
-        NodeStyle("ACCOUNT", "#2C6FB7", "name", "account_balance"),
+        NodeStyle("SUBJECT", "#C0392B", "name", "account_balance", custom_styles=caption),
+        NodeStyle("ALERTED", "#E67E22", "name", "account_balance", custom_styles=caption),
+        NodeStyle("HIGH_DEGREE", "#7F8C8D", "name", "hub", custom_styles=caption),
+        NodeStyle("ACCOUNT", "#2C6FB7", "name", "account_balance", custom_styles=caption),
     ]
     edge_styles = [
         EdgeStyle("TRANSFER", "#95A5A6", "amount", directed=True),
@@ -485,32 +497,30 @@ def account_page(api: Any, show_labels: bool) -> None:
     )
     if acc.get("screening_alert"):
         st.warning(f"Sanctions screening hit (score {score_text(acc.get('screening_score'))}).")
-    left, right = st.columns(2)
-    with left:
-        st.markdown("**Cases**")
-        if detail["cases"]:
-            cases = pd.DataFrame(detail["cases"])
-            if not show_labels and "label_laundering" in cases:
-                cases = cases.drop(columns=["label_laundering"])
-            st.dataframe(cases, hide_index=True)
-            target = st.selectbox(
-                "Open a case", [c["case_id"] for c in detail["cases"]], key="account_case"
-            )
-            if st.button("Open case", key="account_open_case"):
-                go("Case", case=target)
-        else:
-            st.markdown("none")
-    with right:
-        st.markdown("**Alerts**")
-        if detail["alerts"]:
-            st.dataframe(
-                pd.DataFrame(detail["alerts"])[
-                    [c for c in ("time", "scenario_id", "unit", "severity", "score", "source")]
-                ],
-                hide_index=True,
-            )
-        else:
-            st.markdown("none")
+    st.markdown("**Cases**")
+    if detail["cases"]:
+        cases = pd.DataFrame(detail["cases"])
+        if not show_labels and "label_laundering" in cases:
+            cases = cases.drop(columns=["label_laundering"])
+        st.dataframe(cases, hide_index=True)
+        left, _ = st.columns(2)
+        target = left.selectbox(
+            "Open a case", [c["case_id"] for c in detail["cases"]], key="account_case"
+        )
+        if left.button("Open case", key="account_open_case"):
+            go("Case", case=target)
+    else:
+        st.markdown("none")
+    st.markdown("**Alerts**")
+    if detail["alerts"]:
+        alerts = pd.DataFrame(detail["alerts"])
+        st.dataframe(
+            alerts[[c for c in ALERT_COLUMNS if c in alerts]],
+            hide_index=True,
+            column_config={"score": st.column_config.NumberColumn("score", format="%.2f")},
+        )
+    else:
+        st.markdown("none")
     if show_labels and detail["attempts"]:
         st.markdown("**Laundering attempts it takes part in (labels)**")
         attempts = pd.DataFrame(
@@ -716,9 +726,9 @@ def monitoring_page(api: Any, show_labels: bool) -> None:
                     {
                         "id": f["id"],
                         "severity": f["severity"],
+                        "status": f.get("status"),
                         "component": f["component"],
                         "title": f["title"],
-                        "status": f.get("status"),
                     }
                     for f in rows
                 ]
