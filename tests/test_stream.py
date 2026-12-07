@@ -14,7 +14,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from fincrime import stream_parity, stream_side
+from fincrime import history, stream_parity, stream_side
 from fincrime.datasets import DatasetPaths
 from fincrime.stream_kafka import (
     PRODUCED_HEADER,
@@ -35,9 +35,6 @@ from fincrime.stream_state import (
 )
 
 from .test_features import CUTOFFS, lake, made_up_rows, made_up_rules
-
-ABSOLUTE_USD = ("_usd_", "pass_ratio", "pair_prior_usd")
-
 
 # The state against the batch features ---------------------------------------------------------
 
@@ -77,12 +74,49 @@ def test_online_features_equal_the_batch_features(batch_lake, busy_events):
     for j, name in enumerate(spec.names):
         batch = table.column(name).to_numpy(zero_copy_only=False).astype(np.float32)
         result = stream_parity.compare(stream[:, j], batch)
-        if any(part in name for part in ABSOLUTE_USD):
-            assert result["within_tolerance"] == result["rows"], name
-        else:
-            assert result["exact"] == result["rows"], (name, result)
+        # Dollar sums included: both sides sum them exactly.
+        assert result["exact"] == result["rows"], (name, result)
     if busy_events == 2:
         assert engine.stats()["busy_accounts"] > 0
+
+
+def test_online_dollar_sums_stay_exact_when_the_window_slides():
+    """An account with weeks of transfers of very different sizes: once its expired transfers
+    are dropped and its running sums restart, the window sums still equal the batch's."""
+    engine = Engine.__new__(Engine)
+    engine.accounts = [None]
+    engine.lengths = list(history.WINDOWS.values())
+    engine.longest = engine.lengths[-1]
+    engine.busy_events = 1_000_000
+    engine.pattern_window = 4320
+    rng = np.random.default_rng(11)
+    n = 600
+    minutes = np.sort(rng.integers(0, 30 * 1440, n))
+    outgoing = rng.random(n) < 0.5
+    usd = np.where(rng.random(n) < 0.1, rng.uniform(1e9, 1e12, n), rng.uniform(0.01, 50.0, n))
+    events = {
+        "account": np.zeros(n, dtype=int),
+        "minute": minutes,
+        "outgoing": outgoing,
+        "counterparty": rng.integers(1, 40, n),
+        "bank": np.zeros(n, dtype=int),
+        "currency": np.zeros(n, dtype=int),
+        "usd": usd,
+        "ach": np.zeros(n, dtype=bool),
+    }
+    queries = minutes + 1
+    batch = history.account_history(events, {"account": np.zeros(n, dtype=int), "minute": queries})
+    names = history.feature_names()
+    for i in range(n):
+        packed = (int(events["counterparty"][i]) << 32) | (1 if outgoing[i] else 0)
+        engine._add_event(0, int(minutes[i]), history.fixed(float(usd[i])), packed)
+        if i + 1 < n and minutes[i + 1] == minutes[i]:
+            continue
+        row = np.asarray(engine._history(0, int(queries[i])), dtype=np.float32)
+        for j, name in enumerate(names):
+            if "usd" in name or "pass_ratio" in name:
+                assert np.array_equal(row[j], batch[name][i], equal_nan=True), (i, name)
+    assert engine.accounts[0].start < 64  # the running sums were restarted along the way
 
 
 def test_side_tables_hold_the_segment_and_the_candidates(batch_lake):

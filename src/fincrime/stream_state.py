@@ -17,11 +17,12 @@ for nothing; the state lags the stream by at most one minute.
 * *own*: the transfer's fields;
 * *history* of both ends over the windows of ``history.WINDOWS``: per account, its transfers of
   the last seven days in time order with running sums (window sums are differences of running
-  sums found by binary search), distinct counts by scanning the window for quiet accounts and,
-  for busy ones (more than ``BUSY_EVENTS`` live transfers), by an incremental structure that
-  keeps each key's latest minute and expires keys as windows slide; the lifetime count, first
-  and last minute are kept for ever;
-* *pair*: per directed pair, the count, value and last minute of its transfers;
+  sums found by binary search; dollar sums are exact, in the fixed point of
+  ``fincrime.history``, so they equal the batch's bit for bit), distinct counts by scanning the
+  window for quiet accounts and, for busy ones (more than ``BUSY_EVENTS`` live transfers), by an
+  incremental structure that keeps each key's latest minute and expires keys as windows slide;
+  the lifetime count, first and last minute are kept for ever;
+* *pair*: per directed pair, the count, exact dollar value and last minute of its transfers;
 * *pattern*: two-step paths through the ends in the last ``pattern_window_min`` minutes, from the
   ends' own transfers and those of the accounts that paid the sender (gather);
 * the *transaction rules* (``rule_<id>`` flags) at their permissive thresholds, and the same
@@ -81,8 +82,8 @@ PATTERN_NAMES = ("cycle2_n", "cycle3_n", "sg_paths_n", "sg_gather_n")
 ENDS = ("s", "r")
 NAN = float("nan")
 _EPOCH = datetime(1970, 1, 1)
-# A window sum smaller than the running sums by this factor (20 bits) is summed exactly.
-_CANCELLATION = float(1 << 20)
+_FIXED_BITS = history.FIXED_POINT_BITS
+unfixed = history.unfixed
 # Packed transfer end: counterparty << 32 | bank << 7 | (currency + 1) << 2 | ach << 1 | out.
 _BANK_LIMIT = 1 << 25
 _ACCOUNT_LIMIT = 1 << 31
@@ -346,7 +347,7 @@ class _Busy:
 class _Account:
     """One account: lifetime facts and the transfers of the last days, in time order."""
 
-    __slots__ = ("busy", "cum", "ev", "first", "last", "mins", "n", "start", "usd")
+    __slots__ = ("busy", "cum", "ev", "first", "fx_hi", "fx_lo", "last", "mins", "n", "start")
 
     def __init__(self) -> None:
         self.first = -1
@@ -354,10 +355,12 @@ class _Account:
         self.n = 0
         self.mins = array("q")
         self.ev = array("q")
-        self.usd = array("d")
-        # Running sums before each transfer, four per position: outgoing count, ACH count,
-        # outgoing USD, incoming USD (doubles hold the counts exactly).
-        self.cum = array("d", (0.0, 0.0, 0.0, 0.0))
+        # Running sums before each transfer, two per position: outgoing count and ACH count
+        # (doubles hold them exactly); and the outgoing and incoming dollars in fixed point
+        # (``history.fixed``), each as whole dollars and the fraction's 64 bits.
+        self.cum = array("d", (0.0, 0.0))
+        self.fx_hi = array("q", (0, 0))
+        self.fx_lo = array("Q", (0, 0))
         self.start = 0
         self.busy: _Busy | None = None
 
@@ -597,10 +600,12 @@ class Engine:
         self.rule_rows: dict[int, list[Any]] = {}
         self._n_scen = n_scen
 
-        # Directed pairs: count, US dollars and last minute.
+        # Directed pairs: count, US dollars (fixed point, as whole dollars and fraction bits)
+        # and last minute.
         self.pairs: dict[int, int] = {}
         self.pair_n = array("q")
-        self.pair_usd = array("d")
+        self.pair_hi = array("q")
+        self.pair_lo = array("Q")
         self.pair_last = array("q")
 
         self.open_minute: int | None = None
@@ -669,24 +674,29 @@ class Engine:
         if not pending:
             return
         self.pending = []
-        pairs, pair_n, pair_usd, pair_last = self.pairs, self.pair_n, self.pair_usd, self.pair_last
+        pairs, pair_n, pair_last = self.pairs, self.pair_n, self.pair_last
+        pair_hi, pair_lo = self.pair_hi, self.pair_lo
         for s, r, minute, usd, packed_s, packed_r in pending:
+            value = history.fixed(usd)
             key = (s << 31) | r
             slot = pairs.get(key)
             if slot is None:
                 pairs[key] = len(pair_n)
                 pair_n.append(1)
-                pair_usd.append(usd)
+                high, low = history.split_fixed(value)
+                pair_hi.append(high)
+                pair_lo.append(low)
                 pair_last.append(minute)
             else:
                 pair_n[slot] += 1
-                pair_usd[slot] += usd
+                total = ((pair_hi[slot] << _FIXED_BITS) | pair_lo[slot]) + value
+                pair_hi[slot], pair_lo[slot] = history.split_fixed(total)
                 pair_last[slot] = minute
             if s != r:
-                self._add_event(s, minute, usd, packed_s)
-                self._add_event(r, minute, usd, packed_r)
+                self._add_event(s, minute, value, packed_s)
+                self._add_event(r, minute, value, packed_r)
 
-    def _add_event(self, idx: int, minute: int, usd: float, packed: int) -> None:
+    def _add_event(self, idx: int, minute: int, value: int, packed: int) -> None:
         account = self.accounts[idx]
         if account is None:
             account = _Account()
@@ -695,7 +705,7 @@ class Engine:
             account.first = minute
         account.n += 1
         account.last = minute
-        mins, cum = account.mins, account.cum
+        mins, cum, fx_hi, fx_lo = account.mins, account.cum, account.fx_hi, account.fx_lo
         # Expire transfers no window can see any more.
         edge = minute - self.longest
         if account.start < len(mins) and mins[account.start] < edge:
@@ -704,24 +714,35 @@ class Engine:
                 p = account.start
                 del mins[:p]
                 del account.ev[:p]
-                del account.usd[:p]
                 # Running sums restart from zero at the first kept transfer, so that they
-                # stay of the size of the live window.
-                kept = np.frombuffer(cum, dtype=np.float64)[4 * p :].reshape(-1, 4)
+                # stay of the size of the live window (exactly: integers, with a borrow from
+                # the whole dollars when the fraction words wrap around).
+                kept = np.frombuffer(cum, dtype=np.float64)[2 * p :].reshape(-1, 2)
                 cum = array("d", (kept - kept[0]).tobytes())
-                account.cum = cum
+                high = np.frombuffer(fx_hi, dtype=np.int64)[2 * p :].reshape(-1, 2)
+                low = np.frombuffer(fx_lo, dtype=np.uint64)[2 * p :].reshape(-1, 2)
+                borrow = (low < low[0]).astype(np.int64)
+                fx_hi = array("q", (high - high[0] - borrow).tobytes())
+                fx_lo = array("Q", (low - low[0]).tobytes())
+                account.cum, account.fx_hi, account.fx_lo = cum, fx_hi, fx_lo
                 account.start = 0
                 if account.busy is not None:
                     account.busy.prune(minute, self.lengths, self.pattern_window)
         mins.append(minute)
         account.ev.append(packed)
-        account.usd.append(usd)
-        k = len(cum) - 4
+        k = len(cum) - 2
         outgoing = packed & 1
         cum.append(cum[k] + outgoing)
         cum.append(cum[k + 1] + ((packed >> 1) & 1))
-        cum.append(cum[k + 2] + (usd if outgoing else 0.0))
-        cum.append(cum[k + 3] + (0.0 if outgoing else usd))
+        # The side of the transfer moves by its value, the other side stays.
+        side = k if outgoing else k + 1
+        high, low = history.split_fixed(((fx_hi[side] << _FIXED_BITS) | fx_lo[side]) + value)
+        if outgoing:
+            fx_hi.extend((high, fx_hi[k + 1]))
+            fx_lo.extend((low, fx_lo[k + 1]))
+        else:
+            fx_hi.extend((fx_hi[k], high))
+            fx_lo.extend((fx_lo[k], low))
         if account.busy is not None:
             account.busy.add(minute, packed)
             if account.n % self.busy_events == 0:
@@ -822,6 +843,7 @@ class Engine:
                 row += [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, NAN, NAN]
             return [*row, NAN, NAN, 0.0]
         mins, cum, start = account.mins, account.cum, account.start
+        fx_hi, fx_lo = account.fx_hi, account.fx_lo
         hi = len(mins)
         lows = [bisect.bisect_left(mins, t - w, start, hi) for w in lengths]
         if account.busy is not None:
@@ -832,22 +854,21 @@ class Engine:
             ccys = busy.ccys.counts(t, lengths)
         else:
             out_cp, in_cp, banks, ccys = self._scan_distinct(account, t, lows[-1], hi)
-        k = 4 * hi
-        top = (cum[k], cum[k + 1], cum[k + 2], cum[k + 3])
+        k = 2 * hi
+        top = (
+            cum[k],
+            cum[k + 1],
+            (fx_hi[k] << _FIXED_BITS) | fx_lo[k],
+            (fx_hi[k + 1] << _FIXED_BITS) | fx_lo[k + 1],
+        )
         row = []
         for j in range(nw):
-            k = 4 * lows[j]
+            k = 2 * lows[j]
             out_n = top[0] - cum[k]
             total = hi - lows[j]
             ach_n = top[1] - cum[k + 1]
-            out_usd = top[2] - cum[k + 2]
-            in_usd = top[3] - cum[k + 3]
-            # A small window next to large running sums loses digits to cancellation: sum it
-            # exactly instead.
-            if out_usd and abs(out_usd) * _CANCELLATION < abs(top[2]):
-                out_usd = self._exact_sum(account, lows[j], hi, 1)
-            if in_usd and abs(in_usd) * _CANCELLATION < abs(top[3]):
-                in_usd = self._exact_sum(account, lows[j], hi, 0)
+            out_usd = unfixed(top[2] - ((fx_hi[k] << _FIXED_BITS) | fx_lo[k]))
+            in_usd = unfixed(top[3] - ((fx_hi[k + 1] << _FIXED_BITS) | fx_lo[k + 1]))
             row += [
                 out_n,
                 out_usd,
@@ -861,11 +882,6 @@ class Engine:
                 out_usd / in_usd if in_usd > 0 else NAN,
             ]
         return [*row, float(t - account.last), float(t - account.first), float(account.n)]
-
-    @staticmethod
-    def _exact_sum(account: _Account, lo: int, hi: int, outgoing: int) -> float:
-        ev, usd = account.ev, account.usd
-        return math.fsum(usd[i] for i in range(lo, hi) if ev[i] & 1 == outgoing)
 
     def _scan_distinct(
         self, account: _Account, t: int, lo: int, hi: int
@@ -913,7 +929,8 @@ class Engine:
         if slot is None:
             same = [0.0, 0.0, NAN]
         else:
-            same = [float(self.pair_n[slot]), self.pair_usd[slot], float(t - self.pair_last[slot])]
+            value = (self.pair_hi[slot] << _FIXED_BITS) | self.pair_lo[slot]
+            same = [float(self.pair_n[slot]), unfixed(value), float(t - self.pair_last[slot])]
         if is_self:
             return [*same, NAN, NAN]
         back = self.pairs.get((r << 31) | s)
