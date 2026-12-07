@@ -712,13 +712,39 @@ def section_runs(results: Sequence[ModelResult]) -> str:
     )
 
 
-def section_limits() -> str:
+def _seed_line(results: Sequence[ModelResult]) -> str:
+    """The champion's spread over the validation's reruns of its protocol, when present."""
+    parts = []
+    for r in results:
+        test = (r.seeds or {}).get("test_pr_auc")
+        if test and test.get("n"):
+            parts.append(
+                f"{r.dataset} {_f(test['mean'])} ± {_f(test['sd'])} over {test['n']} runs"
+                f" (from {_f(test['min'])} to {_f(test['max'])})"
+            )
+    if not parts:
+        return (
+            "- One run per dataset, one seed: no confidence interval. Differences of a few"
+            " hundredths between the ablations may be within what another seed or sample would"
+            " change."
+        )
+    others = max((r.seeds or {}).get("test_pr_auc", {}).get("n", 1) for r in results) - 1
+    return (
+        "- **Spread over seeds.** The run reported here is one draw: the validation"
+        f" (`docs/validation.md`) refitted its protocol with {others} other seeds, each changing"
+        " LightGBM's randomness and the sample of licit train rows. Test PR-AUC: "
+        + "; ".join(parts)
+        + ". A difference between models smaller than about twice that spread (the ablations"
+        " above, the GNN stack in `docs/gnn.md`) is within what another seed would change, and"
+        " no choice here rests on one."
+    )
+
+
+def section_limits(results: Sequence[ModelResult]) -> str:
     return "\n\n".join(
         [
             "## Limits",
-            "- One run per dataset, one seed: no confidence interval. Differences of a few"
-            " hundredths between the ablations may be within what another seed or sample would"
-            " change.",
+            _seed_line(results),
             "- Attempts span splits: an attempt that started in train can be detected in"
             " validation or test partly through features of its earlier transfers. That is how"
             " monitoring works, not leakage, but attempt recall is easier than it would be on"
@@ -791,7 +817,7 @@ def write_model_doc(results: Sequence[ModelResult], path: Path) -> Path:
             section_typologies(results),
             section_importance(results),
             section_runs(results),
-            section_limits(),
+            section_limits(results),
         ]
     )
     # Optional paragraphs that are empty leave runs of blank lines behind.

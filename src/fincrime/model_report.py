@@ -55,6 +55,9 @@ class ModelResult:
     features: dict[str, Any]
     # Median of each feature left out of the model, per split (``excluded_drift``).
     drift: dict[str, dict[str, float]] = field(default_factory=dict)
+    # The champion's spread over seeds, when the validation has rerun its protocol
+    # (``gold/validation/open_items.json``: test and validation PR-AUC over the runs).
+    seeds: dict[str, Any] | None = None
 
     def split(self, split: str, model: str = "main") -> dict[str, Any] | None:
         return self.metrics["results"].get(model, {}).get(split)
@@ -78,7 +81,11 @@ def load_model_result(data_dir: Path, dataset: str) -> ModelResult:
     document = json.loads((paths.model_run_dir(run) / "metrics.json").read_text("utf-8"))
     spec = json.loads(paths.features_file.read_text(encoding="utf-8"))
     excluded = document["features"].get("excluded") or []
-    return ModelResult(dataset, document, spec, excluded_drift(paths, excluded))
+    open_items = paths.gold_dir / "validation" / "open_items.json"
+    seeds = None
+    if open_items.exists():
+        seeds = json.loads(open_items.read_text(encoding="utf-8")).get("seeds", {}).get("spread")
+    return ModelResult(dataset, document, spec, excluded_drift(paths, excluded), seeds)
 
 
 def excluded_drift(paths: DatasetPaths, names: Sequence[str]) -> dict[str, dict[str, float]]:
