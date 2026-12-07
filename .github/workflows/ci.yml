@@ -14,12 +14,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
+      # The lock file must match pyproject.toml.
+      - run: uv lock --check
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       # PySpark from PyPI brings Spark's jars; it needs a JVM next to it.
@@ -30,7 +33,36 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv sync --locked
       # The tests build their own tiny made-up inputs; no AMLworld data is needed or stored.
+      # Without the gnn dependency group, a Kafka broker ($FINCRIME_KAFKA_BOOTSTRAP) or a Neo4j
+      # server ($FINCRIME_NEO4J_TEST_URI), the tests that need them are skipped with a reason.
       - run: uv run pytest
+
+  desk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      # As Streamlit Community Cloud runs it: only app/requirements.txt, the project not
+      # installed, the desk in bundle mode on app/bundle. Every page must render without error.
+      - run: uv venv --python 3.12 /tmp/desk
+      - run: uv pip install --python /tmp/desk/bin/python -r app/requirements.txt
+      - name: Render every page of the desk
+        run: |
+          /tmp/desk/bin/python - <<'EOF'
+          from pathlib import Path
+
+          from streamlit.testing.v1 import AppTest
+
+          app = str(Path("app/streamlit_app.py").resolve())
+          for dataset in ("HI-Small", "HI-Medium"):
+              for page in ("Queue", "Case", "Account", "Investigate", "Monitoring"):
+                  at = AppTest.from_file(app, default_timeout=180)
+                  at.query_params["page"] = page
+                  at.query_params["dataset"] = dataset
+                  at.run()
+                  assert not at.exception, (dataset, page, [e.value for e in at.exception])
+                  print(dataset, page, "ok")
+          EOF
 
   docker:
     runs-on: ubuntu-latest
