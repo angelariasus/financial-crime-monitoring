@@ -215,8 +215,9 @@ def run_parity(paths: DatasetPaths, run: str) -> dict[str, Any]:
     score_pos = score_index.get_indexer(stream_ids)
     if (score_pos < 0).any():
         raise ParityError(f"{int((score_pos < 0).sum())} streamed transactions have no batch score")
-    b_score = batch_scores.column("score_main").to_numpy().astype(np.float32)[score_pos]
-    s_score = _stream_table(run_dir, ["score"]).column("score").to_numpy().astype(np.float32)
+    b_score64 = batch_scores.column("score_main").to_numpy().astype(np.float64)[score_pos]
+    s_score64 = _stream_table(run_dir, ["score"]).column("score").to_numpy().astype(np.float64)
+    b_score, s_score = b_score64.astype(np.float32), s_score64.astype(np.float32)
     score_diff = np.abs(s_score.astype(np.float64) - b_score.astype(np.float64))
     metrics = json.loads((paths.model_run_dir(model_run) / "metrics.json").read_text("utf-8"))
     flips = {}
@@ -231,6 +232,7 @@ def run_parity(paths: DatasetPaths, run: str) -> dict[str, Any]:
     scores = {
         "rows": len(s_score),
         "exact": int((s_score == b_score).sum()),
+        "exact_float64": int((s_score64 == b_score64).sum()),
         "max_abs_diff": float(score_diff.max()),
         "beyond_1e-6": int((score_diff > 1e-6).sum()),
         "operating_points": flips,

@@ -157,12 +157,13 @@ def api_parity(
 
     at = pc.index_in(pa.array(ids, pa.string()), value_set=batch_scores["transaction_id"])
     found = at.is_valid().to_numpy(zero_copy_only=False)
-    reference = (
+    reference64 = (
         pc.take(batch_scores["score_main"], at)
-        .cast(pa.float32())
+        .cast(pa.float64())
         .to_numpy(zero_copy_only=False)
-        .astype(np.float32)
+        .astype(np.float64)
     )
+    reference = reference64.astype(np.float32)
     ours = api_scores.astype(np.float32)
     diff = np.abs(ours[found].astype(np.float64) - reference[found].astype(np.float64))
     flips = {
@@ -179,6 +180,7 @@ def api_parity(
         "transfers": len(ids),
         "with_batch_score": int(found.sum()),
         "scores_exact_float32": int(np.sum(diff == 0)),
+        "scores_exact_float64": int(np.sum(api_scores[found] == reference64[found])),
         "score_max_abs_diff": float(diff.max()) if len(diff) else None,
         "decision_flips": flips,
         "alerts": alerts,

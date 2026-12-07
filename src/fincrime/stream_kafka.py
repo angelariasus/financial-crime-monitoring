@@ -30,6 +30,7 @@ removed and scored again. Alerts are delivered at least once (an alert sent afte
 commit is sent again); their ``alert_id`` is the transaction id, so a reader can drop repeats.
 """
 
+import gc
 import json
 import logging
 import os
@@ -64,6 +65,14 @@ TOPIC_CONFIG = {
     "message.timestamp.before.max.ms": _NO_LIMIT,
     "message.timestamp.after.max.ms": _NO_LIMIT,
 }
+
+
+def freeze_state() -> None:
+    """Move the state built so far out of the garbage collector's reach (``gc.freeze``): it
+    lives as long as the process, and a full collection that walked its millions of objects
+    would stall scoring for seconds."""
+    gc.collect()
+    gc.freeze()
 
 
 class StreamError(RuntimeError):
@@ -516,6 +525,7 @@ class Scorer:
             if n % 1_000_000 < batch.num_rows:
                 log.info("state built from %d transfers (%s)", n, transfer.timestamp)
         self.engine.settle()
+        freeze_state()
         self.timings["warm_up_s"] = round(time.perf_counter() - started, 1)
         self.counts["warm_up_transfers"] = n
         log.info("state built from %d transfers in %.1f s", n, self.timings["warm_up_s"])
@@ -761,7 +771,7 @@ class Scorer:
             "minute": pa.array([i.minute for i in pending.scored], pa.int64()),
             "sender": pa.array([i.sender for i in pending.scored], pa.string()),
             "receiver": pa.array([i.receiver for i in pending.scored], pa.string()),
-            "score": pa.array(np.concatenate(pending.scores).astype(np.float32), pa.float32()),
+            "score": pa.array(np.concatenate(pending.scores).astype(np.float64), pa.float64()),
             "produced_ns": pa.array(pending.produced, pa.int64()),
             "consumed_ns": pa.array(pending.consumed, pa.int64()),
             "decided_ns": pa.array(pending.decided, pa.int64()),
