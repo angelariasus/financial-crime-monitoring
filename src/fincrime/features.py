@@ -22,7 +22,8 @@ unknown. By group:
 * *own*: the transaction's fields only (amount, format, currencies, route, hour, ...);
 * *sender and receiver history* (``s_`` and ``r_``): the account's transfers in the windows
   of ``history.WINDOWS`` before ``t`` (``fincrime.history``);
-* *pair*: earlier transfers between the same two accounts, either way;
+* *pair*: earlier transfers between the same two accounts, either way (dollar sums exact, as
+  in the history);
 * *pattern*: short temporal cycles and scatter-gather paths through the transaction's ends,
   made of transfers in the ``PATTERN_WINDOW_MIN`` minutes before ``t``, each path in time order;
 * *graph*: the ends' metrics in the snapshot of the days before the transaction's day;
@@ -49,6 +50,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -265,6 +267,32 @@ def history_features(rows: DataFrame, windows: dict[str, int] = history.WINDOWS)
 # Pairs and patterns --------------------------------------------------------------------------
 
 
+def pair_usd(rows: DataFrame) -> DataFrame:
+    """``pair_prior_usd``: the exact dollar sum of the earlier transfers of the transaction's
+    directed pair (``history.prior_sums``; a floating-point running sum would depend on the order
+    of the rows). Rows are grouped by a hash bucket of the pair."""
+    pairs = rows.select(
+        "transaction_id", "sender_id", "receiver_id", "minute", F.col("amount_usd").alias("usd")
+    )
+
+    def compute(group: pd.DataFrame) -> pd.DataFrame:
+        _, sender = np.unique(group["sender_id"].to_numpy(), return_inverse=True)
+        receivers, receiver = np.unique(group["receiver_id"].to_numpy(), return_inverse=True)
+        pair = sender.astype(np.int64) * len(receivers) + receiver
+        minute = group["minute"].to_numpy()
+        total = history.prior_sums(pair, minute, group["usd"].to_numpy(), pair, minute)
+        return pd.DataFrame(
+            {"transaction_id": group["transaction_id"], "pair_prior_usd": total.astype(np.float32)}
+        )
+
+    bucket = F.pmod(F.xxhash64("sender_id", "receiver_id"), F.lit(HISTORY_BUCKETS))
+    return (
+        pairs.withColumn("bucket", bucket)
+        .groupBy("bucket")
+        .applyInPandas(compute, "transaction_id string, pair_prior_usd float")
+    )
+
+
 def pair_features(rows: DataFrame) -> DataFrame:
     """Earlier transfers between the transaction's two accounts, in its direction and back."""
     low = F.least("sender_id", "receiver_id")
@@ -280,8 +308,6 @@ def pair_features(rows: DataFrame) -> DataFrame:
         forward.alias("forward"),
         F.sum(forward.cast("long")).over(past).alias("n_up"),
         F.sum((~forward).cast("long")).over(past).alias("n_down"),
-        F.sum(F.when(forward, F.col("amount_usd"))).over(past).alias("usd_up"),
-        F.sum(F.when(~forward, F.col("amount_usd"))).over(past).alias("usd_down"),
         F.max(F.when(forward, F.col("minute"))).over(past).alias("last_up"),
         F.max(F.when(~forward, F.col("minute"))).over(past).alias("last_down"),
     )
@@ -292,12 +318,9 @@ def pair_features(rows: DataFrame) -> DataFrame:
         return F.when(fwd, F.col(first)).otherwise(F.col(second))
 
     not_self = ~F.col("is_self")
-    return with_counts.select(
+    counts = with_counts.select(
         "transaction_id",
         F.coalesce(pick("n_up", "n_down", False), F.lit(0)).cast("float").alias("pair_prior_n"),
-        F.coalesce(pick("usd_up", "usd_down", False), F.lit(0.0))
-        .cast("float")
-        .alias("pair_prior_usd"),
         (F.col("minute") - pick("last_up", "last_down", False)).cast("float").alias("pair_gap_min"),
         F.when(not_self, F.coalesce(pick("n_up", "n_down", True), F.lit(0)))
         .cast("float")
@@ -306,6 +329,7 @@ def pair_features(rows: DataFrame) -> DataFrame:
         .cast("float")
         .alias("pair_reverse_gap_min"),
     )
+    return counts.join(pair_usd(rows), on="transaction_id").select("transaction_id", *PAIR_FEATURES)
 
 
 def pattern_features(

@@ -4,6 +4,7 @@ when later rows change, no label may be read, and each feature group computes wh
 import ast
 import inspect
 import json
+import math
 import random
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -305,6 +306,7 @@ def test_pair_features_count_earlier_transfers_both_ways(spark):
     )
     out = features.pair_features(rows).toPandas().set_index("transaction_id")
     assert list(out.loc[["a", "b", "c", "d"], "pair_prior_n"]) == [0, 0, 0, 2]
+    assert out.loc["a", "pair_prior_usd"] == 0
     assert out.loc["d", "pair_prior_usd"] == 12
     assert out.loc["d", "pair_gap_min"] == 20
     assert out.loc["c", "pair_reverse_n"] == 2
@@ -387,6 +389,53 @@ def test_history_matches_a_direct_count():
         assert out["prior_n"][i] == past.sum()
         gap = t - events["minute"][past].max() if past.any() else np.nan
         assert np.isclose(out["gap_min"][i], gap, equal_nan=True)
+
+
+def test_history_dollar_sums_are_exact_and_ignore_other_rows():
+    """A window sum is the exact sum rounded once, and no row of another account or of a later
+    minute moves it (a floating-point running sum over the bucket would lose the cents)."""
+    quiet = {
+        "account": np.full(6, 7),
+        "minute": np.array([0, 10, 20, 30, 40, 50]),
+        "outgoing": np.array([True, False, True, True, False, True]),
+        "counterparty": np.arange(6),
+        "bank": np.zeros(6, dtype=int),
+        "currency": np.zeros(6, dtype=int),
+        "usd": np.array([0.1, 0.2, 0.3, 1e-3, 0.7, 2.25]),
+        "ach": np.zeros(6, dtype=bool),
+    }
+    queries = {"account": np.full(3, 7), "minute": np.array([35, 45, 60])}
+    alone = history.account_history(quiet, queries)
+    # An account that sorts first in the bucket, with huge transfers before and after.
+    loud = {k: np.concatenate([np.asarray(v)[:2], np.asarray(v)]) for k, v in quiet.items()}
+    loud["account"] = np.concatenate([np.full(2, 3), quiet["account"]])
+    loud["minute"] = np.concatenate([np.array([5, 900]), quiet["minute"]])
+    loud["usd"] = np.concatenate([np.array([3e15, 7e16]), quiet["usd"]])
+    shuffled = np.random.default_rng(4).permutation(len(loud["account"]))
+    crowded = history.account_history({k: v[shuffled] for k, v in loud.items()}, queries)
+    for name in history.feature_names():
+        np.testing.assert_array_equal(alone[name], crowded[name], err_msg=name)
+    assert alone["out_usd_1h"][2] == np.float32(math.fsum([0.1, 0.3, 1e-3, 2.25]))
+    assert alone["in_usd_1h"][1] == np.float32(math.fsum([0.2, 0.7]))
+
+
+def test_fixed_point_dollars_round_trip_and_prior_sums():
+    amounts = np.array([0.01, 1234.5678, 9.487666102359071e-05, 4.0854446080e10])
+    assert all(history.unfixed(history.fixed(a)) == a for a in amounts[[0, 1, 3]])
+    values = history.fixed_array(amounts)
+    assert list(values) == [history.fixed(a) for a in amounts]
+    assert list(history.unfixed_array(values)) == [history.unfixed(v) for v in values]
+    high, low = history.split_fixed(values[3])
+    assert (high << history.FIXED_POINT_BITS) | low == values[3]
+    total = history.prior_sums(
+        np.array([1, 1, 2, 1, 1]),
+        np.array([0, 1, 1, 1, 5]),
+        np.array([1e16, 0.5, 3.0, 0.25, 9.0]),
+        np.array([1, 1, 2, 3, 1]),
+        np.array([1, 2, 2, 0, 5]),
+    )
+    expected = [1e16, math.fsum([1e16, 0.5, 0.25]), 3.0, 0.0, math.fsum([1e16, 0.75])]
+    assert list(total) == expected
 
 
 def test_snapshot_metrics_of_a_small_graph():
